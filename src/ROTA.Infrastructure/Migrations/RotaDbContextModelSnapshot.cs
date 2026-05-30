@@ -81,7 +81,7 @@ namespace ROTA.Infrastructure.Migrations
                     b.Property<int>("Size")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasDefaultValue(2)
+                        .HasDefaultValue(3)
                         .HasColumnName("size");
 
                     b.Property<Guid>("SummonedByPlayerId")
