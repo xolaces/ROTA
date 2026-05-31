@@ -799,6 +799,61 @@ namespace ROTA.Infrastructure.Migrations
                     b.ToTable("player_stats", (string)null);
                 });
 
+            modelBuilder.Entity("ROTA.Domain.Entities.RaidMagic", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("ActiveRaidId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("active_raid_id");
+
+                    b.Property<Guid>("AppliedByPlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("applied_by_player_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("MagicDefinitionId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("magic_definition_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActiveRaidId")
+                        .HasDatabaseName("ix_raid_magics_active_raid_id");
+
+                    b.HasIndex("AppliedByPlayerId")
+                        .HasDatabaseName("ix_raid_magics_applied_by_player_id");
+
+                    b.HasIndex("ActiveRaidId", "MagicDefinitionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_raid_magics_raid_magic_def");
+
+                    b.ToTable("raid_magics", (string)null);
+                });
+
             modelBuilder.Entity("ROTA.Domain.Entities.RaidParticipant", b =>
                 {
                     b.Property<Guid>("Id")
