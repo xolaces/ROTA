@@ -272,6 +272,77 @@ namespace ROTA.Infrastructure.Migrations
                     b.ToTable("gem_transactions", (string)null);
                 });
 
+            modelBuilder.Entity("ROTA.Domain.Entities.LeaderboardEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int>("Board")
+                        .HasColumnType("integer")
+                        .HasColumnName("board");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<DateTimeOffset>("LastProgressAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_progress_at");
+
+                    b.Property<int>("Period")
+                        .HasColumnType("integer")
+                        .HasColumnName("period");
+
+                    b.Property<string>("PeriodKey")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("period_key");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<int?>("Rank")
+                        .HasColumnType("integer")
+                        .HasColumnName("rank");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<long>("Value")
+                        .HasColumnType("bigint")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId")
+                        .HasDatabaseName("ix_leaderboard_entry_player_id");
+
+                    b.HasIndex("Board", "PeriodKey", "Value")
+                        .HasDatabaseName("ix_leaderboard_entry_board_period_value");
+
+                    b.HasIndex("PlayerId", "Board", "PeriodKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_leaderboard_entry_upsert_key");
+
+                    b.ToTable("leaderboard_entry", (string)null);
+                });
+
             modelBuilder.Entity("ROTA.Domain.Entities.Player", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1186,6 +1257,15 @@ namespace ROTA.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("SummonedByPlayer");
+                });
+
+            modelBuilder.Entity("ROTA.Domain.Entities.LeaderboardEntry", b =>
+                {
+                    b.HasOne("ROTA.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ROTA.Domain.Entities.PlayerResource", b =>
