@@ -1205,11 +1205,30 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("active_raid_id");
 
+                    b.Property<string>("ContributionTier")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("")
+                        .HasColumnName("contribution_tier");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("NOW()");
+
+                    b.Property<int>("GemsEarned")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("gems_earned");
+
+                    b.Property<long>("GoldEarned")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
+                        .HasColumnName("gold_earned");
 
                     b.Property<int>("HitCount")
                         .ValueGeneratedOnAdd()
@@ -1223,9 +1242,26 @@ namespace ROTA.Infrastructure.Migrations
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
 
+                    b.Property<string>("ItemsEarnedJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("")
+                        .HasColumnName("items_earned_json");
+
                     b.Property<Guid>("PlayerId")
                         .HasColumnType("uuid")
                         .HasColumnName("player_id");
+
+                    b.Property<DateTimeOffset?>("RewardedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("rewarded_at");
+
+                    b.Property<int>("StatPointsEarned")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("stat_points_earned");
 
                     b.Property<long>("TotalDamageDealt")
                         .ValueGeneratedOnAdd()
@@ -1239,6 +1275,12 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnName("updated_at")
                         .HasDefaultValueSql("NOW()");
 
+                    b.Property<int>("XpEarned")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("xp_earned");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ActiveRaidId")
@@ -1250,6 +1292,9 @@ namespace ROTA.Infrastructure.Migrations
                     b.HasIndex("ActiveRaidId", "PlayerId")
                         .IsUnique()
                         .HasDatabaseName("ix_raid_participants_raid_player");
+
+                    b.HasIndex("PlayerId", "RewardedAt")
+                        .HasDatabaseName("ix_raid_participants_player_rewarded_at");
 
                     b.ToTable("raid_participants", (string)null);
                 });
@@ -1346,7 +1391,7 @@ namespace ROTA.Infrastructure.Migrations
 
             modelBuilder.Entity("ROTA.Domain.Entities.RaidParticipant", b =>
                 {
-                    b.HasOne("ROTA.Domain.Entities.ActiveRaid", null)
+                    b.HasOne("ROTA.Domain.Entities.ActiveRaid", "ActiveRaid")
                         .WithMany()
                         .HasForeignKey("ActiveRaidId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1357,6 +1402,8 @@ namespace ROTA.Infrastructure.Migrations
                         .HasForeignKey("PlayerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("ActiveRaid");
                 });
 
             modelBuilder.Entity("ROTA.Domain.Entities.RefreshToken", b =>
