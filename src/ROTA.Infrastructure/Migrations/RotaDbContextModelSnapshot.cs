@@ -62,6 +62,10 @@ namespace ROTA.Infrastructure.Migrations
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
 
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_public");
+
                     b.Property<long>("MaxHp")
                         .HasColumnType("bigint")
                         .HasColumnName("max_hp");
