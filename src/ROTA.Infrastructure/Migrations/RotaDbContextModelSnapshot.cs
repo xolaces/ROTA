@@ -928,6 +928,12 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("NOW()");
 
+                    b.Property<bool>("IsCleared")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_cleared");
+
                     b.Property<DateTimeOffset?>("LastCompletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_completed_at");
@@ -935,6 +941,12 @@ namespace ROTA.Infrastructure.Migrations
                     b.Property<Guid>("PlayerId")
                         .HasColumnType("uuid")
                         .HasColumnName("player_id");
+
+                    b.Property<double>("Progress")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("double precision")
+                        .HasDefaultValue(100.0)
+                        .HasColumnName("progress");
 
                     b.Property<string>("QuestId")
                         .IsRequired()
