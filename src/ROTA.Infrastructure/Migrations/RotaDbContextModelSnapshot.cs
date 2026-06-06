@@ -275,7 +275,8 @@ namespace ROTA.Infrastructure.Migrations
                     b.HasIndex("AddresseeId");
 
                     b.HasIndex("RequesterId", "AddresseeId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("is_deleted = false");
 
                     b.ToTable("friendships", (string)null);
                 });
