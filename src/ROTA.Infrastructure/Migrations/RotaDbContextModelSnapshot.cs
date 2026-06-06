@@ -529,6 +529,10 @@ namespace ROTA.Infrastructure.Migrations
                         .HasDefaultValue(1)
                         .HasColumnName("level");
 
+                    b.Property<DateTimeOffset?>("MuteExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("mute_expires_at");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text")
