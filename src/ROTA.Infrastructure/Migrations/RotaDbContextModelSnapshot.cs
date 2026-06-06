@@ -928,6 +928,12 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("NOW()");
 
+                    b.Property<bool>("HasEverCleared")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("has_ever_cleared");
+
                     b.Property<bool>("IsCleared")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
