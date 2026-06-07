@@ -54,6 +54,10 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("gauntlet_event_id");
 
+                    b.Property<Guid?>("GuildId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("guild_id");
+
                     b.Property<bool>("IsDefeated")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -106,6 +110,9 @@ namespace ROTA.Infrastructure.Migrations
 
                     b.HasIndex("GauntletEventId")
                         .HasDatabaseName("ix_active_raids_gauntlet_event_id");
+
+                    b.HasIndex("GuildId")
+                        .HasDatabaseName("ix_active_raids_guild_id");
 
                     b.HasIndex("SummonedByPlayerId")
                         .HasDatabaseName("ix_active_raids_summoned_by_player_id");
@@ -2388,6 +2395,11 @@ namespace ROTA.Infrastructure.Migrations
                     b.HasOne("ROTA.Domain.Entities.GauntletEvent", null)
                         .WithMany()
                         .HasForeignKey("GauntletEventId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ROTA.Domain.Entities.Guild", null)
+                        .WithMany()
+                        .HasForeignKey("GuildId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ROTA.Domain.Entities.Player", "SummonedByPlayer")
