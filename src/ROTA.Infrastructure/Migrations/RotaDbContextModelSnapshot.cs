@@ -615,6 +615,54 @@ namespace ROTA.Infrastructure.Migrations
                     b.ToTable("guilds", (string)null);
                 });
 
+            modelBuilder.Entity("ROTA.Domain.Entities.GuildCurrencyTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("integer")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<int>("Currency")
+                        .HasColumnType("integer")
+                        .HasColumnName("currency");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<string>("ReferenceId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reference_id");
+
+                    b.Property<int>("TransactionType")
+                        .HasColumnType("integer")
+                        .HasColumnName("transaction_type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId")
+                        .HasDatabaseName("ix_guild_currency_transactions_player_id");
+
+                    b.HasIndex("PlayerId", "Currency", "TransactionType", "ReferenceId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_guild_currency_transactions_idempotency")
+                        .HasFilter("reference_id IS NOT NULL");
+
+                    b.ToTable("guild_currency_transactions", (string)null);
+                });
+
             modelBuilder.Entity("ROTA.Domain.Entities.GuildJoinRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -735,6 +783,50 @@ namespace ROTA.Infrastructure.Migrations
                         .HasFilter("is_deleted = false");
 
                     b.ToTable("guild_memberships", (string)null);
+                });
+
+            modelBuilder.Entity("ROTA.Domain.Entities.GuildSigilPoolTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("integer")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<Guid>("GuildId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("guild_id");
+
+                    b.Property<string>("ReferenceId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reference_id");
+
+                    b.Property<int>("TransactionType")
+                        .HasColumnType("integer")
+                        .HasColumnName("transaction_type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuildId")
+                        .HasDatabaseName("ix_guild_sigil_pool_transactions_guild_id");
+
+                    b.HasIndex("GuildId", "TransactionType", "ReferenceId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_guild_sigil_pool_transactions_idempotency")
+                        .HasFilter("reference_id IS NOT NULL");
+
+                    b.ToTable("guild_sigil_pool_transactions", (string)null);
                 });
 
             modelBuilder.Entity("ROTA.Domain.Entities.LeaderboardEntry", b =>
