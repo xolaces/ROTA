@@ -50,6 +50,10 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
 
+                    b.Property<Guid?>("GauntletEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("gauntlet_event_id");
+
                     b.Property<bool>("IsDefeated")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -99,6 +103,9 @@ namespace ROTA.Infrastructure.Migrations
                         .HasDefaultValueSql("NOW()");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GauntletEventId")
+                        .HasDatabaseName("ix_active_raids_gauntlet_event_id");
 
                     b.HasIndex("SummonedByPlayerId")
                         .HasDatabaseName("ix_active_raids_summoned_by_player_id");
@@ -279,6 +286,180 @@ namespace ROTA.Infrastructure.Migrations
                         .HasFilter("is_deleted = false");
 
                     b.ToTable("friendships", (string)null);
+                });
+
+            modelBuilder.Entity("ROTA.Domain.Entities.GauntletCurrencyTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("integer")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<int>("Currency")
+                        .HasColumnType("integer")
+                        .HasColumnName("currency");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<string>("ReferenceId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reference_id");
+
+                    b.Property<int>("TransactionType")
+                        .HasColumnType("integer")
+                        .HasColumnName("transaction_type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId")
+                        .HasDatabaseName("ix_gauntlet_currency_transactions_player_id");
+
+                    b.HasIndex("PlayerId", "Currency", "TransactionType", "ReferenceId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_gauntlet_currency_transactions_idempotency")
+                        .HasFilter("reference_id IS NOT NULL");
+
+                    b.ToTable("gauntlet_currency_transactions", (string)null);
+                });
+
+            modelBuilder.Entity("ROTA.Domain.Entities.GauntletEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<Guid>("GauntletEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("gauntlet_event_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<int?>("LastRank")
+                        .HasColumnType("integer")
+                        .HasColumnName("last_rank");
+
+                    b.Property<int>("League")
+                        .HasColumnType("integer")
+                        .HasColumnName("league");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<long>("Score")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
+                        .HasColumnName("score");
+
+                    b.Property<DateTimeOffset>("TieBreakAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("tie_break_at");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GauntletEventId")
+                        .HasDatabaseName("ix_gauntlet_entries_gauntlet_event_id");
+
+                    b.HasIndex("PlayerId")
+                        .HasDatabaseName("ix_gauntlet_entries_player_id");
+
+                    b.HasIndex("GauntletEventId", "PlayerId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_gauntlet_entries_event_player");
+
+                    b.HasIndex("GauntletEventId", "League", "Score")
+                        .HasDatabaseName("ix_gauntlet_entries_event_league_score");
+
+                    b.ToTable("gauntlet_entries", (string)null);
+                });
+
+            modelBuilder.Entity("ROTA.Domain.Entities.GauntletEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset?>("SettledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("settled_at");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer")
+                        .HasColumnName("state");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("State")
+                        .HasDatabaseName("ix_gauntlet_events_state");
+
+                    b.ToTable("gauntlet_events", (string)null);
                 });
 
             modelBuilder.Entity("ROTA.Domain.Entities.GemTransaction", b =>
@@ -813,6 +994,109 @@ namespace ROTA.Infrastructure.Migrations
                     b.ToTable("player_equipment", (string)null);
                 });
 
+            modelBuilder.Entity("ROTA.Domain.Entities.PlayerEventMagic", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<Guid>("GauntletEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("gauntlet_event_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("MagicDefinitionId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("magic_definition_id");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GauntletEventId")
+                        .HasDatabaseName("ix_player_event_magics_gauntlet_event_id");
+
+                    b.HasIndex("PlayerId")
+                        .HasDatabaseName("ix_player_event_magics_player_id");
+
+                    b.HasIndex("PlayerId", "GauntletEventId", "MagicDefinitionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_player_event_magics_player_event_magic");
+
+                    b.ToTable("player_event_magics", (string)null);
+                });
+
+            modelBuilder.Entity("ROTA.Domain.Entities.PlayerGauntletTrophy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<string>("GauntletTrophyId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("gauntlet_trophy_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId")
+                        .HasDatabaseName("ix_player_gauntlet_trophies_player_id");
+
+                    b.HasIndex("PlayerId", "GauntletTrophyId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_player_gauntlet_trophies_player_trophy");
+
+                    b.ToTable("player_gauntlet_trophies", (string)null);
+                });
+
             modelBuilder.Entity("ROTA.Domain.Entities.PlayerGear", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1094,6 +1378,54 @@ namespace ROTA.Infrastructure.Migrations
                         .HasDatabaseName("ix_player_magics_player_magic_def");
 
                     b.ToTable("player_magics", (string)null);
+                });
+
+            modelBuilder.Entity("ROTA.Domain.Entities.PlayerMagicHonor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("MagicDefinitionId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("magic_definition_id");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId")
+                        .HasDatabaseName("ix_player_magic_honors_player_id");
+
+                    b.HasIndex("PlayerId", "MagicDefinitionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_player_magic_honors_player_magic");
+
+                    b.ToTable("player_magic_honors", (string)null);
                 });
 
             modelBuilder.Entity("ROTA.Domain.Entities.PlayerQuestDifficultyProgress", b =>
@@ -1684,8 +2016,57 @@ namespace ROTA.Infrastructure.Migrations
                     b.ToTable("refresh_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("ROTA.Domain.Entities.StrikeTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("integer")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<string>("ReferenceId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reference_id");
+
+                    b.Property<int>("TransactionType")
+                        .HasColumnType("integer")
+                        .HasColumnName("transaction_type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId")
+                        .HasDatabaseName("ix_strike_transactions_player_id");
+
+                    b.HasIndex("PlayerId", "TransactionType", "ReferenceId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_strike_transactions_idempotency")
+                        .HasFilter("reference_id IS NOT NULL");
+
+                    b.ToTable("strike_transactions", (string)null);
+                });
+
             modelBuilder.Entity("ROTA.Domain.Entities.ActiveRaid", b =>
                 {
+                    b.HasOne("ROTA.Domain.Entities.GauntletEvent", null)
+                        .WithMany()
+                        .HasForeignKey("GauntletEventId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ROTA.Domain.Entities.Player", "SummonedByPlayer")
                         .WithMany()
                         .HasForeignKey("SummonedByPlayerId")
@@ -1706,6 +2087,21 @@ namespace ROTA.Infrastructure.Migrations
                     b.HasOne("ROTA.Domain.Entities.Player", null)
                         .WithMany()
                         .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ROTA.Domain.Entities.GauntletEntry", b =>
+                {
+                    b.HasOne("ROTA.Domain.Entities.GauntletEvent", null)
+                        .WithMany()
+                        .HasForeignKey("GauntletEventId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ROTA.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -1747,6 +2143,39 @@ namespace ROTA.Infrastructure.Migrations
                     b.HasOne("ROTA.Domain.Entities.Player", null)
                         .WithMany()
                         .HasForeignKey("BlockerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ROTA.Domain.Entities.PlayerEventMagic", b =>
+                {
+                    b.HasOne("ROTA.Domain.Entities.GauntletEvent", null)
+                        .WithMany()
+                        .HasForeignKey("GauntletEventId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ROTA.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ROTA.Domain.Entities.PlayerGauntletTrophy", b =>
+                {
+                    b.HasOne("ROTA.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ROTA.Domain.Entities.PlayerMagicHonor", b =>
+                {
+                    b.HasOne("ROTA.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
