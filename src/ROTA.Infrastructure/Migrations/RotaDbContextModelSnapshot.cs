@@ -907,6 +907,47 @@ namespace ROTA.Infrastructure.Migrations
                     b.ToTable("leaderboard_entry", (string)null);
                 });
 
+            modelBuilder.Entity("ROTA.Domain.Entities.MasteryActivityEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int>("ActivityType")
+                        .HasColumnType("integer")
+                        .HasColumnName("activity_type");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<string>("ReferenceId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reference_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId")
+                        .HasDatabaseName("ix_mastery_activity_events_player_id");
+
+                    b.HasIndex("PlayerId", "ActivityType", "ReferenceId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_mastery_activity_events_idempotency")
+                        .HasFilter("reference_id IS NOT NULL");
+
+                    b.ToTable("mastery_activity_events", (string)null);
+                });
+
             modelBuilder.Entity("ROTA.Domain.Entities.OutboundEmail", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1071,6 +1112,10 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id")
                         .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int?>("ActivePledgeAncient")
+                        .HasColumnType("integer")
+                        .HasColumnName("active_pledge_ancient");
 
                     b.Property<string>("BanReason")
                         .HasColumnType("text")
@@ -1756,6 +1801,102 @@ namespace ROTA.Infrastructure.Migrations
                         .HasDatabaseName("ix_player_magic_honors_player_magic");
 
                     b.ToTable("player_magic_honors", (string)null);
+                });
+
+            modelBuilder.Entity("ROTA.Domain.Entities.PlayerMastery", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int>("Ancient")
+                        .HasColumnType("integer")
+                        .HasColumnName("ancient");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("integer")
+                        .HasColumnName("level");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId", "Ancient")
+                        .IsUnique()
+                        .HasDatabaseName("ix_player_masteries_player_ancient");
+
+                    b.ToTable("player_masteries", (string)null);
+                });
+
+            modelBuilder.Entity("ROTA.Domain.Entities.PlayerMasteryActivity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int>("ActivityType")
+                        .HasColumnType("integer")
+                        .HasColumnName("activity_type");
+
+                    b.Property<long>("Counter")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
+                        .HasColumnName("counter");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId", "ActivityType")
+                        .IsUnique()
+                        .HasDatabaseName("ix_player_mastery_activities_player_type");
+
+                    b.ToTable("player_mastery_activities", (string)null);
                 });
 
             modelBuilder.Entity("ROTA.Domain.Entities.PlayerQuestDifficultyProgress", b =>
