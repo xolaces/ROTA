@@ -948,6 +948,60 @@ namespace ROTA.Infrastructure.Migrations
                     b.ToTable("mastery_activity_events", (string)null);
                 });
 
+            modelBuilder.Entity("ROTA.Domain.Entities.MasteryRespecTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<int?>("FromAncient")
+                        .HasColumnType("integer")
+                        .HasColumnName("from_ancient");
+
+                    b.Property<int>("GemCost")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("gem_cost");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<string>("ReferenceId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reference_id");
+
+                    b.Property<int>("ToAncient")
+                        .HasColumnType("integer")
+                        .HasColumnName("to_ancient");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId")
+                        .HasDatabaseName("ix_mastery_respec_transactions_player_id");
+
+                    b.HasIndex("PlayerId", "ReferenceId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_mastery_respec_transactions_idempotency");
+
+                    b.ToTable("mastery_respec_transactions", (string)null);
+                });
+
             modelBuilder.Entity("ROTA.Domain.Entities.OutboundEmail", b =>
                 {
                     b.Property<Guid>("Id")
