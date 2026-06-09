@@ -2622,6 +2622,13 @@ namespace ROTA.Infrastructure.Migrations
                         .HasDefaultValue("")
                         .HasColumnName("items_earned_json");
 
+                    b.Property<string>("PendingDropsJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("")
+                        .HasColumnName("pending_drops_json");
+
                     b.Property<Guid>("PlayerId")
                         .HasColumnType("uuid")
                         .HasColumnName("player_id");
