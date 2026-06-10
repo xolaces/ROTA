@@ -271,6 +271,10 @@ namespace ROTA.Infrastructure.Migrations
                     b.HasIndex("GuildId")
                         .HasDatabaseName("ix_active_raids_guild_id");
 
+                    b.HasIndex("LifecycleState")
+                        .HasDatabaseName("ix_active_raids_lootable")
+                        .HasFilter("lifecycle_state = 1 AND is_deleted = false");
+
                     b.HasIndex("SummonedByPlayerId")
                         .HasDatabaseName("ix_active_raids_summoned_by_player_id");
 
@@ -881,6 +885,11 @@ namespace ROTA.Infrastructure.Migrations
                     b.HasIndex("PlayerId")
                         .HasDatabaseName("ix_guild_join_requests_player_id");
 
+                    b.HasIndex("GuildId", "PlayerId", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("ix_guild_join_requests_pending_unique")
+                        .HasFilter("status = 0 AND is_deleted = false");
+
                     b.ToTable("guild_join_requests", (string)null);
                 });
 
@@ -1444,13 +1453,21 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("username");
 
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("is_deleted = false");
 
                     b.HasIndex("Username")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("is_deleted = false");
 
                     b.ToTable("players", (string)null);
                 });
