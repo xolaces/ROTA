@@ -670,8 +670,8 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnName("id")
                         .HasDefaultValueSql("gen_random_uuid()");
 
-                    b.Property<int>("Amount")
-                        .HasColumnType("integer")
+                    b.Property<long>("Amount")
+                        .HasColumnType("bigint")
                         .HasColumnName("amount");
 
                     b.Property<DateTimeOffset>("CreatedAt")
@@ -2381,6 +2381,10 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("NOW()");
 
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("integer")
+                        .HasColumnName("difficulty");
+
                     b.Property<bool>("HasEverCleared")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -2424,9 +2428,9 @@ namespace ROTA.Infrastructure.Migrations
                     b.HasIndex("PlayerId")
                         .HasDatabaseName("ix_player_quest_progress_player_id");
 
-                    b.HasIndex("PlayerId", "QuestId")
+                    b.HasIndex("PlayerId", "QuestId", "Difficulty")
                         .IsUnique()
-                        .HasDatabaseName("ix_player_quest_progress_player_quest");
+                        .HasDatabaseName("ix_player_quest_progress_player_quest_difficulty");
 
                     b.ToTable("player_quest_progress", (string)null);
                 });
@@ -2495,16 +2499,16 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnName("id")
                         .HasDefaultValueSql("gen_random_uuid()");
 
-                    b.Property<int>("BaseAttack")
+                    b.Property<long>("BaseAttack")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(10)
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(10L)
                         .HasColumnName("base_attack");
 
-                    b.Property<int>("BaseDefense")
+                    b.Property<long>("BaseDefense")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(10)
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(10L)
                         .HasColumnName("base_defense");
 
                     b.Property<int>("BaseMaxHealth")
@@ -2519,32 +2523,32 @@ namespace ROTA.Infrastructure.Migrations
                         .HasDefaultValue(100)
                         .HasColumnName("current_health");
 
-                    b.Property<int>("DiscernmentInvestment")
+                    b.Property<long>("DiscernmentInvestment")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0)
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
                         .HasColumnName("discernment_investment");
 
-                    b.Property<int>("EnergyInvestment")
+                    b.Property<long>("EnergyInvestment")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0)
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
                         .HasColumnName("energy_investment");
 
                     b.Property<Guid>("PlayerId")
                         .HasColumnType("uuid")
                         .HasColumnName("player_id");
 
-                    b.Property<int>("SkillPoints")
+                    b.Property<long>("SkillPoints")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0)
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
                         .HasColumnName("skill_points");
 
-                    b.Property<int>("StaminaInvestment")
+                    b.Property<long>("StaminaInvestment")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0)
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
                         .HasColumnName("stamina_investment");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
@@ -2754,10 +2758,10 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("NOW()");
 
-                    b.Property<int>("GemsEarned")
+                    b.Property<long>("GemsEarned")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0)
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
                         .HasColumnName("gems_earned");
 
                     b.Property<long>("GoldEarned")
@@ -2800,10 +2804,10 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("rewarded_at");
 
-                    b.Property<int>("StatPointsEarned")
+                    b.Property<long>("StatPointsEarned")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0)
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
                         .HasColumnName("stat_points_earned");
 
                     b.Property<long>("TotalDamageDealt")
@@ -2818,10 +2822,10 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnName("updated_at")
                         .HasDefaultValueSql("NOW()");
 
-                    b.Property<int>("XpEarned")
+                    b.Property<long>("XpEarned")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0)
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
                         .HasColumnName("xp_earned");
 
                     b.HasKey("Id");
