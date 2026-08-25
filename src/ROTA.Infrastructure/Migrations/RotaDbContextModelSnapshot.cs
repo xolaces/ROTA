@@ -17,7 +17,7 @@ namespace ROTA.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.17")
+                .HasAnnotation("ProductVersion", "9.0.19")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -1438,9 +1438,19 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("active_pledge_ancient");
 
+                    b.Property<bool>("BanIssued")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_banned");
+
                     b.Property<string>("BanReason")
                         .HasColumnType("text")
                         .HasColumnName("ban_reason");
+
+                    b.Property<DateTimeOffset?>("BannedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("banned_until");
 
                     b.Property<int>("Class")
                         .ValueGeneratedOnAdd()
@@ -1492,12 +1502,6 @@ namespace ROTA.Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("guild_rank");
-
-                    b.Property<bool>("IsBanned")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false)
-                        .HasColumnName("is_banned");
 
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
