@@ -2682,6 +2682,75 @@ namespace ROTA.Infrastructure.Migrations
                     b.ToTable("private_messages", (string)null);
                 });
 
+            modelBuilder.Entity("ROTA.Domain.Entities.PunishmentLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid?>("ActorPlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_player_id");
+
+                    b.Property<string>("ActorRole")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("actor_role");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(45)
+                        .HasColumnType("character varying(45)")
+                        .HasColumnName("ip_address");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<long?>("ReversalOfId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("reversal_of_id");
+
+                    b.Property<Guid>("TargetPlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_player_id");
+
+                    b.Property<string>("TargetUsername")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("target_username");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorPlayerId")
+                        .HasDatabaseName("ix_punishment_log_actor");
+
+                    b.HasIndex("TargetPlayerId", "CreatedAt")
+                        .HasDatabaseName("ix_punishment_log_target_created");
+
+                    b.ToTable("punishment_log", (string)null);
+                });
+
             modelBuilder.Entity("ROTA.Domain.Entities.RaidMagic", b =>
                 {
                     b.Property<Guid>("Id")
