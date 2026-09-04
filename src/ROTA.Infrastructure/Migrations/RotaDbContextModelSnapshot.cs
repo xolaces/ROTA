@@ -122,6 +122,10 @@ namespace ROTA.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("PlayerId")
+                        .HasDatabaseName("ix_ap_player_incomplete")
+                        .HasFilter("NOT is_completed AND NOT is_deleted");
+
                     b.HasIndex("PlayerId", "AchievementId")
                         .IsUnique()
                         .HasDatabaseName("ix_achievement_progress_player_achievement");
