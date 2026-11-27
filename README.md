@@ -16,6 +16,8 @@ the player's machine claims is trusted. That constraint is the whole point.
 It's a solo project, built over the back half of 2025 into 2026. Backend is feature-complete and in a
 private beta; the Unity client is mid-build.
 
+**AI disclosure.** The game's art is AI-generated, and the game is built with AI-assisted development.
+
 ## Why this exists
 
 I spent a stupid number of hours in Dawn of the Dragons — the social raids, the collection depth, the
