@@ -53,7 +53,7 @@ public class MarketServiceTests
         return p;
     }
 
-    private static Bundle Build(Action<MarketConfig>? tune = null)
+    private static Bundle Build(Action<MarketConfig>? tune = null, IPlayerMutationLock? mutationLock = null)
     {
         var listings  = new Mock<IMarketListingRepository>();
         var ledger    = new Mock<IMarketTransactionRepository>();
@@ -96,7 +96,7 @@ public class MarketServiceTests
         var service = new MarketService(
             listings.Object, ledger.Object, players.Object, inventory.Object, gear.Object,
             equipped.Object, itemDefs.Object, gearDefs.Object,
-            new ROTA.UnitTests.TestSupport.PassThroughPlayerMutationLock(),
+            mutationLock ?? new ROTA.UnitTests.TestSupport.PassThroughPlayerMutationLock(),
             auditLog.Object, Options.Create(config));
 
         return new Bundle(service, listings, ledger, players, inventory, gear, equipped, auditLog, config);
@@ -222,6 +222,56 @@ public class MarketServiceTests
     private static MarketListing ActiveListing(long unitPrice = 10_000, int qty = 2)
         => MarketListing.Create(SellerId, MarketItemKind.Item, "mat_rime_glass", qty, unitPrice,
             DateTimeOffset.UtcNow.AddHours(24));
+
+    // Stands in for the real lock's transaction: an action that returns commits, one that throws rolls back.
+    private sealed class CommitTrackingLock : IPlayerMutationLock
+    {
+        public bool Committed { get; private set; }
+        public async Task<T> RunAsync<T>(Guid playerId, Func<Task<T>> action, CancellationToken ct = default)
+        {
+            var result = await action();
+            Committed = true;
+            return result;
+        }
+    }
+
+    [Fact]
+    public async Task ABuyerWhoCannotPay_LeavesTheListingOnTheBoard()
+    {
+        var b = Build();
+        var listing = ActiveListing(unitPrice: 10_000, qty: 2);    // 20,000 gold
+        b.Listings.Setup(l => l.FindByIdAsync(listing.Id, It.IsAny<CancellationToken>())).ReturnsAsync(listing);
+        SetupPlayer(b, MakePlayer(BuyerId, gold: 100));
+
+        var result = await b.Service.BuyAsync(BuyerId, listing.Id);
+
+        result.FailureCode.Should().Be(MarketFailureCode.InsufficientGold);
+        b.Listings.Verify(l => l.TryClaimForSaleAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<long>(),
+            It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task APaymentThatFailsAfterTheLatch_RollsTheSaleBack()
+    {
+        // The gold can still be gone by the time it is charged (spent elsewhere in between). The sale
+        // must then be undone with the payment, never committed half-done.
+        var tracking = new CommitTrackingLock();
+        var b = Build(mutationLock: tracking);
+        var listing = ActiveListing();
+        b.Listings.Setup(l => l.FindByIdAsync(listing.Id, It.IsAny<CancellationToken>())).ReturnsAsync(listing);
+        SetupPlayer(b, MakePlayer(BuyerId));
+        b.Listings.Setup(l => l.TryClaimForSaleAsync(
+                listing.Id, BuyerId, It.IsAny<long>(), It.IsAny<long>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        b.Players.Setup(r => r.TrySpendGoldAsync(BuyerId, It.IsAny<long>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((long?)null);
+
+        var result = await b.Service.BuyAsync(BuyerId, listing.Id);
+
+        result.FailureCode.Should().Be(MarketFailureCode.InsufficientGold);
+        tracking.Committed.Should().BeFalse("the claimed listing must go back on the board");
+        b.Players.Verify(r => r.AddGoldAsync(It.IsAny<Guid>(), It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
 
     [Fact]
     public async Task LosingTheRaceForAListing_ChargesNothing()

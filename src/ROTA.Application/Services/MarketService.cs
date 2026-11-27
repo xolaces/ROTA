@@ -239,7 +239,21 @@ public sealed class MarketService : IMarketService
         if (!_config.Enabled)
             return Task.FromResult(FailBuy(MarketFailureCode.MarketDisabled, "The market is closed."));
 
-        return _mutationLock.RunAsync(playerId, () => BuyCoreAsync(playerId, listingId, ct), ct);
+        return BuyUnderLockAsync(playerId, listingId, ct);
+    }
+
+    // The lock commits whatever its action returns. A failure found after the listing is claimed is
+    // thrown instead, so the transaction rolls back and the listing goes back on the board.
+    private sealed class BuyRollback : Exception
+    {
+        public BuyListingResponse Response { get; }
+        public BuyRollback(BuyListingResponse response) => Response = response;
+    }
+
+    private async Task<BuyListingResponse> BuyUnderLockAsync(Guid playerId, Guid listingId, CancellationToken ct)
+    {
+        try { return await _mutationLock.RunAsync(playerId, () => BuyCoreAsync(playerId, listingId, ct), ct); }
+        catch (BuyRollback rollback) { return rollback.Response; }
     }
 
     private async Task<BuyListingResponse> BuyCoreAsync(Guid playerId, Guid listingId, CancellationToken ct)
@@ -262,6 +276,9 @@ public sealed class MarketService : IMarketService
         if (gate is not null) return FailBuy(gate.Value.Code, gate.Value.Reason);
 
         long total = listing.TotalPrice;
+        if (buyer!.Gold < total)
+            return FailBuy(MarketFailureCode.InsufficientGold,
+                $"That costs {total:N0} gold and you have {buyer.Gold:N0}.");
         var since = DateTimeOffset.UtcNow.AddHours(-24);
 
         // Both caps are read from the append-only ledger, which records gold that actually moved
@@ -288,8 +305,8 @@ public sealed class MarketService : IMarketService
 
         var paid = await _players.TrySpendGoldAsync(playerId, total, ct);
         if (paid is null)
-            return FailBuy(MarketFailureCode.InsufficientGold,
-                $"That costs {total:N0} gold and you have {buyer!.Gold:N0}.");
+            throw new BuyRollback(FailBuy(MarketFailureCode.InsufficientGold,
+                $"That costs {total:N0} gold and you have less."));
 
         // Atomic increment, not a read-modify-write: this runs under the BUYER's lock, so the seller
         // is not serialised against their own concurrent activity and an EF-tracked add would lose
