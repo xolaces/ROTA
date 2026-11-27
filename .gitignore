@@ -146,3 +146,7 @@ docs/research/dotd-wiki/*_files/
 # Python bytecode from the art tools
 __pycache__/
 *.pyc
+
+# Packed from assets/icons by tools/art/build_atlas.py, in the Docker build and locally. Not kept in
+# git: every rebuild is a wholly new ~11 MB binary (owner decision 2026-11-26).
+assets/icons/atlas.png
