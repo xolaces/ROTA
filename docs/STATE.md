@@ -1,6 +1,6 @@
 # ROTA — where the project actually is
 
-*Single source for "what is the state of things". Updated 2026-11-16.*
+*Single source for "what is the state of things". Updated 2026-11-27.*
 
 > This file replaces three overlapping documents (`CURRENT_TASK.md`, `PROJECT_STATE.md`,
 > `SESSION_HANDOFF.md`) that had drifted into a chain of stale pointers aimed at each other, all
@@ -13,7 +13,7 @@
 
 | What | Where | State |
 |---|---|---|
-| Backend + content | `C:\Dev\ROTA` | branch `main`, level with `origin/main` (0.5.0.1 pushed and deployed 2026-11-16) |
+| Backend + content | `C:\Dev\ROTA` | branch `main`, level with `origin/main` (0.5.1.0 pushed and deployed 2026-11-27) |
 | Unity client | `C:\Dev\ROTA.Client6` | live builds come from `feat/ui-glass-shell`, which sits on `feat/mock-playtest-accounts` (neither merged to `master`) |
 | Web client | `C:\Dev\rota-web` | branch `master`, static Stitch screens (still Obsidian Gilt) |
 | Ops dashboard | `C:\Dev\rota-ops-dashboard` | separate repo, private |
@@ -29,8 +29,8 @@ OneDrive — earlier docs referenced a OneDrive path and that is no longer true.
 ## Build
 
 - **0 errors.** `dotnet build ROTA.slnx` (one known warning: CS8604 in `StarterKitRegistrationTests`)
-- **1,427 unit tests green.** `dotnet test tests/ROTA.UnitTests`
-- **243 integration tests green.** `dotnet test tests/ROTA.IntegrationTests` (needs Docker)
+- **1,441 unit tests green.** `dotnet test tests/ROTA.UnitTests`
+- **244 integration tests green.** `dotnet test tests/ROTA.IntegrationTests` (needs Docker)
 - 58 migrations, all applied locally and in production. 140 endpoints across 31 controllers.
 - Content: 7 chapters / 26 zones / 139 quest nodes · 176 items · 111 gear in 13 sets · 41 magics ·
   37 units · 10 legions · 37 raids · 23 recipes · 435 placeholder icons.
@@ -53,6 +53,27 @@ OneDrive — earlier docs referenced a OneDrive path and that is no longer true.
   accounts pass the gate. Switch it on before a deploy and off after checking the new build.
 - **Email:** switched off on the droplet, so "Forgot password?" answers 503 until it is configured.
   `issue-reset-code` below is the way round it.
+
+**Patch 0.5.1.0: deployed 2026-11-27** (owner's go: "get it live"). API `8819154` (`main`), client
+`d266c9e` (`feat/ui-glass-shell`); `web.prev` holds 0.5.0.1. No migration. Maintenance switched OFF
+after the check; `/api/status` confirmed `maintenance: false`.
+
+- **Art:** 37 boss splashes at `/icons/splash/<raid id>.jpg` (31 raids, 6 Gauntlet stages) fill the
+  fight stage; gear sets and early materials redrawn; Last Lamp sigils share one icon.
+  `atlas.png` is no longer in git: the Dockerfile's `atlas` stage packs it (`.dockerignore` lets
+  `tools/art/build_atlas.py` in). Live atlas: 383 frames.
+- **Maintenance switch in game:** `GET/POST /api/maintenance`, policy `DevOrAdmin` (Admin or
+  Developer role). Developer accounts now pass the maintenance gate too. Client: Options >
+  Maintenance (dev accounts only) and a MAINTENANCE chip in the header while closed.
+- **S10:** `/api/status` carries `minClientVersion` from `Client:MinimumVersion` (unset). Clients from
+  0.5.1.0 on cover the game with a Reload card when they are older.
+- **S5:** guild rosters send `Presence` (today / week / earlier) to everyone and `LastActiveAt` only
+  to members.
+- **Market:** a buy the buyer cannot pay for no longer takes the listing off the board (the market is
+  still off).
+- **Client:** AI disclosure (login card, Options, patch notes), keyboard shortcuts (1/2/3, Q, Esc),
+  boss shake and kill fanfare, login card no longer shifts while typing.
+- **Suites:** 1,441 unit, 244 integration.
 
 **Patch 0.5.0.1: deployed 2026-11-16** (owner's go). API on `4a8a1ed` through `tools/deploy-server.ps1 -Go` (its first real run; no migration), client `3c35b97` through `deploy-webgl.ps1`; `web.prev` holds 0.5.0. Maintenance was left ON for the owner to check and switch off.
 
