@@ -39,8 +39,9 @@ public class GuildServiceTests
         public Task<IReadOnlyList<GuildBrowseEntry>> BrowseAsync(string? query, int page, int pageSize, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyList<GuildBrowseEntry>>(
                 Guilds.Where(g => !g.IsDeleted).Select(g => new GuildBrowseEntry { Guild = g, LeaderDisplayName = "leader" }).ToList());
+        public Func<Guid, IReadOnlyList<GuildRosterEntry>>? RosterSource;
         public Task<IReadOnlyList<GuildRosterEntry>> GetRosterAsync(Guid guildId, CancellationToken ct = default)
-            => Task.FromResult<IReadOnlyList<GuildRosterEntry>>(Array.Empty<GuildRosterEntry>());
+            => Task.FromResult(RosterSource?.Invoke(guildId) ?? Array.Empty<GuildRosterEntry>());
     }
 
     private sealed class FakeMembershipRepo : IGuildMembershipRepository
@@ -150,6 +151,13 @@ public class GuildServiceTests
         public Harness(GuildConfig? config = null)
         {
             Requests.PlayerSource = Players.Players;   // the fake join reads the same player list
+            Guilds.RosterSource = gid => Memberships.Rows
+                .Where(m => m.GuildId == gid && !m.IsDeleted)
+                .Join(Players.Players, m => m.PlayerId, pl => pl.Id, (m, pl) => new GuildRosterEntry
+                {
+                    PlayerId = pl.Id, Username = pl.Username, DisplayName = pl.Username, Level = pl.Level,
+                    Rank = m.Rank, ContributionTotal = m.ContributionTotal, JoinedAt = m.JoinedAt, LastActiveAt = m.LastActiveAt,
+                }).ToList();
             Service = new GuildService(Guilds, Memberships, Requests, Players, Audit.Object,
                 new PassThroughPlayerMutationLock(),
                 Options.Create(config ?? new GuildConfig()));
@@ -827,6 +835,38 @@ public class GuildServiceTests
         row.Username.Should().Be("hopeful", "officers must see WHO applied, not a GUID");
         row.DisplayName.Should().Be("hopeful");
         row.Level.Should().Be(42);
+    }
+
+    // S5: an outsider sees "today / week / earlier" for each member, never the timestamp.
+    [Fact]
+    public async Task GetGuild_OutsidersSeePresence_MembersSeeTheTime()
+    {
+        var h = new Harness();
+        var leader = h.AddPlayer("leader");
+        var gid = await h.Found(leader);
+        var outsider = h.AddPlayer("stranger");
+
+        var byMember = await h.Service.GetGuildAsync(gid, leader.Id);
+        var mine = byMember!.Members.Single();
+        mine.LastActiveAt.Should().BeAfter(DateTimeOffset.UtcNow.AddMinutes(-5));
+        mine.Presence.Should().Be("today");
+
+        var byOutsider = await h.Service.GetGuildAsync(gid, outsider.Id);
+        var seen = byOutsider!.Members.Single();
+        seen.LastActiveAt.Should().Be(DateTimeOffset.MinValue, "an outsider must not learn when a member was on");
+        seen.Presence.Should().Be("today");
+    }
+
+    [Theory]
+    [InlineData(1, "today")]
+    [InlineData(23, "today")]
+    [InlineData(25, "week")]
+    [InlineData(24 * 7, "week")]
+    [InlineData(24 * 7 + 1, "earlier")]
+    public void Presence_Buckets(int hoursAgo, string expected)
+    {
+        var now = new DateTimeOffset(2026, 11, 27, 12, 0, 0, TimeSpan.Zero);
+        GuildService.Presence(now.AddHours(-hoursAgo), now).Should().Be(expected);
     }
 
     [Fact]

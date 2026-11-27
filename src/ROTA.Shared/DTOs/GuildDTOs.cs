@@ -124,7 +124,11 @@ public class GuildMemberDto
     public string Rank { get; init; } = string.Empty;
     public long ContributionTotal { get; init; }
     public DateTimeOffset JoinedAt { get; init; }
+    /// <summary>Exact last activity, for members of this guild only. Anyone else gets
+    /// <see cref="DateTimeOffset.MinValue"/> here and reads <see cref="Presence"/> instead.</summary>
     public DateTimeOffset LastActiveAt { get; init; }
+    /// <summary>"today" (last 24 h), "week" (last 7 days) or "earlier". Shown to everyone.</summary>
+    public string Presence { get; init; } = string.Empty;
 }
 
 public class GuildJoinRequestDto
