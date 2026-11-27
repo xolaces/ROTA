@@ -5,6 +5,16 @@
 # (see docs/DEPLOYMENT.md). No secrets are baked into the image.
 # =============================================================
 
+# ---- atlas stage --------------------------------------------
+# atlas.png is derived from the icons, so it is not kept in git (owner decision 2026-11-26: every
+# rebuild was a wholly new ~11 MB blob in a public repo). It is packed here instead. build_atlas.py
+# uses the standard library only, so the slim image needs nothing installed.
+FROM python:3.12-slim AS atlas
+WORKDIR /work
+COPY tools/art/build_atlas.py tools/art/build_atlas.py
+COPY assets/icons/ assets/icons/
+RUN python tools/art/build_atlas.py
+
 # ---- build stage --------------------------------------------
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
@@ -29,7 +39,8 @@ RUN dotnet restore src/ROTA.Api/ROTA.Api.csproj
 # while a glob that matches nothing is not. Had it been globs alone, the image would have built
 # clean, started clean, and 404'd every picture in the game, with only the startup warning in
 # Program.cs to say so. Keep atlas.json named.
-COPY assets/icons/ assets/icons/
+# Taken from the atlas stage, so the freshly packed atlas.png and atlas.json come with the icons.
+COPY --from=atlas /work/assets/icons/ assets/icons/
 
 COPY src/ src/
 RUN dotnet publish src/ROTA.Api/ROTA.Api.csproj -c Release -o /app/publish /p:UseAppHost=false
