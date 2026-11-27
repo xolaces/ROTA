@@ -22,16 +22,16 @@ public class MaintenanceMiddlewareTests
     }
 
     private static async Task<(int status, bool reachedApp, string body)> Run(
-        string path, ServiceNotice notice, bool admin = false)
+        string path, ServiceNotice notice, string? role = null)
     {
         bool reached = false;
         var middleware = new MaintenanceMiddleware(_ => { reached = true; return Task.CompletedTask; });
         var ctx = new DefaultHttpContext();
         ctx.Request.Path = path;
         ctx.Response.Body = new MemoryStream();
-        if (admin)
+        if (role is not null)
             ctx.User = new ClaimsPrincipal(new ClaimsIdentity(
-                new[] { new Claim(ClaimTypes.Role, "Admin") }, authenticationType: "test"));
+                new[] { new Claim(ClaimTypes.Role, role) }, authenticationType: "test"));
 
         await middleware.InvokeAsync(ctx, new FakeNotices { Notice = notice });
 
@@ -89,7 +89,24 @@ public class MaintenanceMiddlewareTests
     [Fact]
     public async Task Closed_AnAdminStillGetsIn_SoTheOwnerCanCheckTheBuild()
     {
-        var (_, reached, _) = await Run("/api/raids", Closed, admin: true);
+        var (_, reached, _) = await Run("/api/raids", Closed, role: "Admin");
         reached.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Closed_ADevAccountStillGetsIn_AndCanReachTheSwitch()
+    {
+        (await Run("/api/raids", Closed, role: "Developer")).reachedApp.Should().BeTrue();
+        (await Run("/api/maintenance", Closed, role: "Developer")).reachedApp.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("Player")]
+    [InlineData("Moderator")]
+    public async Task Closed_OtherRolesAreShut(string role)
+    {
+        var (status, reached, _) = await Run("/api/maintenance", Closed, role: role);
+        reached.Should().BeFalse();
+        status.Should().Be(503);
     }
 }

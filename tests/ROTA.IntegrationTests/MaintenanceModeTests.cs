@@ -31,6 +31,7 @@ public class MaintenanceModeTests : IAsyncLifetime
     private HttpClient _anon = null!;
     private HttpClient _player = null!;
     private HttpClient _admin = null!;
+    private HttpClient _dev = null!;
 
     public async Task InitializeAsync()
     {
@@ -60,13 +61,15 @@ public class MaintenanceModeTests : IAsyncLifetime
         _anon = _factory.CreateClient();
         await CreatePlayerAsync("maint_player", admin: false);
         await CreatePlayerAsync("maint_admin", admin: true);
+        await CreatePlayerAsync("maint_dev", admin: false, dev: true);
         _player = await SignInAsync("maint_player");
         _admin  = await SignInAsync("maint_admin");
+        _dev    = await SignInAsync("maint_dev");
     }
 
     public async Task DisposeAsync()
     {
-        _anon?.Dispose(); _player?.Dispose(); _admin?.Dispose();
+        _anon?.Dispose(); _player?.Dispose(); _admin?.Dispose(); _dev?.Dispose();
         _factory?.Dispose();
         if (_redis is not null) await _redis.DisposeAsync();
         if (_postgres is not null) await _postgres.DisposeAsync();
@@ -81,12 +84,13 @@ public class MaintenanceModeTests : IAsyncLifetime
         return Path.Combine(dir.FullName, "src", "ROTA.Api");
     }
 
-    private async Task CreatePlayerAsync(string username, bool admin)
+    private async Task CreatePlayerAsync(string username, bool admin, bool dev = false)
     {
         using var scope = _factory.Services.CreateScope();
         var players = scope.ServiceProvider.GetRequiredService<IPlayerRepository>();
         var p = Player.Create(username, $"{username}@rota.test", BCrypt.Net.BCrypt.HashPassword(Password, 12));
         if (admin) p.GrantRole(PlayerRoles.Admin);
+        if (dev) p.GrantRole(PlayerRoles.Developer);
         await players.CreateAsync(p);
     }
 
@@ -141,5 +145,51 @@ public class MaintenanceModeTests : IAsyncLifetime
 
         (await _player.GetAsync("/api/players/me")).StatusCode.Should().Be(HttpStatusCode.OK,
             "switching maintenance off reopens the game at once");
+    }
+
+    [Fact]
+    public async Task TheInGameSwitch_IsAdminOnly_AndStaysReachableWhileClosed()
+    {
+        try
+        {
+            // A player can neither read nor flip it.
+            (await _player.GetAsync("/api/maintenance")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+            (await _player.PostAsJsonAsync("/api/maintenance", new { on = true, message = Line }))
+                .StatusCode.Should().Be(HttpStatusCode.Forbidden);
+            (await _player.GetAsync("/api/players/me")).StatusCode.Should().Be(HttpStatusCode.OK,
+                "a refused switch changes nothing");
+
+            // The admin closes the game from the client.
+            var on = await _admin.PostAsJsonAsync("/api/maintenance", new { on = true, message = Line });
+            on.StatusCode.Should().Be(HttpStatusCode.OK);
+            using (var body = JsonDocument.Parse(await on.Content.ReadAsStringAsync()))
+            {
+                body.RootElement.GetProperty("maintenance").GetBoolean().Should().BeTrue();
+                body.RootElement.GetProperty("message").GetString().Should().Be(Line);
+            }
+            (await _player.GetAsync("/api/players/me")).StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
+
+            // While closed, the admin still reads and flips the switch.
+            using (var body = JsonDocument.Parse(await (await _admin.GetAsync("/api/maintenance")).Content.ReadAsStringAsync()))
+                body.RootElement.GetProperty("maintenance").GetBoolean().Should().BeTrue();
+            var off = await _admin.PostAsJsonAsync("/api/maintenance", new { on = false });
+            off.StatusCode.Should().Be(HttpStatusCode.OK);
+            using (var body = JsonDocument.Parse(await off.Content.ReadAsStringAsync()))
+                body.RootElement.GetProperty("maintenance").GetBoolean().Should().BeFalse();
+
+            (await _player.GetAsync("/api/players/me")).StatusCode.Should().Be(HttpStatusCode.OK,
+                "the in-game switch reopens the game at once");
+
+            // A dev account can do the same, and plays on while the game is closed.
+            (await _dev.PostAsJsonAsync("/api/maintenance", new { on = true })).StatusCode.Should().Be(HttpStatusCode.OK);
+            (await _player.GetAsync("/api/players/me")).StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
+            (await _dev.GetAsync("/api/players/me")).StatusCode.Should().Be(HttpStatusCode.OK);
+            (await _dev.PostAsJsonAsync("/api/maintenance", new { on = false })).StatusCode.Should().Be(HttpStatusCode.OK);
+            (await _player.GetAsync("/api/players/me")).StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+        finally
+        {
+            await SetMaintenance(false);
+        }
     }
 }

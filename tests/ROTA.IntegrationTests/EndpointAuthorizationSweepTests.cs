@@ -53,6 +53,7 @@ public class EndpointAuthorizationSweepTests : IAsyncLifetime
         ("api/admin",      new[] { "AdminOnly" }),
         ("api/dev",        new[] { "AdminOnly" }),
         ("api/moderation", new[] { "ModeratorOrAdmin", "AdminOnly" }),
+        ("api/maintenance", new[] { "DevOrAdmin", "AdminOnly" }),
     };
 
     private PostgreSqlContainer _postgres = null!;
