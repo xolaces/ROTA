@@ -178,6 +178,16 @@ builder.Services.AddAuthorization(options =>
                       ctx.User.FindFirst("sub")?.Value ?? "",
                       StringComparer.OrdinalIgnoreCase)));
 
+    // "DevOrAdmin": the in-game maintenance switch (owner, 2026-11-26: dev accounts only).
+    options.AddPolicy("DevOrAdmin", policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireAssertion(ctx =>
+                  ctx.User.IsInRole(nameof(PlayerRoles.Admin))
+                  || ctx.User.IsInRole(nameof(PlayerRoles.Developer))
+                  || adminPlayerIds.Contains(
+                      ctx.User.FindFirst("sub")?.Value ?? "",
+                      StringComparer.OrdinalIgnoreCase)));
+
     options.AddPolicy("ModeratorOrAdmin", policy =>
         policy.RequireAuthenticatedUser()
               .RequireAssertion(ctx =>

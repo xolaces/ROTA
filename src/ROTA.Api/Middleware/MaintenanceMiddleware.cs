@@ -6,8 +6,8 @@ namespace ROTA.Api.Middleware;
 /// <summary>
 /// While the owner has maintenance switched on (admin CLI <c>maintenance on</c>), every game request
 /// is answered 503 with the owner's line, so players see "back soon" instead of half-working screens
-/// during a deploy. Runs after authentication so an Admin token passes and the owner can check the
-/// new build before reopening.
+/// during a deploy. Runs after authentication so an Admin or Developer token passes: the owner can
+/// check the new build, and flip the in-game switch, before reopening.
 ///
 /// Always open: health checks, /api/status (the client polls it to know when to come back), the auth
 /// endpoints (an admin has to be able to log in) and the legal texts.
@@ -23,7 +23,9 @@ public sealed class MaintenanceMiddleware
     public async Task InvokeAsync(HttpContext context, IServiceNoticeStore notices)
     {
         var notice = await notices.GetAsync(context.RequestAborted);
-        if (!notice.Maintenance || IsOpen(context.Request.Path) || context.User.IsInRole(nameof(PlayerRoles.Admin)))
+        if (!notice.Maintenance || IsOpen(context.Request.Path)
+            || context.User.IsInRole(nameof(PlayerRoles.Admin))
+            || context.User.IsInRole(nameof(PlayerRoles.Developer)))
         {
             await _next(context);
             return;
