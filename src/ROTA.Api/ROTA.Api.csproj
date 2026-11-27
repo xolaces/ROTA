@@ -53,6 +53,12 @@
              Link="assets\icons\body\%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- Raid boss splash scenes, one 1536x1024 JPG per raid definition id, served as
+         /icons/splash/<id>.jpg. Too big for the atlas; the raid screen fetches each on demand. -->
+    <Content Include="..\..\assets\icons\splash\*.jpg"
+             Link="assets\icons\splash\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

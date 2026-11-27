@@ -4,11 +4,11 @@
 
 ## Progress
 
-**127 of 383 icons have real art. 15 of 52 batches are done; 37 remain (256 icons).**
+**383 of 383 icons have real art. 52 of 52 batches are done; 0 remain (0 icons).**
 
 A batch is done when every file it names in `assets/icons/<family>/` is delivered art (512px). Everything not yet drawn ships the generated placeholder — a 64px glyph tile with the rarity colour and a slot mark — so nothing is blank in the game; the placeholders are exactly what the remaining batches replace. This section is read from disk, not maintained by hand: land a sheet with `split_sheet.py`, re-run `python tools/art/gen_art_brief.py`, and the batch moves itself to done.
 
-**Next up: Batch 16 — items — Material (2 of 9).** Remaining, in order: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52.
+**Every batch has landed.** Nothing left to draw.
 
 | Batch | Group | Icons | Status |
 |---|---|---|---|
@@ -27,43 +27,43 @@ A batch is done when every file it names in `assets/icons/<family>/` is delivere
 | 13 | set_sovereign | 8 | done — real art |
 | 14 | set_stoned_devil | 8 | done — real art |
 | 15 | items — Material (1 of 9) | 8 | done — real art |
-| 16 | items — Material (2 of 9) | 8 | **partial** — still placeholders: `mat_choir_scrap`, `mat_choir_tack` |
-| 17 | items — Material (3 of 9) | 8 | **partial** — still placeholders: `mat_drowned_scrap`, `mat_drowned_tack`, `mat_glutbound_core`, `mat_gravesalt`, `mat_gravewarden_scrap`, `mat_gravewarden_tack` |
-| 18 | items — Material (4 of 9) | 8 | **to do** — placeholders in game |
-| 19 | items — Material (5 of 9) | 8 | **to do** — placeholders in game |
-| 20 | items — Material (6 of 9) | 8 | **to do** — placeholders in game |
-| 21 | items — Material (7 of 9) | 8 | **to do** — placeholders in game |
-| 22 | items — Material (8 of 9) | 8 | **to do** — placeholders in game |
-| 23 | items — Material (9 of 9) | 7 | **to do** — placeholders in game |
-| 24 | items — StatBag | 6 | **to do** — placeholders in game |
-| 25 | items — Sigil (one per raid, shared by all four tiers) (1 of 4) | 8 | **to do** — placeholders in game |
-| 26 | items — Sigil (one per raid, shared by all four tiers) (2 of 4) | 8 | **to do** — placeholders in game |
-| 27 | items — Sigil (one per raid, shared by all four tiers) (3 of 4) | 8 | **to do** — placeholders in game |
-| 28 | items — Sigil (one per raid, shared by all four tiers) (4 of 4) | 2 | **to do** — placeholders in game |
-| 29 | items — Consumable (1 of 3) | 8 | **to do** — placeholders in game |
-| 30 | items — Consumable (2 of 3) | 8 | **to do** — placeholders in game |
-| 31 | items — Consumable (3 of 3) | 3 | **to do** — placeholders in game |
-| 32 | magics (1 of 6) | 8 | **to do** — placeholders in game |
-| 33 | magics (2 of 6) | 8 | **to do** — placeholders in game |
-| 34 | magics (3 of 6) | 8 | **to do** — placeholders in game |
-| 35 | magics (4 of 6) | 8 | **to do** — placeholders in game |
-| 36 | magics (5 of 6) | 8 | **to do** — placeholders in game |
-| 37 | magics (6 of 6) | 3 | **to do** — placeholders in game |
-| 38 | units (1 of 5) | 8 | **to do** — placeholders in game |
-| 39 | units (2 of 5) | 8 | **to do** — placeholders in game |
-| 40 | units (3 of 5) | 8 | **to do** — placeholders in game |
-| 41 | units (4 of 5) | 8 | **to do** — placeholders in game |
-| 42 | units (5 of 5) | 5 | **to do** — placeholders in game |
-| 43 | legions (1 of 2) | 8 | **to do** — placeholders in game |
-| 44 | legions (2 of 2) | 2 | **to do** — placeholders in game |
-| 45 | crafting recipes (1 of 3) | 8 | **to do** — placeholders in game |
-| 46 | crafting recipes (2 of 3) | 8 | **to do** — placeholders in game |
-| 47 | crafting recipes (3 of 3) | 7 | **to do** — placeholders in game |
-| 48 | raid bosses (1 of 5) | 8 | **to do** — placeholders in game |
-| 49 | raid bosses (2 of 5) | 8 | **to do** — placeholders in game |
-| 50 | raid bosses (3 of 5) | 8 | **to do** — placeholders in game |
-| 51 | raid bosses (4 of 5) | 8 | **to do** — placeholders in game |
-| 52 | raid bosses (5 of 5) | 5 | **to do** — placeholders in game |
+| 16 | items — Material (2 of 9) | 8 | done — real art |
+| 17 | items — Material (3 of 9) | 8 | done — real art |
+| 18 | items — Material (4 of 9) | 8 | done — real art |
+| 19 | items — Material (5 of 9) | 8 | done — real art |
+| 20 | items — Material (6 of 9) | 8 | done — real art |
+| 21 | items — Material (7 of 9) | 8 | done — real art |
+| 22 | items — Material (8 of 9) | 8 | done — real art |
+| 23 | items — Material (9 of 9) | 7 | done — real art |
+| 24 | items — StatBag | 6 | done — real art |
+| 25 | items — Sigil (one per raid, shared by all four tiers) (1 of 4) | 8 | done — real art |
+| 26 | items — Sigil (one per raid, shared by all four tiers) (2 of 4) | 8 | done — real art |
+| 27 | items — Sigil (one per raid, shared by all four tiers) (3 of 4) | 8 | done — real art |
+| 28 | items — Sigil (one per raid, shared by all four tiers) (4 of 4) | 2 | done — real art |
+| 29 | items — Consumable (1 of 3) | 8 | done — real art |
+| 30 | items — Consumable (2 of 3) | 8 | done — real art |
+| 31 | items — Consumable (3 of 3) | 3 | done — real art |
+| 32 | magics (1 of 6) | 8 | done — real art |
+| 33 | magics (2 of 6) | 8 | done — real art |
+| 34 | magics (3 of 6) | 8 | done — real art |
+| 35 | magics (4 of 6) | 8 | done — real art |
+| 36 | magics (5 of 6) | 8 | done — real art |
+| 37 | magics (6 of 6) | 3 | done — real art |
+| 38 | units (1 of 5) | 8 | done — real art |
+| 39 | units (2 of 5) | 8 | done — real art |
+| 40 | units (3 of 5) | 8 | done — real art |
+| 41 | units (4 of 5) | 8 | done — real art |
+| 42 | units (5 of 5) | 5 | done — real art |
+| 43 | legions (1 of 2) | 8 | done — real art |
+| 44 | legions (2 of 2) | 2 | done — real art |
+| 45 | crafting recipes (1 of 3) | 8 | done — real art |
+| 46 | crafting recipes (2 of 3) | 8 | done — real art |
+| 47 | crafting recipes (3 of 3) | 7 | done — real art |
+| 48 | raid bosses (1 of 5) | 8 | done — real art |
+| 49 | raid bosses (2 of 5) | 8 | done — real art |
+| 50 | raid bosses (3 of 5) | 8 | done — real art |
+| 51 | raid bosses (4 of 5) | 8 | done — real art |
+| 52 | raid bosses (5 of 5) | 5 | done — real art |
 
 ---
 
@@ -849,9 +849,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 
 ---
 
-## Batch 16 — items — Material (2 of 9) · 8 icons · PARTIAL
+## Batch 16 — items — Material (2 of 9) · 8 icons · DONE
 
-Still placeholders: `mat_choir_scrap`, `mat_choir_tack`. Re-run the whole sheet — a set drawn in one sitting matches itself.
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -896,9 +896,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 
 ---
 
-## Batch 17 — items — Material (3 of 9) · 8 icons · PARTIAL
+## Batch 17 — items — Material (3 of 9) · 8 icons · DONE
 
-Still placeholders: `mat_drowned_scrap`, `mat_drowned_tack`, `mat_glutbound_core`, `mat_gravesalt`, `mat_gravewarden_scrap`, `mat_gravewarden_tack`. Re-run the whole sheet — a set drawn in one sitting matches itself.
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -943,7 +943,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 
 ---
 
-## Batch 18 — items — Material (4 of 9) · 8 icons · TO DO
+## Batch 18 — items — Material (4 of 9) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -988,7 +990,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 
 ---
 
-## Batch 19 — items — Material (5 of 9) · 8 icons · TO DO
+## Batch 19 — items — Material (5 of 9) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1033,7 +1037,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 
 ---
 
-## Batch 20 — items — Material (6 of 9) · 8 icons · TO DO
+## Batch 20 — items — Material (6 of 9) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1078,7 +1084,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 
 ---
 
-## Batch 21 — items — Material (7 of 9) · 8 icons · TO DO
+## Batch 21 — items — Material (7 of 9) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1123,7 +1131,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 
 ---
 
-## Batch 22 — items — Material (8 of 9) · 8 icons · TO DO
+## Batch 22 — items — Material (8 of 9) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1168,7 +1178,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 
 ---
 
-## Batch 23 — items — Material (9 of 9) · 7 icons · TO DO
+## Batch 23 — items — Material (9 of 9) · 7 icons · DONE
+
+Real art is on disk for all 7. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1214,7 +1226,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 
 ---
 
-## Batch 24 — items — StatBag · 6 icons · TO DO
+## Batch 24 — items — StatBag · 6 icons · DONE
+
+Real art is on disk for all 6. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1257,7 +1271,9 @@ python tools/art/split_sheet.py SHEET.png --grid 3x2 --out assets/icons/item --s
 
 ---
 
-## Batch 25 — items — Sigil (one per raid, shared by all four tiers) (1 of 4) · 8 icons · TO DO
+## Batch 25 — items — Sigil (one per raid, shared by all four tiers) (1 of 4) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1302,7 +1318,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 
 ---
 
-## Batch 26 — items — Sigil (one per raid, shared by all four tiers) (2 of 4) · 8 icons · TO DO
+## Batch 26 — items — Sigil (one per raid, shared by all four tiers) (2 of 4) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1347,7 +1365,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 
 ---
 
-## Batch 27 — items — Sigil (one per raid, shared by all four tiers) (3 of 4) · 8 icons · TO DO
+## Batch 27 — items — Sigil (one per raid, shared by all four tiers) (3 of 4) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1392,7 +1412,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 
 ---
 
-## Batch 28 — items — Sigil (one per raid, shared by all four tiers) (4 of 4) · 2 icons · TO DO
+## Batch 28 — items — Sigil (one per raid, shared by all four tiers) (4 of 4) · 2 icons · DONE
+
+Real art is on disk for all 2. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1431,7 +1453,9 @@ python tools/art/split_sheet.py SHEET.png --grid 2x1 --out assets/icons/item --s
 
 ---
 
-## Batch 29 — items — Consumable (1 of 3) · 8 icons · TO DO
+## Batch 29 — items — Consumable (1 of 3) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1476,7 +1500,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 
 ---
 
-## Batch 30 — items — Consumable (2 of 3) · 8 icons · TO DO
+## Batch 30 — items — Consumable (2 of 3) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1521,7 +1547,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 
 ---
 
-## Batch 31 — items — Consumable (3 of 3) · 3 icons · TO DO
+## Batch 31 — items — Consumable (3 of 3) · 3 icons · DONE
+
+Real art is on disk for all 3. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1563,7 +1591,9 @@ python tools/art/split_sheet.py SHEET.png --grid 2x2 --out assets/icons/item --s
 
 ---
 
-## Batch 32 — magics (1 of 6) · 8 icons · TO DO
+## Batch 32 — magics (1 of 6) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1608,7 +1638,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/magic --
 
 ---
 
-## Batch 33 — magics (2 of 6) · 8 icons · TO DO
+## Batch 33 — magics (2 of 6) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1653,7 +1685,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/magic --
 
 ---
 
-## Batch 34 — magics (3 of 6) · 8 icons · TO DO
+## Batch 34 — magics (3 of 6) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1698,7 +1732,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/magic --
 
 ---
 
-## Batch 35 — magics (4 of 6) · 8 icons · TO DO
+## Batch 35 — magics (4 of 6) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1743,7 +1779,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/magic --
 
 ---
 
-## Batch 36 — magics (5 of 6) · 8 icons · TO DO
+## Batch 36 — magics (5 of 6) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1788,7 +1826,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/magic --
 
 ---
 
-## Batch 37 — magics (6 of 6) · 3 icons · TO DO
+## Batch 37 — magics (6 of 6) · 3 icons · DONE
+
+Real art is on disk for all 3. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1830,7 +1870,9 @@ python tools/art/split_sheet.py SHEET.png --grid 2x2 --out assets/icons/magic --
 
 ---
 
-## Batch 38 — units (1 of 5) · 8 icons · TO DO
+## Batch 38 — units (1 of 5) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1875,7 +1917,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/unit --s
 
 ---
 
-## Batch 39 — units (2 of 5) · 8 icons · TO DO
+## Batch 39 — units (2 of 5) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1920,7 +1964,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/unit --s
 
 ---
 
-## Batch 40 — units (3 of 5) · 8 icons · TO DO
+## Batch 40 — units (3 of 5) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -1965,7 +2011,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/unit --s
 
 ---
 
-## Batch 41 — units (4 of 5) · 8 icons · TO DO
+## Batch 41 — units (4 of 5) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -2010,7 +2058,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/unit --s
 
 ---
 
-## Batch 42 — units (5 of 5) · 5 icons · TO DO
+## Batch 42 — units (5 of 5) · 5 icons · DONE
+
+Real art is on disk for all 5. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -2054,7 +2104,9 @@ python tools/art/split_sheet.py SHEET.png --grid 3x2 --out assets/icons/unit --s
 
 ---
 
-## Batch 43 — legions (1 of 2) · 8 icons · TO DO
+## Batch 43 — legions (1 of 2) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -2099,7 +2151,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/legion -
 
 ---
 
-## Batch 44 — legions (2 of 2) · 2 icons · TO DO
+## Batch 44 — legions (2 of 2) · 2 icons · DONE
+
+Real art is on disk for all 2. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -2138,7 +2192,9 @@ python tools/art/split_sheet.py SHEET.png --grid 2x1 --out assets/icons/legion -
 
 ---
 
-## Batch 45 — crafting recipes (1 of 3) · 8 icons · TO DO
+## Batch 45 — crafting recipes (1 of 3) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -2183,7 +2239,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/recipe -
 
 ---
 
-## Batch 46 — crafting recipes (2 of 3) · 8 icons · TO DO
+## Batch 46 — crafting recipes (2 of 3) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -2228,7 +2286,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/recipe -
 
 ---
 
-## Batch 47 — crafting recipes (3 of 3) · 7 icons · TO DO
+## Batch 47 — crafting recipes (3 of 3) · 7 icons · DONE
+
+Real art is on disk for all 7. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -2274,7 +2334,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/recipe -
 
 ---
 
-## Batch 48 — raid bosses (1 of 5) · 8 icons · TO DO
+## Batch 48 — raid bosses (1 of 5) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -2319,7 +2381,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/raid --s
 
 ---
 
-## Batch 49 — raid bosses (2 of 5) · 8 icons · TO DO
+## Batch 49 — raid bosses (2 of 5) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -2364,7 +2428,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/raid --s
 
 ---
 
-## Batch 50 — raid bosses (3 of 5) · 8 icons · TO DO
+## Batch 50 — raid bosses (3 of 5) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -2409,7 +2475,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/raid --s
 
 ---
 
-## Batch 51 — raid bosses (4 of 5) · 8 icons · TO DO
+## Batch 51 — raid bosses (4 of 5) · 8 icons · DONE
+
+Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
@@ -2454,7 +2522,9 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/raid --s
 
 ---
 
-## Batch 52 — raid bosses (5 of 5) · 5 icons · TO DO
+## Batch 52 — raid bosses (5 of 5) · 5 icons · DONE
+
+Real art is on disk for all 5. The prompt stays for re-rolls.
 
 ```
 Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
