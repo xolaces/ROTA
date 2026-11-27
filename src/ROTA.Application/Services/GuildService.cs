@@ -606,6 +606,9 @@ public sealed class GuildService : IGuildService
         var roster = await _guilds.GetRosterAsync(guildId, ct);
         var callerMembership = await _memberships.FindByGuildAndPlayerAsync(guildId, callerId, ct);
         var callerRank = callerMembership?.Rank;
+        // Only members see when someone was last on; anyone else sees a coarse presence.
+        bool callerIsMember = callerMembership is not null;
+        var now = DateTimeOffset.UtcNow;
 
         // Officer+ sees the pending application/invite queue.
         IReadOnlyList<GuildJoinRequestDto> pending = Array.Empty<GuildJoinRequestDto>();
@@ -652,10 +655,19 @@ public sealed class GuildService : IGuildService
                 Rank = r.Rank.ToString(),
                 ContributionTotal = r.ContributionTotal,
                 JoinedAt = r.JoinedAt,
-                LastActiveAt = r.LastActiveAt,
+                LastActiveAt = callerIsMember ? r.LastActiveAt : DateTimeOffset.MinValue,
+                Presence = Presence(r.LastActiveAt, now),
             }).ToList(),
             PendingRequests = pending,
         };
+    }
+
+    public static string Presence(DateTimeOffset lastActive, DateTimeOffset now)
+    {
+        var since = now - lastActive;
+        if (since <= TimeSpan.FromDays(1)) return "today";
+        if (since <= TimeSpan.FromDays(7)) return "week";
+        return "earlier";
     }
 
     public async Task<IReadOnlyList<GuildSummaryDto>> BrowseGuildsAsync(string? query, int page, CancellationToken ct = default)
