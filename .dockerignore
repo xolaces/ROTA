@@ -7,6 +7,8 @@
 **/obj
 tests
 tools
+# ...except the atlas packer: the Dockerfile's atlas stage runs it (atlas.png is not in git).
+!tools/art/build_atlas.py
 docs
 # assets/ is excluded wholesale, then icons are let back in: the API serves them at /icons and the
 # csproj links them into the publish output, so an image built without them starts fine and 404s
