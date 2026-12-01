@@ -9,7 +9,7 @@
 # atlas.png is derived from the icons, so it is not kept in git (owner decision 2026-11-26: every
 # rebuild was a wholly new ~11 MB blob in a public repo). It is packed here instead. build_atlas.py
 # uses the standard library only, so the slim image needs nothing installed.
-FROM python:3.12-slim AS atlas
+FROM python:3.15-slim AS atlas
 WORKDIR /work
 COPY tools/art/build_atlas.py tools/art/build_atlas.py
 COPY assets/icons/ assets/icons/
