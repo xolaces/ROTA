@@ -16,7 +16,7 @@ COPY assets/icons/ assets/icons/
 RUN python tools/art/build_atlas.py
 
 # ---- build stage --------------------------------------------
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 # Restore first on csproj-only layers so dependency restore caches
