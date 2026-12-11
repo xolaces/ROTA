@@ -85,6 +85,23 @@ public class SkillPointGrantConcurrencyTests : IAsyncLifetime
             "every concurrent grant must land — a read-modify-write kept only the last writer's total");
     }
 
+    // A raid hit drops parts into the bag while a quest can be paying into the same stack.
+    [Fact]
+    public async Task ConcurrentItemGrants_ToOneStack_AreAllKept_EvenWhenNoneExistsYet()
+    {
+        var playerId = await SeedPlayerAsync();
+
+        await Task.WhenAll(Enumerable.Range(0, 25).Select(async _ =>
+        {
+            await using var db = NewDbContext();
+            await new PlayerInventoryRepository(db).AddAsync(playerId, "mat_pano_scrap", 3);
+        }));
+
+        await using var read = NewDbContext();
+        var stack = await read.PlayerInventoryItems.AsNoTracking().SingleAsync(i => i.PlayerId == playerId);
+        stack.Quantity.Should().Be(75);
+    }
+
     [Fact]
     public async Task AGrant_ReturnsTheCommittedTotal_NotTheAmountAdded()
     {
@@ -105,6 +122,29 @@ public class SkillPointGrantConcurrencyTests : IAsyncLifetime
         var repo = new PlayerRepository(db);
 
         (await repo.IncrementSkillPointsAsync(Guid.NewGuid(), 10)).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task CombatStatGrants_AllLand_EachInItsOwnStat()
+    {
+        const int grants = 20;
+        var playerId = await SeedPlayerAsync();
+        await using var db = NewDbContext();
+        var before = await db.PlayerStats.AsNoTracking().FirstAsync(s => s.PlayerId == playerId);
+
+        await Task.WhenAll(Enumerable.Range(0, grants).Select(async _ =>
+        {
+            await using var own = NewDbContext();
+            (await new PlayerRepository(own).IncrementCombatStatsAsync(playerId, 4, 3, 2)).Should().BeTrue();
+        }));
+
+        var after = await db.PlayerStats.AsNoTracking().FirstAsync(s => s.PlayerId == playerId);
+        (after.BaseAttack - before.BaseAttack).Should().Be(grants * 4);
+        (after.BaseDefense - before.BaseDefense).Should().Be(grants * 3);
+        (after.DiscernmentInvestment - before.DiscernmentInvestment).Should().Be(grants * 2);
+        after.SkillPoints.Should().Be(before.SkillPoints, "nothing is spent or given as skill points");
+
+        (await new PlayerRepository(db).IncrementCombatStatsAsync(Guid.NewGuid(), 1, 1, 1)).Should().BeFalse();
     }
 
     [Fact]

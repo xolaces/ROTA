@@ -329,6 +329,19 @@ public sealed class StatService : IStatService
             null), ct);
     }
 
+    public async Task AddCombatStatsAsync(
+        Guid playerId, long attack, long defense, long discernment, CancellationToken ct = default)
+    {
+        if (attack <= 0 && defense <= 0 && discernment <= 0) return;
+        if (!await _players.IncrementCombatStatsAsync(playerId, attack, defense, discernment, ct))
+            return;   // no stats row → nothing to grant
+
+        await _auditLog.AppendAsync(AuditLog.Create(
+            playerId, "CombatStatsGranted", null,
+            $"Attack +{attack}, Defense +{defense}, Discernment +{discernment}.",
+            null), ct);
+    }
+
     public async Task<PlayerStatsResponse?> GetStatsAsync(Guid playerId, CancellationToken ct = default)
     {
         var player = await _players.FindByIdWithStatsAsync(playerId, ct);

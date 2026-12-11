@@ -31,6 +31,8 @@ public sealed class GauntletService : IGauntletService
     // magic display names for the prize preview / settlement summary
     private readonly IMagicDefinitionProvider _magics;
     private readonly IGearDefinitionProvider _gearDefs;
+    private readonly IUnitDefinitionProvider _unitDefs;
+    private readonly ILegionDefinitionProvider _legionDefs;
     private readonly IPlayerMutationLock _mutationLock;   // exploit audit 2026-06-14 (H)
 
     public GauntletService(
@@ -50,7 +52,9 @@ public sealed class GauntletService : IGauntletService
         IRaidService raidService,
         IMagicDefinitionProvider magics,
         IPlayerMutationLock mutationLock,
-        IGearDefinitionProvider gearDefs)
+        IGearDefinitionProvider gearDefs,
+        IUnitDefinitionProvider unitDefs,
+        ILegionDefinitionProvider legionDefs)
     {
         _events      = events;
         _entries     = entries;
@@ -68,6 +72,8 @@ public sealed class GauntletService : IGauntletService
         _raidService = raidService;
         _magics      = magics;
         _gearDefs    = gearDefs;
+        _unitDefs    = unitDefs;
+        _legionDefs  = legionDefs;
         _mutationLock = mutationLock;
     }
 
@@ -576,12 +582,19 @@ public sealed class GauntletService : IGauntletService
             LastRank        = e.LastRank,
         };
 
-    internal static GauntletShopEntryResponse MapShopEntry(GauntletShopEntry e, bool alreadyOwned)
+    private GauntletShopEntryResponse MapShopEntry(GauntletShopEntry e, bool alreadyOwned)
         => new()
         {
             Id           = e.Id,
             RewardKind   = e.RewardKind.ToString(),
             PayloadId    = e.PayloadId,
+            Name         = e.RewardKind switch
+            {
+                GauntletShopRewardKind.Unit   => _unitDefs.GetById(e.PayloadId)?.Name,
+                GauntletShopRewardKind.Legion => _legionDefs.GetById(e.PayloadId)?.Name,
+                GauntletShopRewardKind.Gear   => _gearDefs.GetById(e.PayloadId)?.Name,
+                _                             => null,
+            } ?? string.Empty,
             Amount       = e.Amount,
             Currency     = e.Currency.ToString(),
             Price        = e.Price,

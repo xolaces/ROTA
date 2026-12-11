@@ -35,6 +35,14 @@ public interface IPlayerRepository
     /// </summary>
     Task<long> IncrementSkillPointsAsync(Guid playerId, long amount, CancellationToken ct = default);
 
+    /// <summary>
+    /// Adds straight to Attack, Defense and Discernment, with no skill points spent. Atomic for the same
+    /// reason as <see cref="IncrementSkillPointsAsync"/>, and enlists in the ambient transaction the same
+    /// way. False when the player has no stats row.
+    /// </summary>
+    Task<bool> IncrementCombatStatsAsync(
+        Guid playerId, long attack, long defense, long discernment, CancellationToken ct = default);
+
     Task UpdateStatsAsync(Domain.Entities.PlayerStats stats, CancellationToken ct = default);
 
     /// <summary>Looks up a player by username. Returns null if not found or soft-deleted.</summary>

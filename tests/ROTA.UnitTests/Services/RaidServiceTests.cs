@@ -268,7 +268,6 @@ public class RaidServiceTests
         BaseGoldReward       = 500,
         BaseExperienceReward = 300,
         BaseGemReward        = 2,
-        HasOnHitDrops        = false,
     };
 
     private static ActiveRaid MakeRaid(long currentHp = 100000, bool isDefeated = false, int hoursUntilExpiry = 48, RaidDifficulty difficulty = RaidDifficulty.Normal)
@@ -290,6 +289,9 @@ public class RaidServiceTests
 
     private static void SetupHitScaffolding(ServiceBundle b, Player player, ActiveRaid raid, bool staminaSuccess = true)
     {
+        b.Raids.Setup(r => r.AtomicApplyTimerHitAsync(
+                raid.Id, player.Id, It.IsAny<Func<ActiveRaid, Task<bool>>>(), It.IsAny<CancellationToken>()))
+            .Returns<Guid, Guid, Func<ActiveRaid, Task<bool>>, CancellationToken>((_, _, mutate, _) => mutate(raid));
         b.Raids.Setup(r => r.FindByIdAsync(raid.Id, It.IsAny<CancellationToken>())).ReturnsAsync(raid);
         // AtomicApplyHitAsync: in unit tests there is no real DB transaction — just invoke the
         // delegate directly against the raid object so service logic is fully exercised.
@@ -3010,6 +3012,170 @@ public class RaidServiceTests
             Times.Once, "magic drop with chance=1.0 is granted on the Loot claim");
     }
 
+    [Fact]
+    public async Task KillRewards_AttackDefenseDiscernment_AreHeldUntilLoot_ThenGoStraightIntoTheStats()
+    {
+        var b      = BuildService(new Random(0));
+        var player = MakePlayer();
+        var raid   = MakeRaid(currentHp: 1);
+        SetupHitScaffolding(b, player, raid);
+
+        b.LootTables.Setup(lt => lt.GetById("lt_raid_ironcolossus")).Returns(new LootTableDefinition
+        {
+            Id   = "lt_raid_ironcolossus",
+            Type = "Raid",
+            Difficulties = new Dictionary<string, LootTableDifficulty>
+            {
+                ["Normal"] = new()
+                {
+                    ThresholdRewards = new List<ThresholdReward>
+                    {
+                        new() { AttackPoints = 4, DefensePoints = 2 },
+                        new() { AttackPoints = 4, DiscernmentPoints = 8 },
+                        new() { DamageThreshold = long.MaxValue, AttackPoints = 1000 },   // out of reach
+                    }
+                }
+            }
+        });
+
+        var participant = RaidParticipant.Create(raid.Id, player.Id);
+        b.Participants.Setup(p => p.FindByRaidAndPlayerAsync(raid.Id, player.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(participant);
+        b.Participants.Setup(p => p.UpdateAsync(It.IsAny<RaidParticipant>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        b.Participants.Setup(p => p.GetAllForRaidAsync(raid.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<RaidParticipant> { participant });
+        b.Gems.Setup(g => g.GrantGemsAsync(It.IsAny<Guid>(), It.IsAny<long>(), It.IsAny<GemTransactionType>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        (await b.Service.HitRaidAsync(player.Id, raid.Id, 1, Guid.NewGuid().ToString())).Success.Should().BeTrue();
+        b.Stats.Verify(s => s.AddCombatStatsAsync(It.IsAny<Guid>(), It.IsAny<long>(), It.IsAny<long>(), It.IsAny<long>(),
+            It.IsAny<CancellationToken>()), Times.Never, "they wait for Loot like every other raid reward");
+
+        b.Raids.Setup(r => r.FindByIdWithSummonerAsync(raid.Id, It.IsAny<CancellationToken>())).ReturnsAsync(raid);
+        var loot = await b.Service.LootRaidAsync(player.Id, raid.Id);
+
+        // First place pays ×1.5 on every rung passed.
+        b.Stats.Verify(s => s.AddCombatStatsAsync(player.Id, 12, 3, 12, It.IsAny<CancellationToken>()), Times.Once);
+        loot.Rewards!.AttackPointsGranted.Should().Be(12);
+        loot.Rewards.DefensePointsGranted.Should().Be(3);
+        loot.Rewards.DiscernmentPointsGranted.Should().Be(12);
+    }
+
+    // (2% of max Health + 5) for each base hit, at most 25,000 a press, then Defense takes its share.
+    [Theory]
+    [InlineData(100,        1,     0,      7)]
+    [InlineData(100,       20,     0,    140)]
+    [InlineData(10_000,     5,     0,  1_025)]
+    [InlineData(10_000,     5,   500,    512)]   // 500 Defense halves it
+    [InlineData(1_000_000, 20,     0, 25_000)]   // capped
+    [InlineData(1_000_000, 20, 5_000,  5_000)]   // capped, then Defense at its best still helps
+    public async Task WorldRaid_HitsBack(int maxHealth, int hitSize, long defense, int expected)
+    {
+        var b      = BuildService(new Random(0));
+        var player = MakePlayer();
+        player.Stats!.AllocateToHealth(maxHealth - player.Stats.BaseMaxHealth, 0);
+        var raid   = ActiveRaid.Create("raid_ironcolossus", Guid.NewGuid(), 0,
+            DateTimeOffset.UtcNow.AddHours(48), RaidDifficulty.Normal);
+        SetupHitScaffolding(b, player, raid);
+        b.Equipment.Setup(e => e.GetEffectiveCombatDataAsync(
+                player.Id, It.IsAny<long>(), It.IsAny<long>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new EffectiveCombatData(10, defense, null, 0.0));
+        b.Energy.Setup(e => e.DrainAsync(player.Id, ResourceType.Health, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid _, ResourceType _, int amount, CancellationToken _) => amount);
+
+        var result = await b.Service.HitRaidAsync(player.Id, raid.Id, hitSize, Guid.NewGuid().ToString());
+
+        result.Success.Should().BeTrue();
+        result.Response!.HealthLost.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(5)]
+    [InlineData(20)]
+    public async Task Hit_OnHitDrops_RollOncePerPointSpent_AndGoStraightToTheBag(int hitSize)
+    {
+        var b      = BuildService(new Random(0));
+        var player = MakePlayer();
+        var raid   = MakeRaid();
+        SetupHitScaffolding(b, player, raid);
+
+        // A sure thing lands on every roll, so the amount is the number of rolls; a zero never lands.
+        b.LootTables.Setup(lt => lt.GetById("lt_raid_ironcolossus")).Returns(new LootTableDefinition
+        {
+            Id   = "lt_raid_ironcolossus",
+            Type = "Raid",
+            Difficulties = new Dictionary<string, LootTableDifficulty>
+            {
+                ["Normal"] = new()
+                {
+                    OnHitDrops = new List<ItemDropChance>
+                    {
+                        new() { ItemId = "mat_pano_scrap", Quantity = 1, Chance = 1.0 },
+                        new() { ItemId = "mat_pano_tack",  Quantity = 1, Chance = 0.0 },
+                    },
+                }
+            }
+        });
+        b.ItemDefs.Setup(i => i.GetById(It.IsAny<string>()))
+            .Returns((string id) => new ItemDefinition { Id = id, Name = id });
+
+        var result = await b.Service.HitRaidAsync(player.Id, raid.Id, hitSize, Guid.NewGuid().ToString());
+
+        result.Success.Should().BeTrue();
+        var found = result.Response!.OnHitDrops.Should().ContainSingle().Subject;
+        found.ItemId.Should().Be("mat_pano_scrap");
+        found.Quantity.Should().Be(hitSize);
+        b.Inventory.Verify(i => i.AddAsync(player.Id, "mat_pano_scrap", hitSize, It.IsAny<CancellationToken>()), Times.Once);
+        b.Inventory.Verify(i => i.AddAsync(player.Id, "mat_pano_tack", It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task KillRewards_PlaceBonus_PaysFirstThreeThenTheTopTen_AndEveryoneElseInFull()
+    {
+        var b       = BuildService(new Random(0));
+        var killer  = MakePlayer();
+        var raid    = MakeRaid(currentHp: 1);
+        SetupHitScaffolding(b, killer, raid);
+
+        b.LootTables.Setup(lt => lt.GetById("lt_raid_ironcolossus")).Returns(new LootTableDefinition
+        {
+            Id   = "lt_raid_ironcolossus",
+            Type = "Raid",
+            Difficulties = new Dictionary<string, LootTableDifficulty>
+            {
+                ["Normal"] = new()
+                {
+                    MinContributionPercent = 0.1,
+                    ThresholdRewards = new List<ThresholdReward> { new() { UnassignedStatPoints = 100 } },
+                }
+            }
+        });
+
+        // Twelve real contributors in order, then one who landed a single point of damage.
+        var parts = new List<RaidParticipant>();
+        for (int place = 1; place <= 13; place++)
+        {
+            var player = place == 1 ? killer : MakePlayer();
+            b.Players.Setup(p => p.FindByIdAsync(player.Id, It.IsAny<CancellationToken>())).ReturnsAsync(player);
+            var part = RaidParticipant.Create(raid.Id, player.Id);
+            part.RecordHit(place == 13 ? 1 : 100_000 - place * 1_000);
+            parts.Add(part);
+        }
+        b.Participants.Setup(p => p.FindByRaidAndPlayerAsync(raid.Id, killer.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(parts[0]);
+        b.Participants.Setup(p => p.UpdateAsync(It.IsAny<RaidParticipant>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        b.Participants.Setup(p => p.GetAllForRaidAsync(raid.Id, It.IsAny<CancellationToken>())).ReturnsAsync(parts);
+
+        (await b.Service.HitRaidAsync(killer.Id, raid.Id, 1, Guid.NewGuid().ToString())).Success.Should().BeTrue();
+
+        parts.Select(p => p.StatPointsEarned).Should().Equal(
+            new long[] { 150, 125, 115, 110, 110, 110, 110, 110, 110, 110, 100, 100, 100 });
+        parts[12].ContributionTier.Should().Be("Participant", "a token hit is paid in full but rolls no gems");
+    }
+
     // System 22 Phase A follow-up — Hoard scales raid threshold CHANCE drops for the killer.
     // A base 0.4 chance with a fixed RNG of 0.5 MISSES at Hoard ×1.0 (0.5 < 0.4 = false) but FIRES at
     // Hoard ×2.0 (scaled 0.8 → 0.5 < 0.8 = true). FixedRandom makes the whole hit deterministic.
@@ -4470,7 +4636,6 @@ public class RaidServiceTests
         BaseGoldReward       = 800,
         BaseExperienceReward = 500,
         BaseGemReward        = 3,
-        HasOnHitDrops        = false,
     };
 
     [Theory]

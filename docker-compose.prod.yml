@@ -24,7 +24,9 @@ services:
       - "8080:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-rota};Username=${POSTGRES_USER:-rota_user};Password=${POSTGRES_PASSWORD:?set in .env}"
+      # Postgres allows 100 connections. The API stops at 80, so a busy evening cannot lock out
+      # backups, migrations and admin commands.
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-rota};Username=${POSTGRES_USER:-rota_user};Password=${POSTGRES_PASSWORD:?set in .env};Maximum Pool Size=80"
       ConnectionStrings__Redis: "redis:6379,password=${REDIS_PASSWORD:?set in .env}"
       Jwt__Issuer: ${JWT_ISSUER:-rota}
       Jwt__Audience: ${JWT_AUDIENCE:-rota-client}

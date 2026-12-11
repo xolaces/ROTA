@@ -2,6 +2,8 @@ using System.IdentityModel.Tokens.Jwt;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using ROTA.Application.Configuration;
 using ROTA.Application.Interfaces;
 using ROTA.Domain.Enums;
 using ROTA.Shared.DTOs;
@@ -25,6 +27,7 @@ public sealed class GauntletController : ControllerBase
     private readonly IValidator<BuyStrikesRequest> _buyValidator;
     private readonly IGauntletBattalionService _battalion;
     private readonly IValidator<SetGauntletBattalionRequest> _battalionValidator;
+    private readonly GauntletConfig _config;
 
     public GauntletController(
         IGauntletService gauntlet,
@@ -33,7 +36,8 @@ public sealed class GauntletController : ControllerBase
         IGauntletCurrencyRepository currency,
         IValidator<BuyStrikesRequest> buyValidator,
         IGauntletBattalionService battalion,
-        IValidator<SetGauntletBattalionRequest> battalionValidator)
+        IValidator<SetGauntletBattalionRequest> battalionValidator,
+        IOptions<GauntletConfig> config)
     {
         _gauntlet           = gauntlet;
         _scoring            = scoring;
@@ -42,6 +46,7 @@ public sealed class GauntletController : ControllerBase
         _buyValidator       = buyValidator;
         _battalion          = battalion;
         _battalionValidator = battalionValidator;
+        _config             = config.Value;
     }
 
     /// <summary>The caller's Gauntlet battalion (resolved units + computed power).</summary>
@@ -98,6 +103,7 @@ public sealed class GauntletController : ControllerBase
             StrikeBalance    = strikeBalance,
             TokenBalance     = tokenBalance,
             PitchforkBalance = pitchforkBalance,
+            MinEntryLevel    = _config.MinEntryLevel,
             LastSettlement   = lastSettlement,
         });
     }

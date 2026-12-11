@@ -51,6 +51,8 @@ public class RaidHitResponse
     // profile re-fetch (otherwise it freezes after the first hit).
     public int NewHealthValue { get; set; }
     public int NewHealthMax { get; set; }
+    /// <summary>Health the boss took off you on this hit.</summary>
+    public int HealthLost { get; set; }
     public RaidRewards? Rewards { get; set; }
     public DateTimeOffset ExpiresAt { get; set; }
     public string Difficulty { get; set; } = string.Empty;
@@ -314,6 +316,9 @@ public class RaidLootPreviewResponse
 {
     public string RaidDefinitionId { get; set; } = string.Empty;
     public string Difficulty { get; set; } = string.Empty;
+
+    /// <summary>Rolled on every hit, once per point spent. Empty on a raid that has none.</summary>
+    public List<LootDropResponse> OnHitDrops { get; set; } = new();
 
     /// <summary>Ascending by contribution.</summary>
     public List<LootBracketResponse> Brackets { get; set; } = new();

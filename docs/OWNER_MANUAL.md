@@ -168,7 +168,8 @@ end on their timer, not on damage.
   "baseGoldReward": 600,           on kill, before tier + difficulty multipliers
   "baseExperienceReward": 350,
   "baseGemReward": 2,
-  "hasOnHitDrops": false,          World/Event ONLY — Standard must stay false
+  "hasOnHitDrops": false,          not read any more; on-hit drops are the "onHitDrops" list in the
+                                   loot table (World/Event only, one roll per point spent on a hit)
   "artKey": "raid_c1z1b",
   "grade": "Common",               Common | Elite | Deadly | Mythic (display/curve band)
   "tags": ["Construct"]            what legions counter it — see §4.4

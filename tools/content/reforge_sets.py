@@ -268,7 +268,9 @@ def strip_parts(itemdrops):
 
 
 def add_part_lines(table, sets):
-    """Scrap and tack lines on every rung, per difficulty, compounding to the top targets."""
+    """Scrap and tack lines on every rung, per difficulty, compounding to the top targets. A World raid
+    rolls the same lines on every hit instead (owner, 2026-12-10), so there they sit in onHitDrops."""
+    on_hit = table["id"] in ("lt_raid_ironcolossus", "lt_raid_malachar")
     for diff, block in table["difficulties"].items():
         rungs = block.get("thresholdRewards") or []
         n = len(rungs)
@@ -276,12 +278,14 @@ def add_part_lines(table, sets):
             continue
         for rung in rungs:
             rung["itemDrops"] = strip_parts(rung.get("itemDrops"))
+        if on_hit:
+            block["onHitDrops"] = strip_parts(block.get("onHitDrops"))
         for set_id in sets:
             qs = per_rung(SCRAP_TOP[diff], n)
             qt = per_rung(TACK_TOP[diff], n)
-            for rung in rungs:
-                rung["itemDrops"].append({"itemId": scrap_id(set_id), "quantity": 1, "chance": qs})
-                rung["itemDrops"].append({"itemId": tack_id(set_id), "quantity": 1, "chance": qt})
+            for drops in [block["onHitDrops"]] if on_hit else [rung["itemDrops"] for rung in rungs]:
+                drops.append({"itemId": scrap_id(set_id), "quantity": 1, "chance": qs})
+                drops.append({"itemId": tack_id(set_id), "quantity": 1, "chance": qt})
 
 
 def guild_table(raid):

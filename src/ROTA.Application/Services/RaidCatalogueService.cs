@@ -73,6 +73,7 @@ public sealed class RaidCatalogueService : IRaidCatalogueService
         {
             RaidDefinitionId = def.Id,
             Difficulty       = key,
+            OnHitDrops       = (tier.OnHitDrops ?? new List<ItemDropChance>()).Select(ToDrop).ToList(),
             Brackets         = brackets,
         };
     }
@@ -99,21 +100,23 @@ public sealed class RaidCatalogueService : IRaidCatalogueService
         };
     }
 
+    private LootDropResponse ToDrop(ItemDropChance d)
+    {
+        var def = _items.GetById(d.ItemId);
+        return new LootDropResponse
+        {
+            Kind = "Item", DefinitionId = d.ItemId,
+            Name = def?.Name ?? d.ItemId,
+            Rarity = def?.Rarity.ToString() ?? string.Empty,
+            Quantity = d.Quantity, Chance = d.Chance,
+        };
+    }
+
     private LootBracketResponse ToBracket(ThresholdReward t)
     {
         var drops = new List<LootDropResponse>();
 
-        foreach (var d in t.ItemDrops)
-        {
-            var def = _items.GetById(d.ItemId);
-            drops.Add(new LootDropResponse
-            {
-                Kind = "Item", DefinitionId = d.ItemId,
-                Name = def?.Name ?? d.ItemId,
-                Rarity = def?.Rarity.ToString() ?? string.Empty,
-                Quantity = d.Quantity, Chance = d.Chance,
-            });
-        }
+        drops.AddRange(t.ItemDrops.Select(ToDrop));
 
         foreach (var d in t.MagicDrops)
         {

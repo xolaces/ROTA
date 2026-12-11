@@ -641,7 +641,6 @@ public class LeaderboardWriteHookTests
         BaseGoldReward       = 500,
         BaseExperienceReward = 300,
         BaseGemReward        = 2,
-        HasOnHitDrops        = false,
     };
 
     private static ActiveRaid MakeRaid(long currentHp = 100000, bool isDefeated = false)

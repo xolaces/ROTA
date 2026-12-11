@@ -30,12 +30,9 @@ public sealed class LootTableProvider : ILootTableProvider
 
             foreach (var (diffName, diff) in table.Difficulties)
             {
-                if (diff.OnHitDrops is { Count: > 0 })
-                {
-                    if (raidDef is null || !raidDef.HasOnHitDrops)
-                        throw new InvalidOperationException(
-                            $"Loot table '{table.Id}' [{diffName}] has onHitDrops but raid definition does not have hasOnHitDrops=true.");
-                }
+                if (diff.OnHitDrops is { Count: > 0 } && raidDef?.Tier is not ("World" or "Event"))
+                    throw new InvalidOperationException(
+                        $"Loot table '{table.Id}' [{diffName}] has onHitDrops but raid tier is '{raidDef?.Tier}' (only World/Event allowed).");
 
                 if (diff.ThresholdRewards is null) continue;
                 foreach (var threshold in diff.ThresholdRewards)

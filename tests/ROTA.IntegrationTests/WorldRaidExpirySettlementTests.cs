@@ -263,4 +263,71 @@ public class WorldRaidExpirySettlementTests : IAsyncLifetime
         (await SweepAsync()).Should().Be(0, "the clock has six more days to run");
         (await ReloadAsync(raid.Id)).LifecycleState.Should().Be(RaidLifecycleState.Active);
     }
+
+    // Players on a World raid hit side by side (AtomicApplyTimerHitAsync). Two presses from each of twelve
+    // players, all at once and all of them first hits: nobody may be counted twice, and no hit may be lost.
+    [Fact]
+    public async Task HitsFromManyPlayersAtOnce_AreAllCounted_AndEachPlayerOnce()
+    {
+        const int players = 12;
+        var (first, raid) = await SeedAsync("crowd0", maxHp: 0);
+        var ids = new List<Guid> { first.Id };
+        for (int i = 1; i < players; i++) ids.Add((await SeedAsync($"crowd{i}", maxHp: 0)).player.Id);
+
+        var results = await Task.WhenAll(ids.Concat(ids).Select(id => Task.Run(async () =>
+        {
+            using var scope = _factory.Services.CreateScope();
+            var result = await scope.ServiceProvider.GetRequiredService<IRaidService>()
+                .HitRaidAsync(id, raid.Id, 1, Guid.NewGuid().ToString());
+            return (id, result);
+        })));
+
+        results.Should().OnlyContain(r => r.result.Success);
+        using var check = _factory.Services.CreateScope();
+        var db = check.ServiceProvider.GetRequiredService<RotaDbContext>();
+        (await db.ActiveRaids.AsNoTracking().SingleAsync(r => r.Id == raid.Id)).ParticipantCount.Should().Be(players);
+        var rows = await db.RaidParticipants.AsNoTracking().Where(p => p.ActiveRaidId == raid.Id).ToListAsync();
+        rows.Should().HaveCount(players);
+        foreach (var row in rows)
+            row.TotalDamageDealt.Should().Be(
+                results.Where(r => r.id == row.PlayerId).Sum(r => r.result.Response!.DamageDealt));
+    }
+
+    // Closing the raid takes the same lock on its own, so it waits for every hit already landing.
+    [Fact]
+    public async Task Settling_WaitsForAHitInFlight()
+    {
+        var (player, raid) = await SeedAsync("inflight", maxHp: 0);
+        var landed  = new TaskCompletionSource();
+        var release = new TaskCompletionSource();
+
+        var hit = Task.Run(async () =>
+        {
+            using var scope = _factory.Services.CreateScope();
+            var participants = scope.ServiceProvider.GetRequiredService<IRaidParticipantRepository>();
+            return await scope.ServiceProvider.GetRequiredService<IActiveRaidRepository>()
+                .AtomicApplyTimerHitAsync(raid.Id, player.Id, async _ =>
+                {
+                    var row = RaidParticipant.Create(raid.Id, player.Id);
+                    row.RecordHit(1_000_000);
+                    await participants.CreateAsync(row);
+                    landed.SetResult();
+                    await release.Task;
+                    return true;
+                });
+        });
+        await landed.Task;
+        await ExpireAsync(raid.Id);
+
+        var sweep = Task.Run(SweepAsync);
+        (await Task.WhenAny(sweep, Task.Delay(750))).Should().NotBeSameAs(sweep, "a hit is still landing");
+        release.SetResult();
+
+        (await hit).Should().BeTrue();
+        (await sweep).Should().Be(1);
+        using var check = _factory.Services.CreateScope();
+        var paid = await check.ServiceProvider.GetRequiredService<RotaDbContext>().RaidParticipants
+            .AsNoTracking().SingleAsync(p => p.ActiveRaidId == raid.Id);
+        paid.ContributionTier.Should().NotBeNullOrEmpty("the hit that was landing must be paid for");
+    }
 }

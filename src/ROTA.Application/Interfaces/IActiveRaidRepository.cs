@@ -60,6 +60,19 @@ public interface IActiveRaidRepository
         Func<ActiveRaid, Task<bool>> mutate,
         CancellationToken ct = default);
 
+    // AtomicApplyHitAsync for a timer-only raid (MaxHp == 0). Those hits share no health, so players do not
+    // wait for each other: a hit waits only for the same player's last one, and for anything that takes the
+    // whole raid (settling it, removing it, its magics), which in turn waits for every hit in flight.
+    // The raid handed to mutate is a read-only copy: changes to it are NOT saved.
+    Task<bool> AtomicApplyTimerHitAsync(
+        Guid raidId,
+        Guid playerId,
+        Func<ActiveRaid, Task<bool>> mutate,
+        CancellationToken ct = default);
+
+    // Adds one to the raid's participant count in the database.
+    Task AddParticipantAsync(Guid raidId, CancellationToken ct = default);
+
     // Acquires the same pg_advisory_xact_lock for raidId, then runs the delegate within a
     // single transaction.  Used by magic application to serialise slot count→insert.
     // Returns true and commits if action returns true; rolls back and returns false otherwise.

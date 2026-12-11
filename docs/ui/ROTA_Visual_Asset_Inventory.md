@@ -251,10 +251,10 @@ first and the rest is tinting/recoloring:
 | portrait-frame-profile | Portrait Frame: Profile | — | 1 | 64×64 gold-bordered avatar frame |
 | badge-contribution-legendary1 | Contribution: Legendary 1 | Orange | 1 | Top contributor (×1.50) |
 | badge-contribution-legendary2 | Contribution: Legendary 2 | Orange | 1 | ×1.25 contributor |
-| badge-contribution-legendary3 | Contribution: Legendary 3 | Orange | 1 | ×1.10 contributor |
-| badge-contribution-epic | Contribution: Epic | Purple | 1 | Top 10% (×1.00) |
-| badge-contribution-rare | Contribution: Rare | Green | 1 | Threshold (×0.75) |
-| badge-contribution-participant | Contribution: Participant | White | 1 | Everyone who hit (×0.25) |
+| badge-contribution-legendary3 | Contribution: Legendary 3 | Orange | 1 | ×1.15 contributor |
+| badge-contribution-epic | Contribution: Epic | Purple | 1 | 4th to 10th (×1.10) |
+| badge-contribution-rare | Contribution: Rare | Green | 1 | 11th and below (×1.00) |
+| badge-contribution-participant | Contribution: Participant | White | 1 | Under the minimum share (×1.00, no gems) |
 | difficulty-chip-normal | Difficulty Chip: Normal | Green | 1 | Green Normal chip |
 | difficulty-chip-hard | Difficulty Chip: Hard | — | 1 | Yellow Hard chip |
 | difficulty-chip-legendary | Difficulty Chip: Legendary | — | 1 | Red Legendary chip |

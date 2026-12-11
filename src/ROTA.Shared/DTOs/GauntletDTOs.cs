@@ -73,6 +73,9 @@ public class GauntletOverviewResponse
     public long TokenBalance { get; init; }
     public long PitchforkBalance { get; init; }
 
+    /// <summary>Lowest player level that may enter, so the page can say so before a refused join.</summary>
+    public int MinEntryLevel { get; init; }
+
     /// <summary>
     /// the caller's result in the most recently SETTLED event (any kind), or null if no event
     /// has settled or the caller had no entry in it. Drives the "you placed #N" settlement card and
@@ -283,6 +286,9 @@ public class GauntletShopEntryResponse
 
     /// <summary>Definition id for Unit/Legion/Gear; empty for GemBundle/StrikeRefill.</summary>
     public string PayloadId { get; init; } = string.Empty;
+
+    /// <summary>What the player calls it ("Morvath the Unliving"); empty for GemBundle/StrikeRefill.</summary>
+    public string Name { get; init; } = string.Empty;
 
     /// <summary>Gems (GemBundle) or Strikes (StrikeRefill) granted; 0 for own-once kinds.</summary>
     public int Amount { get; init; }

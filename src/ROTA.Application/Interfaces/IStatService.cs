@@ -14,6 +14,10 @@ public interface IStatService
     Task AddUnassignedPointsAsync(
         Guid playerId, long amount, CancellationToken ct = default);
 
+    /// <summary>Adds straight to Attack, Defense and Discernment; no skill points are spent.</summary>
+    Task AddCombatStatsAsync(
+        Guid playerId, long attack, long defense, long discernment, CancellationToken ct = default);
+
     /// <summary>
     /// Allocates several stats as one unit: every cost and the LSI cap are checked against the whole
     /// set first, and nothing is spent unless all of it can be. The response describes the final state.

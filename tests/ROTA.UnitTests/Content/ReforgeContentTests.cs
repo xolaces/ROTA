@@ -131,9 +131,12 @@ public class ReforgeContentTests
             foreach (var diff in t.GetProperty("difficulties").EnumerateObject())
             {
                 if (!diff.Value.TryGetProperty("thresholdRewards", out var rungs) || rungs.ValueKind != JsonValueKind.Array) continue;
-                foreach (var rung in rungs.EnumerateArray())
+                // World raids roll the parts on every hit; every other raid rolls them on its rungs.
+                var lists = rungs.EnumerateArray().Select(r => r.TryGetProperty("itemDrops", out var x) ? x : default)
+                    .Append(diff.Value.TryGetProperty("onHitDrops", out var onHit) ? onHit : default);
+                foreach (var drops in lists)
                 {
-                    if (!rung.TryGetProperty("itemDrops", out var drops) || drops.ValueKind != JsonValueKind.Array) continue;
+                    if (drops.ValueKind != JsonValueKind.Array) continue;
                     foreach (var d in drops.EnumerateArray())
                     {
                         var id = S(d, "itemId");

@@ -74,12 +74,9 @@ Work one batch at a time. Paste the **style block** first, then the batch's item
 ## The style block — paste this before every batch
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
-{budget} It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
+Simple: three materials, about five shapes, and ONE functional detail such as a strap, a buckle or a stamped mark. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
 
 One object, centred, filling the frame. Straight-on or clean profile view. Flat even light with no
@@ -87,12 +84,14 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 ```
 
 **Negative prompt:**
 
 ```
-thick black outline, heavy keyline, sticker cutout, white halo, gradient shading, airbrush, gloss highlight, specular, glossy, bevel, emboss, drop shadow, three-quarter perspective, pixel art, photorealistic, hyperdetailed, intricate, ornate, filigree, painterly, stitching, rivets, scratches, text, watermark, border, frame, card layout, background scene, multiple objects, collage, checkerboard, transparency grid, grey and white squares
+sticker cutout, white halo, gradient shading, airbrush, gloss highlight, specular, glossy, bevel, emboss, drop shadow, three-quarter perspective, pixel art, photorealistic, hyperdetailed, intricate, ornate, filigree, painterly, stitching, rivets, scratches, text, watermark, border, frame, card layout, background scene, multiple objects, collage, checkerboard, transparency grid, grey and white squares
 ```
 
 ## Output specification
@@ -107,7 +106,7 @@ thick black outline, heavy keyline, sticker cutout, white halo, gradient shading
 
 ## Three rules that are not stylistic
 
-1. **No colour instruction, and no rarity colour in the art.** The engine draws the rarity frame and tints the tile behind the icon using the client's own palette. Art that bakes in a rarity colour is locked to that tier forever, and re-tiering an item would mean redrawing it.
+1. **No rarity colour in the art.** Colour the thing by what it is. The engine draws the rarity frame and tints the tile behind the icon using the client's own palette. Art that bakes in a rarity colour is locked to that tier forever, and re-tiering an item would mean redrawing it.
 2. **No frame, border or card.** Same reason — the frame is drawn in-engine.
 3. **Transparent background, every time.** A white background becomes a white box on the dark inventory tile.
 
@@ -122,10 +121,7 @@ Consistency beats quality here. A set of forty merely-good icons that share a st
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Severely simplified: two materials, three or four shapes, no decoration at all. This is issued kit — plain, unadorned, slightly shabby. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -135,6 +131,8 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 This set's signature, visible in every piece: Undyed brown leather and bare grey steel. No insignia, no colour, no decoration whatsoever — this is the kit a recruit is handed.
 
@@ -171,10 +169,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/gear --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four or five materials, about nine shapes — the most detailed tier, and still no filigree. One distinctive silhouette flourish, and one precious or glowing inlay. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -184,6 +179,8 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 This set's signature, visible in every piece: White enamel, deep blue and gold, carrying a four-pointed star.
 
@@ -220,10 +217,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/gear --s
 Real art is on disk for all 7. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four or five materials, about nine shapes — the most detailed tier, and still no filigree. One distinctive silhouette flourish, and one precious or glowing inlay. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -233,6 +227,8 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -268,10 +264,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/gear --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Simple: three materials, about five shapes, and ONE functional detail such as a strap, a buckle or a stamped mark. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -281,6 +274,8 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 This set's signature, visible in every piece: Riveted iron bands over olive-green canvas, and a stamped square tower mark. Frontier issue: functional, squared-off, no curves. No lamps.
 
@@ -317,10 +312,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/gear --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -330,6 +322,8 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 This set's signature, visible in every piece: Cream canvas with blue piping and brass fittings. Where a lamp appears it is a CLEAR SIGNAL LAMP — tall, glass-sided, amber lens. Never caged.
 
@@ -366,10 +360,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/gear --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -379,6 +370,8 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 This set's signature, visible in every piece: Matte black with a single gold lozenge and sable-thread edging. Severe, narrow, aristocratic.
 
@@ -415,10 +408,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/gear --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Simple: three materials, about five shapes, and ONE functional detail such as a strap, a buckle or a stamped mark. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -428,6 +418,8 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 This set's signature, visible in every piece: Soot-blackened leather with brass fittings, and tusk or tooth accents. Where a lamp appears it is a CAGED PIT LAMP — squat, barred, underground.
 
@@ -464,10 +456,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/gear --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Simple: three materials, about five shapes, and ONE functional detail such as a strap, a buckle or a stamped mark. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -477,6 +466,8 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 This set's signature, visible in every piece: Long oiled wool in slate grey and waxed storm-cloth. Draped, caped, weatherproof silhouettes. Almost no metal beyond a single pin. No lamps.
 
@@ -513,10 +504,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/gear --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -526,6 +514,8 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 This set's signature, visible in every piece: Heavy dark canvas over barrow-iron plate, black pitch seals, and one chalk-white line of gravesalt. Sombre, buried, weighted.
 
@@ -562,10 +552,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/gear --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -575,6 +562,8 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 This set's signature, visible in every piece: Sealed collars, thick glass plate, cork-and-iron soles and green verdigris copper. Everything looks watertight.
 
@@ -611,10 +600,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/gear --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -624,6 +610,8 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 This set's signature, visible in every piece: Blunt lead-grey slabs with an orange cracked-core glow in the seams. Industrial, heavy, siege equipment rather than armour.
 
@@ -660,10 +648,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/gear --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -673,6 +658,8 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 This set's signature, visible in every piece: Resonant brass and pale bone-white, in bell and tuning-fork shapes. Deliberately open at the ears and throat.
 
@@ -709,10 +696,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/gear --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four or five materials, about nine shapes — the most detailed tier, and still no filigree. One distinctive silhouette flourish, and one precious or glowing inlay. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -722,6 +706,8 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 This set's signature, visible in every piece: Deep crimson dragon scale and antique gold, with scale-plate edges.
 
@@ -758,10 +744,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/gear --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four or five materials, about nine shapes — the most detailed tier, and still no filigree. One distinctive silhouette flourish, and one precious or glowing inlay. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -771,6 +754,8 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 This set's signature, visible in every piece: Deep maroon and cream with aged brass. Soft, draped, unhurried shapes — nothing sharp anywhere in the set.
 
@@ -807,10 +792,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/gear --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -820,6 +802,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each is one simple object or small pile, coloured by its source: the faction or set it comes from.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -854,10 +840,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -867,6 +850,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each is one simple object or small pile, coloured by its source: the faction or set it comes from.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -901,10 +888,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -914,6 +898,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each is one simple object or small pile, coloured by its source: the faction or set it comes from.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -948,10 +936,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -961,6 +946,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each is one simple object or small pile, coloured by its source: the faction or set it comes from.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -995,10 +984,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Simple: three materials, about five shapes, and ONE functional detail such as a strap, a buckle or a stamped mark. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1008,6 +994,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each is one simple object or small pile, coloured by its source: the faction or set it comes from.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1042,10 +1032,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1055,6 +1042,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each is one simple object or small pile, coloured by its source: the faction or set it comes from.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1089,10 +1080,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four or five materials, about nine shapes — the most detailed tier, and still no filigree. One distinctive silhouette flourish, and one precious or glowing inlay. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1102,6 +1090,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each is one simple object or small pile, coloured by its source: the faction or set it comes from.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1136,10 +1128,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Simple: three materials, about five shapes, and ONE functional detail such as a strap, a buckle or a stamped mark. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1149,6 +1138,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each is one simple object or small pile, coloured by its source: the faction or set it comes from.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1183,10 +1176,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 Real art is on disk for all 7. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1196,6 +1186,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each is one simple object or small pile, coloured by its source: the faction or set it comes from.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1231,10 +1225,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 Real art is on disk for all 6. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1244,6 +1235,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Pouches and caches of skill points. Each a different pouch, box or reliquary, growing in size and richness with the amount. Violet is the shared accent.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 3 x 2 grid.
 
@@ -1276,10 +1271,7 @@ python tools/art/split_sheet.py SHEET.png --grid 3x2 --out assets/icons/item --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Simple: three materials, about five shapes, and ONE functional detail such as a strap, a buckle or a stamped mark. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1289,6 +1281,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Summoning seals, one per raid boss: a round or shield-shaped wax-and-metal seal with a simple emblem hinting at that boss and place, in that place's own colour. Every seal looks clearly different.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1323,10 +1319,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Simple: three materials, about five shapes, and ONE functional detail such as a strap, a buckle or a stamped mark. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1336,6 +1329,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Summoning seals, one per raid boss: a round or shield-shaped wax-and-metal seal with a simple emblem hinting at that boss and place, in that place's own colour. Every seal looks clearly different.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1370,10 +1367,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Simple: three materials, about five shapes, and ONE functional detail such as a strap, a buckle or a stamped mark. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1383,6 +1377,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Summoning seals, one per raid boss: a round or shield-shaped wax-and-metal seal with a simple emblem hinting at that boss and place, in that place's own colour. Every seal looks clearly different.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1417,10 +1415,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 Real art is on disk for all 2. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Simple: three materials, about five shapes, and ONE functional detail such as a strap, a buckle or a stamped mark. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1430,6 +1425,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Summoning seals, one per raid boss: a round or shield-shaped wax-and-metal seal with a simple emblem hinting at that boss and place, in that place's own colour. Every seal looks clearly different.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 2 x 1 grid.
 
@@ -1458,10 +1457,7 @@ python tools/art/split_sheet.py SHEET.png --grid 2x1 --out assets/icons/item --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1471,6 +1467,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+The LIQUID, and its symbol, is the colour of the stat it restores: Health deep crimson (heart), Energy warm gold (lightning), Stamina bright orange (running boot or wing), Honor blue. The liquid is a large flat colour area. A bigger restore is a bigger, grander bottle. Poultices are a jar or wrapped pot with crimson contents.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1505,10 +1505,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1518,6 +1515,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+The LIQUID, and its symbol, is the colour of the stat it restores: Health deep crimson (heart), Energy warm gold (lightning), Stamina bright orange (running boot or wing), Honor blue. The liquid is a large flat colour area. A bigger restore is a bigger, grander bottle. Poultices are a jar or wrapped pot with crimson contents.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1552,10 +1553,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/item --s
 Real art is on disk for all 3. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1565,6 +1563,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+The LIQUID, and its symbol, is the colour of the stat it restores: Health deep crimson (heart), Energy warm gold (lightning), Stamina bright orange (running boot or wing), Honor blue. The liquid is a large flat colour area. A bigger restore is a bigger, grander bottle. Poultices are a jar or wrapped pot with crimson contents.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 2 x 2 grid.
 
@@ -1596,10 +1598,7 @@ python tools/art/split_sheet.py SHEET.png --grid 2x2 --out assets/icons/item --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four or five materials, about nine shapes — the most detailed tier, and still no filigree. One distinctive silhouette flourish, and one precious or glowing inlay. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1609,6 +1608,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each an emblem-like rune, sigil or talisman, coloured by effect: poison green, wealth gold, fire orange, frost blue, arcane or fate violet, damage crimson, blessings white-gold, watch and vigil teal.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1643,10 +1646,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/magic --
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Simple: three materials, about five shapes, and ONE functional detail such as a strap, a buckle or a stamped mark. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1656,6 +1656,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each an emblem-like rune, sigil or talisman, coloured by effect: poison green, wealth gold, fire orange, frost blue, arcane or fate violet, damage crimson, blessings white-gold, watch and vigil teal.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1690,10 +1694,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/magic --
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four or five materials, about nine shapes — the most detailed tier, and still no filigree. One distinctive silhouette flourish, and one precious or glowing inlay. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1703,6 +1704,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each an emblem-like rune, sigil or talisman, coloured by effect: poison green, wealth gold, fire orange, frost blue, arcane or fate violet, damage crimson, blessings white-gold, watch and vigil teal.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1737,10 +1742,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/magic --
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four or five materials, about nine shapes — the most detailed tier, and still no filigree. One distinctive silhouette flourish, and one precious or glowing inlay. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1750,6 +1752,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each an emblem-like rune, sigil or talisman, coloured by effect: poison green, wealth gold, fire orange, frost blue, arcane or fate violet, damage crimson, blessings white-gold, watch and vigil teal.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1784,10 +1790,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/magic --
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1797,6 +1800,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each an emblem-like rune, sigil or talisman, coloured by effect: poison green, wealth gold, fire orange, frost blue, arcane or fate violet, damage crimson, blessings white-gold, watch and vigil teal.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1831,10 +1838,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/magic --
 Real art is on disk for all 3. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Severely simplified: two materials, four shapes. One small functional detail at most. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1844,6 +1848,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Each an emblem-like rune, sigil or talisman, coloured by effect: poison green, wealth gold, fire orange, frost blue, arcane or fate violet, damage crimson, blessings white-gold, watch and vigil teal.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 2 x 2 grid.
 
@@ -1875,10 +1883,7 @@ python tools/art/split_sheet.py SHEET.png --grid 2x2 --out assets/icons/magic --
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1888,6 +1893,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Head-and-shoulders portraits, coloured by race: Human steel blue-grey with warm skin; Dwarf bronze and ochre; Oroc (original race: broad, heavy-browed, stone-grey skin with a faint olive tint, NO tusks) slate and rust; Elf silver and sage green; Undead bone and pale teal; Demon plum and deep red; Construct brass and iron with a lens eye; Beast amber and ash. Add a role accent: Tank iron blue, Healer pale gold, Melee crimson, Ranged forest green, Special violet. Groups are 2 or 3 overlapping figures.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1922,10 +1931,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/unit --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1935,6 +1941,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Head-and-shoulders portraits, coloured by race: Human steel blue-grey with warm skin; Dwarf bronze and ochre; Oroc (original race: broad, heavy-browed, stone-grey skin with a faint olive tint, NO tusks) slate and rust; Elf silver and sage green; Undead bone and pale teal; Demon plum and deep red; Construct brass and iron with a lens eye; Beast amber and ash. Add a role accent: Tank iron blue, Healer pale gold, Melee crimson, Ranged forest green, Special violet. Groups are 2 or 3 overlapping figures.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -1969,10 +1979,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/unit --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -1982,6 +1989,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Head-and-shoulders portraits, coloured by race: Human steel blue-grey with warm skin; Dwarf bronze and ochre; Oroc (original race: broad, heavy-browed, stone-grey skin with a faint olive tint, NO tusks) slate and rust; Elf silver and sage green; Undead bone and pale teal; Demon plum and deep red; Construct brass and iron with a lens eye; Beast amber and ash. Add a role accent: Tank iron blue, Healer pale gold, Melee crimson, Ranged forest green, Special violet. Groups are 2 or 3 overlapping figures.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -2016,10 +2027,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/unit --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2029,6 +2037,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Head-and-shoulders portraits, coloured by race: Human steel blue-grey with warm skin; Dwarf bronze and ochre; Oroc (original race: broad, heavy-browed, stone-grey skin with a faint olive tint, NO tusks) slate and rust; Elf silver and sage green; Undead bone and pale teal; Demon plum and deep red; Construct brass and iron with a lens eye; Beast amber and ash. Add a role accent: Tank iron blue, Healer pale gold, Melee crimson, Ranged forest green, Special violet. Groups are 2 or 3 overlapping figures.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -2063,10 +2075,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/unit --s
 Real art is on disk for all 5. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2076,6 +2085,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Head-and-shoulders portraits, coloured by race: Human steel blue-grey with warm skin; Dwarf bronze and ochre; Oroc (original race: broad, heavy-browed, stone-grey skin with a faint olive tint, NO tusks) slate and rust; Elf silver and sage green; Undead bone and pale teal; Demon plum and deep red; Construct brass and iron with a lens eye; Beast amber and ash. Add a role accent: Tank iron blue, Healer pale gold, Melee crimson, Ranged forest green, Special violet. Groups are 2 or 3 overlapping figures.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 3 x 2 grid.
 
@@ -2109,10 +2122,7 @@ python tools/art/split_sheet.py SHEET.png --grid 3x2 --out assets/icons/unit --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2122,6 +2132,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Military banners, each a tall standard with a simple original emblem, each in its own distinct colours.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -2156,10 +2170,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/legion -
 Real art is on disk for all 2. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Severely simplified: two materials, four shapes. One small functional detail at most. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2169,6 +2180,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Military banners, each a tall standard with a simple original emblem, each in its own distinct colours.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 2 x 1 grid.
 
@@ -2197,10 +2212,7 @@ python tools/art/split_sheet.py SHEET.png --grid 2x1 --out assets/icons/legion -
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2210,6 +2222,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+The item the recipe makes, with a small anvil-and-spark mark at its lower corner.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -2244,10 +2260,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/recipe -
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2257,6 +2270,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+The item the recipe makes, with a small anvil-and-spark mark at its lower corner.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -2291,10 +2308,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/recipe -
 Real art is on disk for all 7. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2304,6 +2318,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+The item the recipe makes, with a small anvil-and-spark mark at its lower corner.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -2339,10 +2357,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/recipe -
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2352,6 +2367,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Not drawn. A raid tile is a square crop of that boss's splash, so the two always match.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -2386,10 +2405,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/raid --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2399,6 +2415,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Not drawn. A raid tile is a square crop of that boss's splash, so the two always match.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -2433,10 +2453,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/raid --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2446,6 +2463,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Not drawn. A raid tile is a square crop of that boss's splash, so the two always match.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -2480,10 +2501,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/raid --s
 Real art is on disk for all 8. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2493,6 +2511,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Not drawn. A raid tile is a square crop of that boss's splash, so the two always match.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 4 x 2 grid.
 
@@ -2527,10 +2549,7 @@ python tools/art/split_sheet.py SHEET.png --grid 4x2 --out assets/icons/raid --s
 Real art is on disk for all 5. The prompt stays for re-rolls.
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at 64 pixels, so anything smaller than a fingernail is left out entirely:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2540,6 +2559,10 @@ implied direction. Square, with no halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
+Not drawn. A raid tile is a square crop of that boss's splash, so the two always match.
 
 Arrange them on ONE landscape image, 1536 x 1024, as a strict 3 x 2 grid.
 
@@ -2575,10 +2598,7 @@ The Profile shows a figure wearing the gear. Today it is a generated mannequin (
 ### The mannequin — 1 image
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Severely simplified: two materials, four shapes. One small functional detail at most. It will be viewed at about 350 pixels tall, so keep detail at the scale of a buckle, never a stitch:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2589,6 +2609,8 @@ implied direction. No halo or glow around the cutout.
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
 
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
+
 Portrait format, 2:3 (1024 x 1536). One standing human figure, front-facing, weight even on both
 feet, feet a little apart, arms held slightly away from the body with the palms turned in. The
 figure fills the height with a small margin above the head and below the feet. No face — a smooth
@@ -2596,7 +2618,7 @@ featureless head. No weapon, no ground, no shadow under the feet, transparent ba
 
 The figure is BARE: bare chest, bare arms, bare legs, bare hands and feet, no hair, no ornament, no jewellery. The ONLY garment is a pair of plain close-fitting shorts to mid-thigh in undyed linen — the armour will cover them. No shirt, no tunic, no sleeves, no sash, no belt, no trousers. Neutral skin tone and cream, nothing that reads as a rarity colour. It exists to be dressed.
 
-Negative prompt: thick black outline, heavy keyline, sticker cutout, white halo, gradient shading, airbrush, gloss highlight, specular, glossy, bevel, emboss, drop shadow, three-quarter perspective, pixel art, photorealistic, hyperdetailed, intricate, ornate, filigree, painterly, stitching, rivets, scratches, text, watermark, border, frame, card layout, background scene, multiple objects, collage, checkerboard, transparency grid, grey and white squares, tunic, shirt, sleeves, sash, belt, robe, trousers, boots, gloves, hat, hair, jewellery, clothing
+Negative prompt: sticker cutout, white halo, gradient shading, airbrush, gloss highlight, specular, glossy, bevel, emboss, drop shadow, three-quarter perspective, pixel art, photorealistic, hyperdetailed, intricate, ornate, filigree, painterly, stitching, rivets, scratches, text, watermark, border, frame, card layout, background scene, multiple objects, collage, checkerboard, transparency grid, grey and white squares, tunic, shirt, sleeves, sash, belt, robe, trousers, boots, gloves, hat, hair, jewellery, clothing
 ```
 
 Save as `assets/icons/body/mannequin.png`.
@@ -2608,10 +2630,7 @@ Not wired yet; generate when convenient. Each is the mannequin above wearing the
 **Conscript** — `assets/icons/body/set_conscript.png`
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Severely simplified: two materials, three or four shapes, no decoration at all. This is issued kit — plain, unadorned, slightly shabby. It will be viewed at about 350 pixels tall, so keep detail at the scale of a buckle, never a stitch:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2621,6 +2640,8 @@ implied direction. No halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 Portrait format, 2:3 (1024 x 1536). One standing human figure, front-facing, weight even on both
 feet, feet a little apart, arms held slightly away from the body with the palms turned in. The
@@ -2635,10 +2656,7 @@ This set's signature, visible in every piece: Undyed brown leather and bare grey
 **Weir** — `assets/icons/body/set_weir.png`
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Simple: three materials, about five shapes, and ONE functional detail such as a strap, a buckle or a stamped mark. It will be viewed at about 350 pixels tall, so keep detail at the scale of a buckle, never a stitch:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2648,6 +2666,8 @@ implied direction. No halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 Portrait format, 2:3 (1024 x 1536). One standing human figure, front-facing, weight even on both
 feet, feet a little apart, arms held slightly away from the body with the palms turned in. The
@@ -2662,10 +2682,7 @@ This set's signature, visible in every piece: Riveted iron bands over olive-gree
 **Warrens** — `assets/icons/body/set_warrens.png`
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Simple: three materials, about five shapes, and ONE functional detail such as a strap, a buckle or a stamped mark. It will be viewed at about 350 pixels tall, so keep detail at the scale of a buckle, never a stitch:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2675,6 +2692,8 @@ implied direction. No halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 Portrait format, 2:3 (1024 x 1536). One standing human figure, front-facing, weight even on both
 feet, feet a little apart, arms held slightly away from the body with the palms turned in. The
@@ -2689,10 +2708,7 @@ This set's signature, visible in every piece: Soot-blackened leather with brass 
 **Marchwatch** — `assets/icons/body/set_marchwatch.png`
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Simple: three materials, about five shapes, and ONE functional detail such as a strap, a buckle or a stamped mark. It will be viewed at about 350 pixels tall, so keep detail at the scale of a buckle, never a stitch:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2702,6 +2718,8 @@ implied direction. No halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 Portrait format, 2:3 (1024 x 1536). One standing human figure, front-facing, weight even on both
 feet, feet a little apart, arms held slightly away from the body with the palms turned in. The
@@ -2716,10 +2734,7 @@ This set's signature, visible in every piece: Long oiled wool in slate grey and 
 **Relay** — `assets/icons/body/set_relay.png`
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at about 350 pixels tall, so keep detail at the scale of a buckle, never a stitch:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2729,6 +2744,8 @@ implied direction. No halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 Portrait format, 2:3 (1024 x 1536). One standing human figure, front-facing, weight even on both
 feet, feet a little apart, arms held slightly away from the body with the palms turned in. The
@@ -2743,10 +2760,7 @@ This set's signature, visible in every piece: Cream canvas with blue piping and 
 **Gravewarden** — `assets/icons/body/set_gravewarden.png`
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at about 350 pixels tall, so keep detail at the scale of a buckle, never a stitch:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2756,6 +2770,8 @@ implied direction. No halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 Portrait format, 2:3 (1024 x 1536). One standing human figure, front-facing, weight even on both
 feet, feet a little apart, arms held slightly away from the body with the palms turned in. The
@@ -2770,10 +2786,7 @@ This set's signature, visible in every piece: Heavy dark canvas over barrow-iron
 **Drowned** — `assets/icons/body/set_drowned.png`
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Three materials, about six shapes. One decorative element beyond pure function. It will be viewed at about 350 pixels tall, so keep detail at the scale of a buckle, never a stitch:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2783,6 +2796,8 @@ implied direction. No halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 Portrait format, 2:3 (1024 x 1536). One standing human figure, front-facing, weight even on both
 feet, feet a little apart, arms held slightly away from the body with the palms turned in. The
@@ -2797,10 +2812,7 @@ This set's signature, visible in every piece: Sealed collars, thick glass plate,
 **Sable Vein** — `assets/icons/body/set_sable_vein.png`
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at about 350 pixels tall, so keep detail at the scale of a buckle, never a stitch:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2810,6 +2822,8 @@ implied direction. No halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 Portrait format, 2:3 (1024 x 1536). One standing human figure, front-facing, weight even on both
 feet, feet a little apart, arms held slightly away from the body with the palms turned in. The
@@ -2824,10 +2838,7 @@ This set's signature, visible in every piece: Matte black with a single gold loz
 **Wroughtbreaker** — `assets/icons/body/set_wroughtbreaker.png`
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at about 350 pixels tall, so keep detail at the scale of a buckle, never a stitch:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2837,6 +2848,8 @@ implied direction. No halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 Portrait format, 2:3 (1024 x 1536). One standing human figure, front-facing, weight even on both
 feet, feet a little apart, arms held slightly away from the body with the palms turned in. The
@@ -2851,10 +2864,7 @@ This set's signature, visible in every piece: Blunt lead-grey slabs with an oran
 **Choir** — `assets/icons/body/set_choir.png`
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four materials, about seven shapes. A simple repeating motif, and one inlay or set stone. Still flat and readable, never filigree. It will be viewed at about 350 pixels tall, so keep detail at the scale of a buckle, never a stitch:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2864,6 +2874,8 @@ implied direction. No halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 Portrait format, 2:3 (1024 x 1536). One standing human figure, front-facing, weight even on both
 feet, feet a little apart, arms held slightly away from the body with the palms turned in. The
@@ -2878,10 +2890,7 @@ This set's signature, visible in every piece: Resonant brass and pale bone-white
 **Pano** — `assets/icons/body/set_pano.png`
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four or five materials, about nine shapes — the most detailed tier, and still no filigree. One distinctive silhouette flourish, and one precious or glowing inlay. It will be viewed at about 350 pixels tall, so keep detail at the scale of a buckle, never a stitch:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2891,6 +2900,8 @@ implied direction. No halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 Portrait format, 2:3 (1024 x 1536). One standing human figure, front-facing, weight even on both
 feet, feet a little apart, arms held slightly away from the body with the palms turned in. The
@@ -2905,10 +2916,7 @@ This set's signature, visible in every piece: White enamel, deep blue and gold, 
 **Sovereign** — `assets/icons/body/set_sovereign.png`
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four or five materials, about nine shapes — the most detailed tier, and still no filigree. One distinctive silhouette flourish, and one precious or glowing inlay. It will be viewed at about 350 pixels tall, so keep detail at the scale of a buckle, never a stitch:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2918,6 +2926,8 @@ implied direction. No halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 Portrait format, 2:3 (1024 x 1536). One standing human figure, front-facing, weight even on both
 feet, feet a little apart, arms held slightly away from the body with the palms turned in. The
@@ -2932,10 +2942,7 @@ This set's signature, visible in every piece: Deep crimson dragon scale and anti
 **Stoned Devil** — `assets/icons/body/set_stoned_devil.png`
 
 ```
-Flat vector game icon. Solid colour fills only. Where a form needs shading, use ONE darker flat
-shape with a hard edge — never a gradient, never an airbrush, never a gloss or specular highlight.
-No black keyline; where an edge is needed use a thin line in a darker tone of the object's own
-colour.
+Flat game icon art with crisp, slightly defined darker contour lines around every shape. Solid flat colour areas, at most one darker flat shade per form, hard edges, no gradients, no painterly rendering, few shapes, strong simple silhouettes readable at 64 pixels. Clear, purposeful colour (not monochrome): each icon has its own colour identity so the set is easy to tell apart, with dark iron grey and bone white as shared neutrals. Each object stands alone, centred, with no frame, shield or backdrop behind it.
 
 Four or five materials, about nine shapes — the most detailed tier, and still no filigree. One distinctive silhouette flourish, and one precious or glowing inlay. It will be viewed at about 350 pixels tall, so keep detail at the scale of a buckle, never a stitch:
 no stitching, no rivets, no scratches, no wood grain, no hairline engraving.
@@ -2945,6 +2952,8 @@ implied direction. No halo or glow around the cutout.
 
 Save with a genuinely transparent background — real alpha in the PNG. Do not DRAW a checkerboard;
 the grey-and-white chequer is how an editor displays transparency, not something to paint.
+
+Every design must be original: do not imitate any existing game, franchise, film or named artist; no real-world flags, religious or medical crosses or national emblems. No glow, no bloom, no rim lighting, no glossy sheen, no hyper-detail, no text, no labels, no border. Transparent background with real alpha; do not paint a checkerboard.
 
 Portrait format, 2:3 (1024 x 1536). One standing human figure, front-facing, weight even on both
 feet, feet a little apart, arms held slightly away from the body with the palms turned in. The

@@ -154,17 +154,9 @@ public sealed class ActiveRaidRepository : IActiveRaidRepository
     {
         await using var tx = await _db.Database.BeginTransactionAsync(ct);
 
-        // Advisory lock — issued on the same Npgsql connection/transaction that the EF Core
-        // DbContext is using, so PostgreSQL holds the lock until this transaction ends.
         // pg_advisory_xact_lock blocks any other session that requests the same key, which
         // serialises concurrent hits on this raid without any external lock service.
-        var lockId = BitConverter.ToInt64(raidId.ToByteArray(), 0);
-        var npgsqlConn = (NpgsqlConnection)_db.Database.GetDbConnection();
-        var npgsqlTx   = (NpgsqlTransaction)tx.GetDbTransaction();
-        await using var lockCmd = new NpgsqlCommand(
-            "SELECT pg_advisory_xact_lock(@lockId)", npgsqlConn, npgsqlTx);
-        lockCmd.Parameters.AddWithValue("lockId", NpgsqlDbType.Bigint, lockId);
-        await lockCmd.ExecuteNonQueryAsync(ct);
+        await LockAsync(tx, "pg_advisory_xact_lock", LockId(raidId), ct);
 
         // EF Core identity resolution would return the stale entity already in the change
         // tracker (loaded by FindByIdAsync earlier in HitRaidAsync) instead of materialising
@@ -196,6 +188,51 @@ public sealed class ActiveRaidRepository : IActiveRaidRepository
         return true;
     }
 
+    public async Task<bool> AtomicApplyTimerHitAsync(
+        Guid raidId,
+        Guid playerId,
+        Func<ActiveRaid, Task<bool>> mutate,
+        CancellationToken ct = default)
+    {
+        await using var tx = await _db.Database.BeginTransactionAsync(ct);
+
+        // Shared on the raid: hits run side by side, while settlement, removal and magic slots take the same
+        // key exclusively and so still see a raid with nobody mid-hit. Exclusive on this player's part of it.
+        // Always in this order; nobody else takes the second key, so the two cannot deadlock.
+        await LockAsync(tx, "pg_advisory_xact_lock_shared", LockId(raidId), ct);
+        await LockAsync(tx, "pg_advisory_xact_lock", LockId(raidId) ^ LockId(playerId), ct);
+        _db.ChangeTracker.Clear();
+
+        // Untracked: saving it would lock the raid's row until commit and put every player back in one queue.
+        var raid = await _db.ActiveRaids.AsNoTracking()
+            .FirstOrDefaultAsync(r => r.Id == raidId && !r.IsDeleted, ct);
+        if (raid is null || !await mutate(raid))
+        {
+            await tx.RollbackAsync(ct);
+            return false;
+        }
+
+        await _db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return true;
+    }
+
+    public Task AddParticipantAsync(Guid raidId, CancellationToken ct = default)
+        => _db.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE active_raids SET participant_count = participant_count + 1, updated_at = NOW() WHERE id = {raidId}", ct);
+
+    private static long LockId(Guid id) => BitConverter.ToInt64(id.ToByteArray(), 0);
+
+    // Issued on the DbContext's own connection and transaction, so PostgreSQL holds the lock until that
+    // transaction ends. `function` is one of the constants above, never input.
+    private async Task LockAsync(IDbContextTransaction tx, string function, long lockId, CancellationToken ct)
+    {
+        await using var command = new NpgsqlCommand($"SELECT {function}(@lockId)",
+            (NpgsqlConnection)_db.Database.GetDbConnection(), (NpgsqlTransaction)tx.GetDbTransaction());
+        command.Parameters.AddWithValue("lockId", NpgsqlDbType.Bigint, lockId);
+        await command.ExecuteNonQueryAsync(ct);
+    }
+
     // Generic advisory-lock wrapper reused by magic slot allocation (count → insert must be atomic).
     // Does NOT reload the raid entity — callers are responsible for their own queries inside action.
     public async Task<bool> AtomicWithAdvisoryLockAsync(
@@ -204,14 +241,7 @@ public sealed class ActiveRaidRepository : IActiveRaidRepository
         CancellationToken ct = default)
     {
         await using var tx = await _db.Database.BeginTransactionAsync(ct);
-
-        var lockId     = BitConverter.ToInt64(raidId.ToByteArray(), 0);
-        var npgsqlConn = (NpgsqlConnection)_db.Database.GetDbConnection();
-        var npgsqlTx   = (NpgsqlTransaction)tx.GetDbTransaction();
-        await using var lockCmd = new NpgsqlCommand(
-            "SELECT pg_advisory_xact_lock(@lockId)", npgsqlConn, npgsqlTx);
-        lockCmd.Parameters.AddWithValue("lockId", NpgsqlDbType.Bigint, lockId);
-        await lockCmd.ExecuteNonQueryAsync(ct);
+        await LockAsync(tx, "pg_advisory_xact_lock", LockId(raidId), ct);
 
         _db.ChangeTracker.Clear();
 

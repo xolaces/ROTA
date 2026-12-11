@@ -37,4 +37,11 @@ public sealed class PlayerInventoryRepository : IPlayerInventoryRepository
         _db.PlayerInventoryItems.Update(item);
         await _db.SaveChangesAsync(ct);
     }
+
+    public async Task AddAsync(Guid playerId, string itemDefinitionId, int quantity, CancellationToken ct = default)
+        => await _db.Database.ExecuteSqlInterpolatedAsync($@"
+            INSERT INTO player_inventory_items (player_id, item_definition_id, quantity)
+            VALUES ({playerId}, {itemDefinitionId}, {quantity})
+            ON CONFLICT (player_id, item_definition_id)
+            DO UPDATE SET quantity = player_inventory_items.quantity + EXCLUDED.quantity, updated_at = NOW()", ct);
 }

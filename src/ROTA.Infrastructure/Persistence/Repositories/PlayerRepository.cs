@@ -173,6 +173,37 @@ public sealed class PlayerRepository : IPlayerRepository
         return (long)result;
     }
 
+    public async Task<bool> IncrementCombatStatsAsync(
+        Guid playerId, long attack, long defense, long discernment, CancellationToken ct = default)
+    {
+        var conn = (NpgsqlConnection)_db.Database.GetDbConnection();
+        if (conn.State != System.Data.ConnectionState.Open)
+            await conn.OpenAsync(ct);
+        var ntx = (NpgsqlTransaction?)_db.Database.CurrentTransaction?.GetDbTransaction();
+
+        const string sql = """
+            UPDATE player_stats
+            SET base_attack            = base_attack + @attack,
+                base_defense           = base_defense + @defense,
+                discernment_investment = discernment_investment + @discernment,
+                updated_at             = now()
+            WHERE player_id = @p
+            """;
+
+        await using var cmd = new NpgsqlCommand(sql, conn, ntx);
+        cmd.Parameters.AddWithValue("p", NpgsqlDbType.Uuid, playerId);
+        cmd.Parameters.AddWithValue("attack", NpgsqlDbType.Bigint, attack);
+        cmd.Parameters.AddWithValue("defense", NpgsqlDbType.Bigint, defense);
+        cmd.Parameters.AddWithValue("discernment", NpgsqlDbType.Bigint, discernment);
+        if (await cmd.ExecuteNonQueryAsync(ct) == 0) return false;
+
+        // Same as the skill-point grant: a tracked copy is now stale.
+        var tracked = _db.ChangeTracker.Entries<Domain.Entities.PlayerStats>()
+            .FirstOrDefault(e => e.Entity.PlayerId == playerId);
+        if (tracked is not null) await tracked.ReloadAsync(ct);
+        return true;
+    }
+
     // Mirrors TrySpendGoldAsync: raw parameterised SQL so the arithmetic happens in the database and
     // no concurrent grant can be lost. There is no affordability guard — a grant only ever adds.
     public async Task<long> IncrementSkillPointsAsync(

@@ -131,7 +131,7 @@ Phase 2 Full Raid:
   - Async co-op (players attack independently, not simultaneously)
   - Boss HP shared across all participants
   - Contribution tracking per player
-  - Loot tier buckets: Legendary (top 3 contributors), Epic (top 10%), Rare (threshold), Participant
+  - Loot tier buckets: Legendary (top 3 contributors), Epic (4th to 10th), Rare (threshold), Participant
     Multipliers: Legendary Rank 1=×1.50, Rank 2=×1.25, Rank 3=×1.10,
                  Epic=×1.00, Rare=×0.75, Participant=×0.25
   - 48-hour timer
@@ -648,8 +648,7 @@ Note: difficulty is passed at attempt time. Rewards scale via difficulty multipl
   "tier": "World",
   "baseHp": 250000,
   "timerHours": 48,
-  "lootTableId": "lt_raid_malachar",
-  "hasOnHitDrops": false
+  "lootTableId": "lt_raid_malachar"
 }
 ```
 Note: difficulty is passed at summon time. Server computes finalHp = baseHp × multiplier

@@ -54,6 +54,18 @@ def stat_points(i, n):
     if i < 23:  return 8
     return 15
 
+# Attack, Defense and Discernment, paid straight into the stat (owner, 2026-12-10: "similar tiering to
+# how dawn did it"). Dawn's sheets pay the three equally, start them about a third of the way up, and
+# settle at roughly a quarter of the skill points. So: nothing below 425,000, then a quarter of the
+# rung's skill points, never less than 1. Later years: docs/design/WORLD_LADDER_GROWTH.md.
+FIRST_STAT_RUNG = 10
+
+
+def combat_points(i, n, mult):
+    if i < FIRST_STAT_RUNG: return 0
+    return max(1, int(round(stat_points(i, n) * mult / 4.0)))
+
+
 # Difficulty scales the whole ladder's payout, matching how the campaign tables already work.
 DIFFICULTY_MULTIPLIER = {"Normal": 1.0, "Hard": 1.4, "Legendary": 1.9, "Nightmare": 2.6}
 
@@ -102,9 +114,9 @@ def build_difficulty(difficulty):
             "damageThreshold": dmg,
             "contributionPercent": 0.0,
             "unassignedStatPoints": max(1, int(round(stat_points(i, n) * mult))),
-            "attackPoints": 1 if i >= 19 else 0,
-            "defensePoints": 1 if i >= 22 else 0,
-            "discernmentPoints": 1 if i >= 24 else 0,
+            "attackPoints": combat_points(i, n, mult),
+            "defensePoints": combat_points(i, n, mult),
+            "discernmentPoints": combat_points(i, n, mult),
         }
         r.update(drops_for(i, n, mult))
         rewards.append(r)

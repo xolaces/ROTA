@@ -38,11 +38,14 @@ public sealed class RaidService : IRaidService
         {
             ["Legendary1"]  = 1.50m,
             ["Legendary2"]  = 1.25m,
-            ["Legendary3"]  = 1.10m,
-            ["Epic"]        = 1.00m,
-            ["Rare"]        = 0.75m,
-            ["Participant"] = 0.25m,
+            ["Legendary3"]  = 1.15m,
+            ["Epic"]        = 1.10m,   // places 4 to 10
+            ["Rare"]        = 1.00m,
+            ["Participant"] = 1.00m,   // under the table's minimum share: full pay, but no gem roll
         };
+
+    /// <summary>Places that earn a bonus. Everyone below them is paid as listed (owner, 2026-12-10).</summary>
+    private const int BonusPlaces = 10;
 
     private static readonly IReadOnlyDictionary<RaidDifficulty, string> DifficultyColors =
         new Dictionary<RaidDifficulty, string>
@@ -624,6 +627,10 @@ public sealed class RaidService : IRaidService
                             case "Gear":   await _equipment.GrantGearAsync(callerId, d.Id, d.Quantity, ct); break;
                         }
                     }
+
+                    var (attack, defense, discernment) = StatDrops(drops);
+                    if (attack + defense + discernment > 0)
+                        await _stats.AddCombatStatsAsync(callerId, attack, defense, discernment, ct);
                 }
 
                 await _auditLog.AppendAsync(AuditLog.Create(
@@ -834,6 +841,7 @@ public sealed class RaidService : IRaidService
         //    Stamina spend is now INSIDE this transaction.  PlayerResourceRepository.AtomicUpdateAsync
         //    detects the ambient transaction and reuses it, so the stamina deduction and the
         //    raid damage commit or roll back together — no phantom stamina loss on crash.
+        bool timerOnly           = raid.MaxHp == 0;
         bool raceCondition       = false;
         bool staminaInsufficient = false;
         bool strikesInsufficient = false;   // System 16 Slice 4 — Gauntlet strike spend failed
@@ -863,12 +871,14 @@ public sealed class RaidService : IRaidService
         RaidRewards? rewards = null;
         long xpGained        = 0;   // int32-overflow-audit Unit 2 — widened (RaidHitResponse.XpGained is long)
         long goldGained      = 0;
+        var  onHitDrops      = new List<ItemGrantDTO>();
+        int  healthLost      = 0;
         // Running player totals after the hit (captured inside the lock; used to build the response).
         long newPlayerExperience = 0;
         int  newPlayerLevel      = 0;
         long newPlayerGold       = 0;
 
-        var applied = await _raids.AtomicApplyHitAsync(activeRaidId, async lockedRaid =>
+        async Task<bool> ApplyHitAsync(ActiveRaid lockedRaid)
         {
             // Re-check under lock — covers the window between the pre-spend check and now.
             if (lockedRaid.IsDefeated || lockedRaid.ExpiresAt <= DateTimeOffset.UtcNow)
@@ -920,12 +930,12 @@ public sealed class RaidService : IRaidService
             var combat = await _equipment.GetEffectiveCombatDataAsync(
                 playerId, player.Stats!.BaseAttack, player.Stats.BaseDefense, ct);
 
-            // health cost for this hit: flat per difficulty for ordinary/guild raids; a Defense-
-            // scaled mob-damage curve for the Gauntlet (ramps past ~stage 200). Best-effort drain inside
-            // the hit tx, clamped at 0 — it never blocks the hit (PHASE-2: optional 0-health gate).
-            int healthCost = ComputeHealthCost(isGauntlet, lockedRaid, combat.EffectiveDefense);
+            // What the boss takes back. Best-effort drain inside the hit tx, clamped at 0 — it never blocks
+            // the hit (PHASE-2: optional 0-health gate).
+            int healthCost = ComputeHealthCost(isGauntlet, lockedRaid, definition, hitSize,
+                player.Stats.BaseMaxHealth, combat.EffectiveDefense);
             if (healthCost > 0)
-                await _energy.DrainAsync(playerId, ResourceType.Health, healthCost, ct);
+                healthLost = await _energy.DrainAsync(playerId, ResourceType.Health, healthCost, ct);
 
             // mastery modifiers (combat: Wrath +% legion power, Bulwark +% guild-raid
             // damage; loot: Hoard +% gold). ONE mastery-state read for the whole hit; a mastery-less player
@@ -1251,7 +1261,8 @@ public sealed class RaidService : IRaidService
             if (isNew)
             {
                 participantFinal = RaidParticipant.Create(activeRaidId, playerId);
-                lockedRaid.IncrementParticipantCount();
+                if (timerOnly) await _raids.AddParticipantAsync(activeRaidId, ct);
+                else           lockedRaid.IncrementParticipantCount();
             }
             else
             {
@@ -1363,6 +1374,15 @@ public sealed class RaidService : IRaidService
                 return ups;
             }, ct);
 
+            // On-hit drops: straight into the bag, not held for Loot. One roll per point spent, like XP, so
+            // a x20 hit is worth exactly twenty x1 hits.
+            if (!isGauntlet)
+                foreach (var (drop, quantity) in RollOnHitDrops(definition, raid.Difficulty, staminaCost, masteryMods.Loot.HoardDropMultiplier))
+                {
+                    await _inventory.AddAsync(playerId, drop.ItemId, quantity, ct);
+                    BuildItemGrantDTO(drop.ItemId, quantity, onHitDrops);
+                }
+
             // gold-earned mastery counter (on-hit gold, enlisted in this tx).
             await _mastery.RecordActivityAsync(playerId, MasteryActivityType.GoldEarned, goldGained, ct: ct);
 
@@ -1453,7 +1473,12 @@ public sealed class RaidService : IRaidService
             finalHp       = lockedRaid.CurrentHp;
             finalDefeated = lockedRaid.IsDefeated;
             return true;
-        }, ct);
+        }
+
+        // A World raid has no shared health to protect, so its players hit side by side instead of queueing.
+        var applied = timerOnly
+            ? await _raids.AtomicApplyTimerHitAsync(activeRaidId, playerId, ApplyHitAsync, ct)
+            : await _raids.AtomicApplyHitAsync(activeRaidId, ApplyHitAsync, ct);
 
         // 8. Handle failure outcomes.
         //    Stamina is deducted inside the advisory-lock transaction, so rollback (race or error)
@@ -1527,11 +1552,13 @@ public sealed class RaidService : IRaidService
             ResourceSpent   = pool.ToString(),
             NewHealthValue  = newHealthValue,
             NewHealthMax    = newHealthMax,
+            HealthLost      = healthLost,
             Rewards         = rewards,
             ExpiresAt       = raid.ExpiresAt,
             Difficulty      = raid.Difficulty.ToString(),
             DifficultyColor = DifficultyColors[raid.Difficulty],
             YourCurrentTier = callerTier,
+            OnHitDrops      = onHitDrops,
             XpGained        = xpGained,
             GoldGained      = goldGained,
             // Running totals after this hit (incl. any kill rewards) so the client header/state can
@@ -1570,24 +1597,32 @@ public sealed class RaidService : IRaidService
 
     // KILL REWARD DISTRIBUTION
 
-    // per-hit health cost. Ordinary/guild raids pay a flat cost by difficulty; the Gauntlet pays a
-    // Defense-scaled mob-damage curve that ramps past the configured stage (~200). Always returns ≥ 1 for
-    // a Gauntlet hit so the mob is always noticeable; ordinary raids use the configured per-difficulty cost.
-    private int ComputeHealthCost(bool isGauntlet, ActiveRaid raid, long effectiveDefense)
+    // per-hit health cost. Ordinary/guild raids pay a flat cost by difficulty. The Gauntlet pays a curve
+    // that ramps past the configured stage (~200), and a World raid pays by the size of the hit and of your
+    // own Health; Defense softens both, and both always take at least 1.
+    private int ComputeHealthCost(bool isGauntlet, ActiveRaid raid, RaidDefinition definition, int hitSize,
+        int maxHealth, long effectiveDefense)
     {
+        double Soften(double raw) => Math.Max(1, Math.Round(raw * (1.0 - Math.Min(
+            _combatConfig.GauntletHealthDefenseReductionMax,
+            effectiveDefense * _combatConfig.GauntletHealthDefenseReductionPerPoint))));
+
         if (isGauntlet)
         {
             int stage = ParseGauntletStage(raid.RaidDefinitionId);
             double raw = _combatConfig.GauntletHealthBaseDamage
                        + stage * _combatConfig.GauntletHealthPerStage
                        + Math.Max(0, stage - _combatConfig.GauntletHealthRampStage) * _combatConfig.GauntletHealthRampPerStage;
-            double reduction = Math.Min(_combatConfig.GauntletHealthDefenseReductionMax,
-                                        effectiveDefense * _combatConfig.GauntletHealthDefenseReductionPerPoint);
-            return (int)Math.Max(1, Math.Round(raw * (1.0 - reduction)));
+            return (int)Soften(raw);
         }
-        return _combatConfig.RaidHealthCostByDifficulty.TryGetValue(raid.Difficulty.ToString(), out var c)
+        int flat = _combatConfig.RaidHealthCostByDifficulty.TryGetValue(raid.Difficulty.ToString(), out var c)
             ? c
             : _combatConfig.RaidHealthCostDefault;
+        // The cap comes before Defense, so Defense still helps a player whose Health is past it.
+        return definition.Tier == "World"
+            ? (int)Soften(Math.Min(_combatConfig.WorldRaidHealthMax,
+                hitSize * (maxHealth * _combatConfig.WorldRaidHealthPercent + flat)))
+            : flat;
     }
 
     // Parse N from a "gauntlet_stage_N" definition id; 0 when it isn't a Gauntlet stage.
@@ -1723,18 +1758,13 @@ public sealed class RaidService : IRaidService
         // participant's drops would need a mastery read per participant INSIDE the advisory-lock tx
         // (the exact per-participant kill-loop cost System 22 deferred), so non-killer participants keep
         // their base chance (HoardDropMultiplier 1.0 → no-op).
-        double ScaleDropChance(double baseChance, double hoardMultiplier)
-        {
-            double boosted = baseChance * hoardMultiplier;
-            double cap = Math.Max(baseChance, _combatConfig.MaxThresholdDropChance);
-            return Math.Min(boosted, cap);
-        }
         var sorted = allParticipants.OrderByDescending(p => p.TotalDamageDealt).ToList();
         long totalDamage = sorted.Sum(p => p.TotalDamageDealt);
 
         // Assign tiers
         var tierAssignments = new Dictionary<Guid, (string tier, decimal multiplier)>();
-        int epicCutoff = Math.Max(1, (int)Math.Ceiling(sorted.Count * 0.10));
+        double minPct = _lootTables.GetById(definition.LootTableId)
+            ?.Difficulties?.GetValueOrDefault(raid.Difficulty.ToString())?.MinContributionPercent ?? 0.1;
 
         for (int i = 0; i < sorted.Count; i++)
         {
@@ -1743,23 +1773,20 @@ public sealed class RaidService : IRaidService
             if (i == 0)      tierKey = "Legendary1";
             else if (i == 1) tierKey = "Legendary2";
             else if (i == 2) tierKey = "Legendary3";
-            else if (i < epicCutoff) tierKey = "Epic";
             else
             {
+                // A token hit does not buy a place: in a quiet raid it would be 4th of 4.
                 double pct = totalDamage > 0 ? (double)p.TotalDamageDealt / totalDamage * 100.0 : 0;
-                // Load loot table to get minContributionPercent
-                var lt = _lootTables.GetById(definition.LootTableId);
-                double minPct = lt?.Difficulties?.GetValueOrDefault(raid.Difficulty.ToString())
-                    ?.MinContributionPercent ?? 0.1;
-                tierKey = pct >= minPct ? "Rare" : "Participant";
+                tierKey = pct < minPct ? "Participant" : i < BonusPlaces ? "Epic" : "Rare";
             }
             tierAssignments[p.PlayerId] = (tierKey, TierMultipliers[tierKey]);
         }
 
         string callerTier = "Participant";
-        decimal callerMultiplier = 0.25m;
+        decimal callerMultiplier = TierMultipliers[callerTier];
         int callerGemsGranted = 0;
         int callerUnassignedSP = 0;
+        (int Attack, int Defense, int Discernment) callerCombatStats = default;
         var callerItems = new List<ItemGrantDTO>();
         IReadOnlyList<int> callerLevelUps = Array.Empty<int>();
 
@@ -1770,7 +1797,7 @@ public sealed class RaidService : IRaidService
 
         foreach (var p in allParticipants)
         {
-            var (tier, multiplier) = tierAssignments.GetValueOrDefault(p.PlayerId, ("Participant", 0.25m));
+            var (tier, multiplier) = tierAssignments.GetValueOrDefault(p.PlayerId, ("Participant", TierMultipliers["Participant"]));
             string displayTier = tier.StartsWith("Legendary") ? "Legendary" : tier;
 
             Player? participantPlayer = p.PlayerId == callerPlayerId
@@ -1817,6 +1844,7 @@ public sealed class RaidService : IRaidService
             // Loot table — stat points, items, and collection drops (cumulative thresholds). T57: ALL of
             // these are DEFERRED to Loot — rolled now, granted on the participant's claim.
             int unassignedSP = 0;
+            int attackPoints = 0, defensePoints = 0, discernmentPoints = 0;
             var items = new List<ItemGrantDTO>();
             var pendingDrops = new List<PendingDrop>();
             if (!string.IsNullOrEmpty(definition.LootTableId))
@@ -1853,7 +1881,10 @@ public sealed class RaidService : IRaidService
 
                     foreach (var threshold in qualified)
                     {
-                        unassignedSP += (int)Math.Round(threshold.UnassignedStatPoints * (double)multiplier);
+                        unassignedSP      += (int)Math.Round(threshold.UnassignedStatPoints * (double)multiplier);
+                        attackPoints      += (int)Math.Round(threshold.AttackPoints * (double)multiplier);
+                        defensePoints     += (int)Math.Round(threshold.DefensePoints * (double)multiplier);
+                        discernmentPoints += (int)Math.Round(threshold.DiscernmentPoints * (double)multiplier);
 
                         foreach (var drop in threshold.ItemDrops)
                         {
@@ -1887,7 +1918,14 @@ public sealed class RaidService : IRaidService
                 }
             }
 
-            // stat points are DEFERRED (granted at Loot), not added here.
+            // stat points are DEFERRED (granted at Loot), not added here. Skill points have their own
+            // column; points that go straight into a stat ride with the pending drops.
+            if (attackPoints > 0)
+                pendingDrops.Add(new PendingDrop { Kind = PendingDrop.StatKind, Id = nameof(StatType.Attack), Quantity = attackPoints });
+            if (defensePoints > 0)
+                pendingDrops.Add(new PendingDrop { Kind = PendingDrop.StatKind, Id = nameof(StatType.Defense), Quantity = defensePoints });
+            if (discernmentPoints > 0)
+                pendingDrops.Add(new PendingDrop { Kind = PendingDrop.StatKind, Id = nameof(StatType.Discernment), Quantity = discernmentPoints });
 
             // Persist the COMPUTED (pending) reward summary onto the participant row — same advisory-lock
             // transaction. RewardedAt stays null until the participant claims via Loot. Gold/XP were just
@@ -1913,6 +1951,7 @@ public sealed class RaidService : IRaidService
                 callerTier         = displayTier;
                 callerMultiplier   = multiplier;
                 callerUnassignedSP = unassignedSP;
+                callerCombatStats  = (attackPoints, defensePoints, discernmentPoints);
                 callerItems        = items;
                 callerLevelUps     = levelUps;
             }
@@ -1946,6 +1985,9 @@ public sealed class RaidService : IRaidService
             ContributionTier         = callerTier,
             TierMultiplier           = callerMultiplier,
             UnassignedStatPointsGranted = callerUnassignedSP,
+            AttackPointsGranted      = callerCombatStats.Attack,
+            DefensePointsGranted     = callerCombatStats.Defense,
+            DiscernmentPointsGranted = callerCombatStats.Discernment,
             ItemsGranted             = callerItems,
             XpToNextLevel            = _stats.XpToNextLevel(caller.Level),
             CurrentLevelXp           = caller.Experience,
@@ -1988,6 +2030,30 @@ public sealed class RaidService : IRaidService
         }
     }
 
+    /// <summary>What this hit found. Nothing is rolled on a raid without on-hit drops.</summary>
+    private IEnumerable<(ItemDropChance Drop, int Quantity)> RollOnHitDrops(
+        RaidDefinition definition, RaidDifficulty difficulty, int pointsSpent, double hoardMultiplier)
+    {
+        if (string.IsNullOrEmpty(definition.LootTableId)
+            || _lootTables.GetById(definition.LootTableId)?.Difficulties is not { } difficulties
+            || !difficulties.TryGetValue(difficulty.ToString(), out var loot)
+            || loot.OnHitDrops is not { Count: > 0 } drops)
+            yield break;
+
+        foreach (var drop in drops)
+        {
+            double chance = ScaleDropChance(drop.Chance, hoardMultiplier);
+            int found = 0;
+            for (int i = 0; i < pointsSpent; i++)
+                if (_random.NextDouble() < chance) found += drop.Quantity;
+            if (found > 0) yield return (drop, found);
+        }
+    }
+
+    // Hoard scales a drop chance, clamped so it never lowers one that already sits above the cap.
+    private double ScaleDropChance(double baseChance, double hoardMultiplier)
+        => Math.Min(baseChance * hoardMultiplier, Math.Max(baseChance, _combatConfig.MaxThresholdDropChance));
+
     // build the loot DTO WITHOUT granting to inventory. The roll OUTCOME is fixed + stored at kill
     // (in items_earned_json); the actual inventory grant happens at Loot. Mirrors the DTO tail of
     // GrantInventoryItemAsync.
@@ -2012,6 +2078,9 @@ public sealed class RaidService : IRaidService
         var items = string.IsNullOrEmpty(p.ItemsEarnedJson)
             ? new List<ItemGrantDTO>()
             : (JsonSerializer.Deserialize<List<ItemGrantDTO>>(p.ItemsEarnedJson) ?? new List<ItemGrantDTO>());
+        var (attack, defense, discernment) = string.IsNullOrEmpty(p.PendingDropsJson)
+            ? (0, 0, 0)
+            : StatDrops(JsonSerializer.Deserialize<List<PendingDrop>>(p.PendingDropsJson) ?? new List<PendingDrop>());
         return new RaidRewards
         {
             GoldGranted                 = 0,   // on-hit reward, not claimed at Loot
@@ -2021,8 +2090,24 @@ public sealed class RaidService : IRaidService
             // RaidRewards.UnassignedStatPointsGranted stays int (not in Unit-2 scope); a per-claim SP
             // award is bounded well within int32, so the narrowing is safe.
             UnassignedStatPointsGranted = (int)p.StatPointsEarned,
+            AttackPointsGranted         = attack,
+            DefensePointsGranted        = defense,
+            DiscernmentPointsGranted    = discernment,
             ItemsGranted                = items,
         };
+    }
+
+    private static (int Attack, int Defense, int Discernment) StatDrops(IEnumerable<PendingDrop> drops)
+    {
+        int attack = 0, defense = 0, discernment = 0;
+        foreach (var d in drops)
+        {
+            if (d.Kind != PendingDrop.StatKind) continue;
+            if (d.Id == nameof(StatType.Attack))           attack      += d.Quantity;
+            else if (d.Id == nameof(StatType.Defense))     defense     += d.Quantity;
+            else if (d.Id == nameof(StatType.Discernment)) discernment += d.Quantity;
+        }
+        return (attack, defense, discernment);
     }
 
     private static RaidHitResult HitFail(RaidHitFailureCode code, string reason)

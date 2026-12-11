@@ -47,6 +47,12 @@ public class CombatConfig
     };
     public int RaidHealthCostDefault { get; set; } = 5;
 
+    // World raids hit back (owner, 2026-12-10): for each base hit (x20 is twenty), this share of your max
+    // Health plus the flat cost above, never more than the cap for one press, then softened by Defense on
+    // the Gauntlet's rule below.
+    public double WorldRaidHealthPercent { get; set; } = 0.02;
+    public int    WorldRaidHealthMax { get; set; } = 25_000;
+
     /// <summary>
     /// The least time between two raid hits by one player, in milliseconds (0 = no limit). One hit
     /// is one request whatever its size, so x20 is unaffected. Quests have had the same 0.8 s since
