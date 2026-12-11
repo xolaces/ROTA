@@ -119,7 +119,7 @@ System 9 — Combat / Raid Engine + Difficulty (BETA)
 - POST /api/raids/{id}/summon → 201/404 (accepts { "difficulty": "Normal" } body)
 - POST /api/raids/{id}/hit → 200/400/404/409/410/422
 - Server-seeded RNG damage formula: base = (ATK×4 + DEF) × hitSize × RNG(0.85..1.15); hitSize ∈ {1,5,20}
-- Redis idempotency cache (raidhit:{key}, 24h TTL): duplicate submissions return cached response with zero reprocessing
+- Redis idempotency cache (raidhit:{key}, 10 min TTL): duplicate submissions return cached response with zero reprocessing
 - Difficulty HP multipliers: Normal×1.0, Hard×1.4, Legendary×2.0, Nightmare×3.6
 - Contribution tiers on kill: Legendary1/2/3 (top 3), Epic (top 10% when >30 players), Rare (≥minContributionPercent%), Participant
 - Tier multipliers applied to all rewards; gems to Rare+ only

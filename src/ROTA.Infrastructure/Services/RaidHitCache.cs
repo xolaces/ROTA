@@ -7,7 +7,9 @@ namespace ROTA.Infrastructure.Services;
 
 public sealed class RaidHitCache : IRaidHitCache
 {
-    private static readonly TimeSpan Ttl = TimeSpan.FromHours(24);
+    // Long enough for any retry of a lost reply. Every hit leaves one of these behind, about 1 KB each, so a
+    // day of them is what fills Redis when a lot of players auto-hit.
+    public static readonly TimeSpan Ttl = TimeSpan.FromMinutes(10);
 
     // Sentinel stored while the request is in flight — cannot be valid JSON for RaidHitResponse.
     private const string Pending = "pending";
