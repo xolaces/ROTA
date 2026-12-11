@@ -1,6 +1,6 @@
 # ROTA — where the project actually is
 
-*Single source for "what is the state of things". Updated 2026-11-27.*
+*Single source for "what is the state of things". Updated 2026-12-10.*
 
 > This file replaces three overlapping documents (`CURRENT_TASK.md`, `PROJECT_STATE.md`,
 > `SESSION_HANDOFF.md`) that had drifted into a chain of stale pointers aimed at each other, all
@@ -13,8 +13,8 @@
 
 | What | Where | State |
 |---|---|---|
-| Backend + content | `C:\Dev\ROTA` | branch `main`, level with `origin/main` (0.5.1.0 pushed and deployed 2026-11-27) |
-| Unity client | `C:\Dev\ROTA.Client6` | live builds come from `feat/ui-glass-shell`, which sits on `feat/mock-playtest-accounts` (neither merged to `master`) |
+| Backend + content | `C:\Dev\ROTA` | branch `main`, level with `origin/main` (0.5.2.0 pushed and deployed 2026-12-10) |
+| Unity client (Unity 6000.7.0f1) | `C:\Dev\ROTA.Client6` | live builds come from `feat/ui-glass-shell`, which sits on `feat/mock-playtest-accounts` (neither merged to `master`) |
 | Web client | `C:\Dev\rota-web` | branch `master`, static Stitch screens (still Obsidian Gilt) |
 | Ops dashboard | `C:\Dev\rota-ops-dashboard` | separate repo, private |
 | DotD reference | `C:\Dev\dotd-re` | decompiled DotD client (AS3) and `GAP_MAP.md`; reference only |
@@ -29,9 +29,9 @@ OneDrive — earlier docs referenced a OneDrive path and that is no longer true.
 ## Build
 
 - **0 errors.** `dotnet build ROTA.slnx` (one known warning: CS8604 in `StarterKitRegistrationTests`)
-- **1,441 unit tests green.** `dotnet test tests/ROTA.UnitTests`
-- **244 integration tests green.** `dotnet test tests/ROTA.IntegrationTests` (needs Docker)
-- 58 migrations, all applied locally and in production. 140 endpoints across 31 controllers.
+- **1,450 unit tests green.** `dotnet test tests/ROTA.UnitTests`
+- **246 integration tests green.** `dotnet test tests/ROTA.IntegrationTests` (needs Docker)
+- 58 migrations, all applied locally and in production. 142 endpoints across 32 controllers.
 - Content: 7 chapters / 26 zones / 139 quest nodes · 176 items · 111 gear in 13 sets · 41 magics ·
   37 units · 10 legions · 37 raids · 23 recipes · 435 placeholder icons.
 
@@ -53,6 +53,18 @@ OneDrive — earlier docs referenced a OneDrive path and that is no longer true.
   accounts pass the gate. Switch it on before a deploy and off after checking the new build.
 - **Email:** switched off on the droplet, so "Forgot password?" answers 503 until it is configured.
   `issue-reset-code` below is the way round it.
+
+**Patch 0.5.2.0: deployed 2026-12-10** (owner's go: "Yes, deploy it"). API `314f9b4` (`main`), client
+`af9aa59` (`feat/ui-glass-shell`); `web.prev` holds 0.5.1.0. No migration. Maintenance switched OFF
+after the check; `/api/status` confirmed `maintenance: false`.
+
+- **Client engine:** Unity 6000.7.0f1 LTS. 6000.5 drew garbled UI Toolkit panels on WebGL
+  (`GfxDevice::CopyBufferRanges`, UUM-151098); do not build the web client with a 6000.5 editor.
+- **Screens:** Gauntlet, Guild and Profile are one page each. Guild chat is a channel in the chat panel.
+  x5 in the Gauntlet sends five single strikes. Gauntlet tickets are called Strikes.
+- **Error reports:** the page's `error-report.js` posts to `POST /api/client-errors` (anonymous, capped,
+  cleaned). Read them with the `client-errors [n]` CLI command or `GET /api/admin/client-errors`.
+- **Suites:** 1,450 unit, 246 integration.
 
 **Patch 0.5.1.0: deployed 2026-11-27** (owner's go: "get it live"). API `8819154` (`main`), client
 `d266c9e` (`feat/ui-glass-shell`); `web.prev` holds 0.5.0.1. No migration. Maintenance switched OFF
