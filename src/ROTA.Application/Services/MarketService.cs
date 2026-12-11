@@ -283,7 +283,8 @@ public sealed class MarketService : IMarketService
 
         // Both caps are read from the append-only ledger, which records gold that actually moved
         // rather than gold that was asked for. Checked BEFORE the latch so a capped player never
-        // takes a listing off the board.
+        // takes a listing off the board, and after the lock so two buyers cannot both read the same total.
+        await _ledger.LockTradersAsync(playerId, listing.SellerId, ct);
         long spentToday = await _ledger.SumSpendSinceAsync(playerId, since, ct);
         if (spentToday + total > _config.MaxGoldSpentPerDay)
             return FailBuy(MarketFailureCode.DailySpendCapReached,

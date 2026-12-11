@@ -48,6 +48,12 @@ public interface IMarketTransactionRepository
 {
     Task AppendAsync(MarketTransaction transaction, CancellationToken ct = default);
 
+    /// <summary>
+    /// Holds both sides of a sale until the current transaction ends, so a player is in one sale at a
+    /// time and their daily totals cannot move between the check and the sale.
+    /// </summary>
+    Task LockTradersAsync(Guid buyerId, Guid sellerId, CancellationToken ct = default);
+
     /// <summary>Gold this player RECEIVED from sales since <paramref name="since"/>. Feeds the daily cap.</summary>
     Task<long> SumProceedsSinceAsync(Guid sellerId, DateTimeOffset since, CancellationToken ct = default);
 

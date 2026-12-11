@@ -178,6 +178,14 @@ public sealed class MarketTransactionRepository : IMarketTransactionRepository
         await _db.SaveChangesAsync(ct);
     }
 
+    public async Task LockTradersAsync(Guid buyerId, Guid sellerId, CancellationToken ct = default)
+    {
+        // Always in the same order, or two players buying from each other would each wait on the other.
+        // The prefix keeps these apart from the player locks, which are taken before them.
+        foreach (var key in new[] { $"market:{buyerId}", $"market:{sellerId}" }.Order(StringComparer.Ordinal))
+            await _db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))", ct);
+    }
+
     public async Task<long> SumProceedsSinceAsync(
         Guid sellerId, DateTimeOffset since, CancellationToken ct = default)
         => await _db.MarketTransactions.AsNoTracking()
