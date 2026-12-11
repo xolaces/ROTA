@@ -59,8 +59,8 @@
     }
   },
   "zoneMap": {
-    "_note": "Campaign map backgrounds, one per zone (c<chapter>z<zoneIndex> in quests.json). The game draws the road and the stops on top, lower left to upper right, boss last. Each zone shares its scene and palette with its boss splash.",
-    "style": "Create an image: a campaign map background, landscape 1536 x 1024, for an original dark fantasy game.\n\nStyle: flat graphic illustration with crisp, defined darker contour lines around every shape. Solid flat colour areas with one or two flat shade steps per form, hard edges, no gradients, no airbrush, no painterly rendering. Rich colour placed with purpose, but muted and fairly dark overall, because the game's interface around it is near-black graphite.\n\nComposition: the land seen from high above at a tilted angle, like a hand-drawn campaign map of one region that you travel across. One natural route of open ground winds from the LOWER LEFT to the UPPER RIGHT. The region's main landmark stands at the end of that route in the upper right, clearly the biggest thing in the picture. Three or four smaller places sit along the way. The ground along the route is calm and mid-dark with little detail, because the game draws its own road and markers there. Keep the top left corner quiet. Only a thin strip of sky or none.",
+    "_note": "Campaign map backgrounds, one per zone (c<chapter>z<zoneIndex> in quests.json). The game draws the road and the stops on top, following the route in 'routes', boss last. Each zone shares its scene and palette with its boss splash.",
+    "style": "Create an image: a campaign map background, landscape 1536 x 1024, for an original dark fantasy game.\n\nStyle: flat graphic illustration with crisp, defined darker contour lines around every shape. Solid flat colour areas with one or two flat shade steps per form, hard edges, no gradients, no airbrush, no painterly rendering. Rich colour placed with purpose, but muted and fairly dark overall, because the game's interface around it is near-black graphite.\n\nComposition: the land seen from high above at a tilted angle, like a hand-drawn campaign map of one region that you travel across. One natural route of open ground crosses the picture; its direction is given below. The region's main landmark stands at the end of that route, clearly the biggest thing in the picture. Three or four smaller places sit along the way. The ground along the route is calm and mid-dark with little detail, because the game draws its own road and markers there. Only a thin strip of sky or none.",
     "tail": "No people, creatures or characters. No text, letters, labels, numbers, compass, legend, scroll edges, border, frame, icons, pins, markers or dotted lines. The design must be original and must not resemble any existing game, franchise, film or named artist. No real-world flags, crosses or emblems. No glow effects, no bloom, no lens flare, no glossy sheen, no logo.",
     "zones": {
       "c1z0": "OLD GUARD RUINS. A narrow mountain pass a vanished army once held. Along the way: a tumbled watchtower, a broken drill yard with empty banner poles, a shattered keep with one wall standing. Landmark: the ruined pass wall with a gap where a giant stood guard, huge iron footprints pressed into the rock before it. Palette: weathered teal-green iron, rust, grey stone, moss, pale gold morning light, snow-dusted peaks.",
@@ -89,6 +89,34 @@
       "c6z3": "ETERNAL STAIR. A stair winding up through clouds. Along the way: small shrines on wide landings, terraced gardens gone wild, broken railings, cloud banks in flat layers. Landmark: the stair spiralling on up out of sight, with one great bell arch. Palette: pale gold sky, moss green, jade, bronze, saffron and teal cloth without any emblem, warm stone.",
       "c6z4": "THRONE OF ANCIENTS. The mountain at the end of the world. Along the way: four ruined sanctuaries, each in a different colour of stone, broken giant statues' hands, a ceremonial road. Landmark: an immense empty stone throne carved into the mountain between four huge pillars. Palette: deep blue stone, old gold, crimson, and one quiet accent each of ember, jade, ice and violet.",
       "c7z0": "BLACK ARCHIVE. A chain of dead watch relays across night hills. Along the way: a hilltop tower of black iron and black glass, a sealed vault door in a hillside, couriers' satchels dropped on the grass, a dark relay line. Landmark: the last tower at the far end with a single lamp still lit. Palette: deep blue night, black iron, black glass, lamp black, small red and white cloth without any emblem, one warm lamp."
+    },
+    "routes": {
+      "c1z0": "from the LOWER LEFT to the UPPER RIGHT",
+      "c1z1": "from the LOWER LEFT to the UPPER RIGHT",
+      "c1z2": "from the LOWER LEFT to the UPPER RIGHT",
+      "c2z0": "from the LOWER LEFT to the UPPER RIGHT",
+      "c2z1": "from the LOWER LEFT to the UPPER RIGHT",
+      "c2z2": "from the LOWER LEFT to the UPPER RIGHT",
+      "c2z3": "from the LOWER LEFT to the UPPER RIGHT",
+      "c3z0": "from the LOWER RIGHT, winding up to the UPPER LEFT",
+      "c3z1": "from the UPPER LEFT, curving down and across to the RIGHT SIDE, where the landmark stands",
+      "c3z2": "from the BOTTOM CENTRE, almost straight up to the TOP CENTRE",
+      "c3z3": "from the LEFT EDGE, across in two wide bends to the RIGHT SIDE",
+      "c4z0": "from the LOWER RIGHT in a wide S-bend to the TOP CENTRE",
+      "c4z1": "from the LOWER LEFT, right along the bottom shore, then curling back over the ice to the CENTRE of the lake",
+      "c4z2": "from the TOP RIGHT, down across the ledges to the LOWER LEFT",
+      "c4z3": "from the BOTTOM LEFT, zigzagging up the terraces to the TOP CENTRE",
+      "c5z0": "from the RIGHT EDGE, along the canyon floor to a dead end on the LEFT SIDE",
+      "c5z1": "from the LOWER LEFT to the UPPER RIGHT",
+      "c5z2": "from the LEFT EDGE, along the near side of the rift, to the bridge on the RIGHT",
+      "c5z3": "from the LOWER RIGHT, through the halls to the UPPER LEFT",
+      "c5z4": "from the BOTTOM RIGHT, in long switchbacks up the slope to the crater at the TOP CENTRE",
+      "c6z0": "from the LOWER LEFT, across the plain to the RIGHT SIDE",
+      "c6z1": "from the TOP LEFT, spiralling down around the crater terraces to the LOWER RIGHT",
+      "c6z2": "from the LOWER RIGHT, slab by slab up to the UPPER LEFT",
+      "c6z3": "from the BOTTOM LEFT, in long S-bends to the TOP CENTRE",
+      "c6z4": "from the BOTTOM CENTRE, in two wide bends up to the TOP CENTRE",
+      "c7z0": "from the UPPER LEFT, along the hilltops to the LOWER RIGHT"
     }
   }
 }
