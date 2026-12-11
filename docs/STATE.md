@@ -1,6 +1,6 @@
 # ROTA — where the project actually is
 
-*Single source for "what is the state of things". Updated 2026-12-10.*
+*Single source for "what is the state of things". Updated 2026-12-11.*
 
 > This file replaces three overlapping documents (`CURRENT_TASK.md`, `PROJECT_STATE.md`,
 > `SESSION_HANDOFF.md`) that had drifted into a chain of stale pointers aimed at each other, all
@@ -13,8 +13,8 @@
 
 | What | Where | State |
 |---|---|---|
-| Backend + content | `C:\Dev\ROTA` | branch `main`, level with `origin/main` (0.5.2.0 pushed and deployed 2026-12-10) |
-| Unity client (Unity 6000.7.0f1) | `C:\Dev\ROTA.Client6` | live builds come from `feat/ui-glass-shell`, which sits on `feat/mock-playtest-accounts` (neither merged to `master`) |
+| Backend + content | `C:\Dev\ROTA` | branch `main`, level with `origin/main` (0.5.2.1 pushed and deployed 2026-12-11) |
+| Unity client (Unity 6000.7.0f1) | `C:\Dev\ROTA.Client6` | live builds come from `feat/gauntlet-clarity`, which sits on `feat/ui-glass-shell` (neither merged to `master`) |
 | Web client | `C:\Dev\rota-web` | branch `master`, static Stitch screens (still Obsidian Gilt) |
 | Ops dashboard | `C:\Dev\rota-ops-dashboard` | separate repo, private |
 | DotD reference | `C:\Dev\dotd-re` | decompiled DotD client (AS3) and `GAP_MAP.md`; reference only |
@@ -54,6 +54,22 @@ OneDrive — earlier docs referenced a OneDrive path and that is no longer true.
 - **Email:** switched off on the droplet, so "Forgot password?" answers 503 until it is configured.
   `issue-reset-code` below is the way round it.
 
+**Patch 0.5.2.1: deployed 2026-12-11** (owner's go: "deploy all for 0.5.2.1"). API `f86e1b4` (`main`), client
+`ee15994` (`feat/gauntlet-clarity`); `web.prev` holds 0.5.2.0. No migration. Maintenance switched OFF
+after the check; `/api/status` confirmed `maintenance: false`.
+
+- **Gauntlet:** every ladder stage resolves its raid definition. The entry card shows the run at a glance.
+- **World raids:** the ladder pays Attack, Defense and Discernment; every hit rolls for drops, one per point
+  spent; the raid hits back; places 1 to 10 multiply the total.
+- **Accounts that never stop:** the `nonstop [hours]` CLI command lists who hit or quested in at least that many
+  of the last 24 hours (default 20), with their last 72. It only lists; nothing acts on it.
+- **Load:** hits on a raid with no shared health run side by side. Hits on a raid with health take turns, and wait
+  without holding a database connection. Measure with `tools/loadtest.cs`, against a local server only.
+- **Compose on the droplet:** `docker-compose.prod.yml` there drops the `ports:` block, so only Caddy is
+  reachable from outside. Keep that edit: if a pull refuses over it, stash, pull, pop, and check the
+  published ports with `docker compose config` before starting anything.
+- **Suites:** 1,472 unit, 258 integration.
+
 **Patch 0.5.2.0: deployed 2026-12-10** (owner's go: "Yes, deploy it"). API `314f9b4` (`main`), client
 `af9aa59` (`feat/ui-glass-shell`); `web.prev` holds 0.5.1.0. No migration. Maintenance switched OFF
 after the check; `/api/status` confirmed `maintenance: false`.
@@ -62,10 +78,6 @@ after the check; `/api/status` confirmed `maintenance: false`.
   (`GfxDevice::CopyBufferRanges`, UUM-151098); do not build the web client with a 6000.5 editor.
 - **Screens:** Gauntlet, Guild and Profile are one page each. Guild chat is a channel in the chat panel.
   x5 in the Gauntlet sends five single strikes. Gauntlet tickets are called Strikes.
-- **Accounts that never stop:** the `nonstop [hours]` CLI command lists who hit or quested in at least that many
-  of the last 24 hours (default 20), with their last 72. It only lists; nothing acts on it.
-- **Load:** hits on a raid with no shared health run side by side. Hits on a raid with health take turns, and wait
-  without holding a database connection. Measure with `tools/loadtest.cs`, against a local server only.
 - **Error reports:** the page's `error-report.js` posts to `POST /api/client-errors` (anonymous, capped,
   cleaned). Read them with the `client-errors [n]` CLI command or `GET /api/admin/client-errors`.
 - **Suites:** 1,450 unit, 246 integration.
