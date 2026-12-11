@@ -181,6 +181,47 @@ public class GauntletLadderTests : IAsyncLifetime
         }
     }
 
+    // Stages past the authored ones are generated. The ladder spawned them but HitRaidAsync could not
+    // resolve them, so every climb ended at the last authored stage.
+    [Fact]
+    public void EveryLadderStage_ResolvesForCombat_AndStaysOutOfTheRaidList()
+    {
+        var ladder = _factory.Services.GetRequiredService<IGauntletContentProvider>().GetGauntletRaids();
+        var defs   = _factory.Services.GetRequiredService<IRaidDefinitionProvider>();
+
+        ladder.Should().HaveCount(250, "appsettings extends the ladder");
+        ladder.Where(s => defs.GetById(s.Id) is null).Should().BeEmpty("a stage with no definition cannot be hit");
+        defs.GetAll().Count(d => d.Id.StartsWith("gauntlet_stage_")).Should().Be(6, "only the authored stages are listed");
+    }
+
+    [Theory]
+    [InlineData(7)]
+    [InlineData(250)]
+    public async Task GeneratedStage_CanBeHitAndKilled_ThenTheNextStageSpawns(int stage)
+    {
+        var ev     = await SeedActiveEventAsync();
+        var player = await SeedPlayerAtLevelAsync(50);
+        await JoinAsync(ev.Id, player.Id, GauntletLeague.Whelpling);
+        await GrantStrikesAsync(player.Id, 100);
+        var raid = await SeedGauntletStageAsync(ev.Id, player.Id, stage, maxHp: 1L);
+
+        using var scope = _factory.Services.CreateScope();
+        var hit = await scope.ServiceProvider.GetRequiredService<IRaidService>()
+            .HitRaidAsync(player.Id, raid.Id, hitSize: 1, Guid.NewGuid().ToString());
+
+        hit.Success.Should().BeTrue();
+        hit.Response!.IsDefeated.Should().BeTrue();
+
+        var next = await scope.ServiceProvider.GetRequiredService<IGauntletService>().GetLadderAsync(player.Id);
+        if (stage == 250)
+        {
+            next.Complete.Should().BeTrue("there is nothing after the last stage");
+            return;
+        }
+        next.CurrentStage.Should().Be(stage + 1);
+        next.ActiveRaid!.Name.Should().Be($"Gauntlet — Stage {stage + 1}", "the player sees a name, not an id");
+    }
+
     [Fact]
     public async Task GauntletStageKill_GrantsDefeatRewards_StrikesAndToken()
     {

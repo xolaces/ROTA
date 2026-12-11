@@ -100,8 +100,8 @@ public static class ServiceCollectionExtensions
         // Content definition providers — singletons: JSON files read once at startup
         services.AddSingleton<IQuestDefinitionProvider>(
             _ => new QuestDefinitionProvider(contentRootPath));
-        services.AddSingleton<IRaidDefinitionProvider>(
-            _ => new RaidDefinitionProvider(contentRootPath));
+        services.AddSingleton<IRaidDefinitionProvider>(sp =>                       // + the Gauntlet's generated stages
+            new RaidDefinitionProvider(contentRootPath, sp.GetRequiredService<IGauntletContentProvider>()));
         services.AddSingleton<IItemDefinitionProvider>(
             _ => new ItemDefinitionProvider(contentRootPath));
         services.AddSingleton<IDailyChestPoolProvider>(sp =>                       // System 29
