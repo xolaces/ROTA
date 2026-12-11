@@ -20,7 +20,10 @@ public sealed class RedisActionPacer : IActionPacer
         try
         {
             if (await _redis.StringSetAsync(key, 1, minInterval, When.NotExists))
+            {
+                RedisPlayHours.Mark(_redis, playerId, DateTimeOffset.UtcNow);
                 return null;
+            }
             var ttl = await _redis.KeyTimeToLiveAsync(key);
             // A key that expired between the two calls has no TTL: the window just closed.
             return ttl is { } left && left > TimeSpan.Zero ? left : null;

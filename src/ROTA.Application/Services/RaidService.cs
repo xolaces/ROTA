@@ -1846,6 +1846,7 @@ public sealed class RaidService : IRaidService
             int unassignedSP = 0;
             int attackPoints = 0, defensePoints = 0, discernmentPoints = 0;
             var items = new List<ItemGrantDTO>();
+            var rolled = new Dictionary<string, int>();   // what the rungs rolled, before the place bonus
             var pendingDrops = new List<PendingDrop>();
             if (!string.IsNullOrEmpty(definition.LootTableId))
             {
@@ -1881,20 +1882,15 @@ public sealed class RaidService : IRaidService
 
                     foreach (var threshold in qualified)
                     {
-                        unassignedSP      += (int)Math.Round(threshold.UnassignedStatPoints * (double)multiplier);
-                        attackPoints      += (int)Math.Round(threshold.AttackPoints * (double)multiplier);
-                        defensePoints     += (int)Math.Round(threshold.DefensePoints * (double)multiplier);
-                        discernmentPoints += (int)Math.Round(threshold.DiscernmentPoints * (double)multiplier);
+                        unassignedSP      += threshold.UnassignedStatPoints;
+                        attackPoints      += threshold.AttackPoints;
+                        defensePoints     += threshold.DefensePoints;
+                        discernmentPoints += threshold.DiscernmentPoints;
 
+                        // roll only; the items are GRANTED to inventory at Loot.
                         foreach (var drop in threshold.ItemDrops)
-                        {
                             if (_random.NextDouble() < ScaleDropChance(drop.Chance, hoardForThisPlayer))
-                            {
-                                int qty = (int)Math.Max(1, Math.Round(drop.Quantity * (double)multiplier));
-                                // roll only; the item is GRANTED to inventory at Loot.
-                                BuildItemGrantDTO(drop.ItemId, qty, items);
-                            }
-                        }
+                                rolled[drop.ItemId] = rolled.GetValueOrDefault(drop.ItemId) + drop.Quantity;
 
                         // magic/unit/legion/gear drops are DEFERRED: rolled now, stored as PendingDrop,
                         // granted (idempotently) at Loot.
@@ -1915,6 +1911,16 @@ public sealed class RaidService : IRaidService
                         foreach (var drop in threshold.GearDrops)
                             pendingDrops.Add(new PendingDrop { Kind = "Gear", Id = drop.GearDefinitionId, Quantity = drop.Quantity });
                     }
+
+                    // The place bonus goes on the totals. Rung by rung it vanished in the rounding: a tenth
+                    // of a +1 rung is nothing, however many of them a player passes.
+                    int Placed(int total) => (int)Math.Round(total * multiplier, MidpointRounding.AwayFromZero);
+                    unassignedSP      = Placed(unassignedSP);
+                    attackPoints      = Placed(attackPoints);
+                    defensePoints     = Placed(defensePoints);
+                    discernmentPoints = Placed(discernmentPoints);
+                    foreach (var (itemId, quantity) in rolled)
+                        BuildItemGrantDTO(itemId, Math.Max(1, Placed(quantity)), items);
                 }
             }
 

@@ -33,6 +33,7 @@ namespace ROTA.Api;
 ///   dotnet run --project src/ROTA.Api -- allow-email-change {user|guid}
 ///   dotnet run --project src/ROTA.Api -- maintenance {on [message]|off|status}
 ///   dotnet run --project src/ROTA.Api -- motd {set <text>|clear}
+///   dotnet run --project src/ROTA.Api -- nonstop [hours]
 ///   dotnet run --project src/ROTA.Api -- beta-reset [--purge-accounts] [--keep name,name] [--confirm WIPE-BETA]
 /// </code>
 /// </remarks>
@@ -60,6 +61,7 @@ public static class AdminCli
             "maintenance",
             "client-errors",
             "motd",
+            "nonstop",
         };
 
     /// <summary>Returns true if <paramref name="firstArg"/> is a recognised CLI command.</summary>
@@ -106,6 +108,7 @@ public static class AdminCli
                 "maintenance"              => await RunMaintenance(app.Services, args),
                 "client-errors"            => await RunClientErrors(app.Services, args),
                 "motd"                     => await RunMotd(app.Services, args),
+                "nonstop"                  => await RunNonstop(app.Services, args),
                 _                          => UnknownCommand(command),
             };
         }
@@ -279,6 +282,35 @@ public static class AdminCli
 
     // Maintenance mode: every game request is answered 503 with this line until it is switched off.
     // Admin accounts still get in. Switch it on before a deploy and off once the new build checks out.
+    // Accounts that hit or quested in nearly every hour of the last day. It only lists them: a long day and
+    // a script can look alike for one day, so compare the three-day number before doing anything.
+    private static async Task<int> RunNonstop(IServiceProvider services, string[] args)
+    {
+        int min = 20;
+        if (args.Length >= 2 && (!int.TryParse(args[1], out min) || min is < 1 or > 24))
+        {
+            Console.Error.WriteLine("Usage: nonstop [hours, 1 to 24; default 20]");
+            return 1;
+        }
+
+        var busy = await services.GetRequiredService<IPlayHours>().ListAsync(min, DateTimeOffset.UtcNow);
+        if (busy.Count == 0)
+        {
+            Console.WriteLine($"Nobody played in {min} or more of the last 24 hours.");
+            return 0;
+        }
+
+        using var scope = services.CreateScope();
+        var players = scope.ServiceProvider.GetRequiredService<IPlayerRepository>();
+        Console.WriteLine($"{"Account",-24} {"Level",6} {"Last 24h",9} {"Last 72h",9}");
+        foreach (var (id, day, all) in busy)
+        {
+            var player = await players.FindByIdAsync(id);
+            Console.WriteLine($"{player?.Username ?? id.ToString("N"),-24} {player?.Level,6} {day,8}h {all,8}h");
+        }
+        return 0;
+    }
+
     private static async Task<int> RunMaintenance(IServiceProvider services, string[] args)
     {
         var notices = services.GetRequiredService<IServiceNoticeStore>();

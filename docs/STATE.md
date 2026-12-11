@@ -62,6 +62,10 @@ after the check; `/api/status` confirmed `maintenance: false`.
   (`GfxDevice::CopyBufferRanges`, UUM-151098); do not build the web client with a 6000.5 editor.
 - **Screens:** Gauntlet, Guild and Profile are one page each. Guild chat is a channel in the chat panel.
   x5 in the Gauntlet sends five single strikes. Gauntlet tickets are called Strikes.
+- **Accounts that never stop:** the `nonstop [hours]` CLI command lists who hit or quested in at least that many
+  of the last 24 hours (default 20), with their last 72. It only lists; nothing acts on it.
+- **Load:** hits on a raid with no shared health run side by side. Hits on a raid with health take turns, and wait
+  without holding a database connection. Measure with `tools/loadtest.cs`, against a local server only.
 - **Error reports:** the page's `error-report.js` posts to `POST /api/client-errors` (anonymous, capped,
   cleaned). Read them with the `client-errors [n]` CLI command or `GET /api/admin/client-errors`.
 - **Suites:** 1,450 unit, 246 integration.

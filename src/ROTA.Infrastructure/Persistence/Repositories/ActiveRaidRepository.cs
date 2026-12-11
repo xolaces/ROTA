@@ -12,6 +12,13 @@ public sealed class ActiveRaidRepository : IActiveRaidRepository
 {
     private readonly RotaDbContext _db;
 
+    // Where hits on one raid wait their turn BEFORE they open a transaction. The database lock below is what
+    // makes a hit correct; this line only keeps the wait from holding a connection, so a crowded raid cannot
+    // use them all up and slow the game for people who are not in it. Raids share a fixed set of lines, so
+    // now and then two raids wait in the same one, which costs a little time and nothing else.
+    private static readonly SemaphoreSlim[] HitLines =
+        Enumerable.Range(0, 256).Select(_ => new SemaphoreSlim(1, 1)).ToArray();
+
     public ActiveRaidRepository(RotaDbContext db)
     {
         _db = db;
@@ -151,6 +158,17 @@ public sealed class ActiveRaidRepository : IActiveRaidRepository
         Guid raidId,
         Func<ActiveRaid, Task<bool>> mutate,
         CancellationToken ct = default)
+    {
+        var line = HitLines[(uint)raidId.GetHashCode() % HitLines.Length];
+        await line.WaitAsync(ct);
+        try     { return await ApplyHitInTurnAsync(raidId, mutate, ct); }
+        finally { line.Release(); }
+    }
+
+    private async Task<bool> ApplyHitInTurnAsync(
+        Guid raidId,
+        Func<ActiveRaid, Task<bool>> mutate,
+        CancellationToken ct)
     {
         await using var tx = await _db.Database.BeginTransactionAsync(ct);
 

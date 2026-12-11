@@ -946,9 +946,9 @@ public class RaidServiceTests
         var result = await b.Service.HitRaidAsync(attacker.Id, raid.Id, 1, Guid.NewGuid().ToString());
 
         result.Success.Should().BeTrue();
-        // Two rungs banked, each rounded after the Legendary1 1.5× — round(1.5) = 2 twice = 4. The
-        // unreached 50,000 rung would have added round(4 × 1.5) = 6 and made it 10.
-        result.Response!.Rewards!.UnassignedStatPointsGranted.Should().Be(4,
+        // Two rungs banked, then the Legendary1 1.5× on their total: 2 × 1.5 = 3. The unreached 50,000
+        // rung would have made it 6 × 1.5 = 9.
+        result.Response!.Rewards!.UnassignedStatPointsGranted.Should().Be(3,
             "a damage-keyed rung above the participant's damage must not pay, health pool or not");
     }
 
@@ -3148,7 +3148,9 @@ public class RaidServiceTests
                 ["Normal"] = new()
                 {
                     MinContributionPercent = 0.1,
-                    ThresholdRewards = new List<ThresholdReward> { new() { UnassignedStatPoints = 100 } },
+                    // A hundred rungs of one point: rounding each rung on its own would lose every small bonus.
+                    ThresholdRewards = Enumerable.Range(0, 100)
+                        .Select(_ => new ThresholdReward { UnassignedStatPoints = 1 }).ToList(),
                 }
             }
         });

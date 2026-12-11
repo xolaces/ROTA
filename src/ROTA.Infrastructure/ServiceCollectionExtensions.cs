@@ -90,6 +90,7 @@ public static class ServiceCollectionExtensions
         // only on the singleton mux + IOptions<RateLimitConfig>.
         services.AddSingleton<IChatRateLimiter, ChatRateLimiter>();
         services.AddSingleton<IActionPacer, RedisActionPacer>();
+        services.AddSingleton<IPlayHours, RedisPlayHours>();
         services.AddSingleton<IServiceNoticeStore, RedisServiceNoticeStore>();
         services.AddSingleton<IClientErrorStore, RedisClientErrorStore>();
         // World-chat ring buffer
