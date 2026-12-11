@@ -202,6 +202,8 @@ public class QuestServiceTests
         // unlocked. A missing/false IsUnlocked deserializes to false on the client and disables
         // every Attempt button — the original play-blocking bug.
         result[0].IsUnlocked.Should().BeTrue();
+        // The map places a node by its number in the whole zone, so the locked one is still counted.
+        result[0].ZoneNodeCount.Should().Be(2);
     }
 
     [Fact]

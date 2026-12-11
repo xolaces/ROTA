@@ -236,6 +236,7 @@ public sealed class QuestService : IQuestService
                 ZoneIndex          = quest.ZoneIndex,
                 ZoneName           = quest.ZoneName,
                 NodeIndex          = quest.NodeIndex,
+                ZoneNodeCount      = allDefs.Count(n => n.Chapter == quest.Chapter && n.ZoneIndex == quest.ZoneIndex),
                 NodeType           = quest.NodeType,
                 BaseEnergyCost     = quest.BaseEnergyCost,
                 EffectiveEnergyCost = effEnergy,

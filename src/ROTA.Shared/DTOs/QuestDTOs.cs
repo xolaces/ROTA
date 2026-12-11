@@ -10,6 +10,11 @@ public class QuestAvailabilityResponse
     public int ZoneIndex { get; set; }
     public string ZoneName { get; set; } = string.Empty;
     public int NodeIndex { get; set; }
+    /// <summary>
+    /// How many nodes this zone has, counting the ones not returned because they are still locked,
+    /// so the map can place node NodeIndex where it belongs from the first visit.
+    /// </summary>
+    public int ZoneNodeCount { get; set; }
     public string NodeType { get; set; } = string.Empty;
     public int BaseEnergyCost { get; set; }
     // co-scaled display values at Normal difficulty: the per-chapter (capped at chapter 16) +
