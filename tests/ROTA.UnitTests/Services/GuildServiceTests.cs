@@ -245,6 +245,20 @@ public class GuildServiceTests
         r.FailureCode.Should().Be(GuildFailureCode.InsufficientLevel);
     }
 
+    [Theory]
+    [InlineData("Kn\u0456ghts", "KN")]   // Cyrillic i that looks like a Latin i
+    [InlineData("Knights\u200B", "KN")]  // zero-width space
+    [InlineData("Knights", "K\u039D")]   // Greek capital Nu that looks like N
+    [InlineData("Knights", "K N")]        // tags are letters and numbers only
+    public async Task Create_LookalikeOrInvisibleCharacters_Fails(string name, string tag)
+    {
+        var h = new Harness();
+        var leader = h.AddPlayer("alice", level: 30, gold: 50000);
+        var r = await h.Service.CreateGuildAsync(leader.Id, name, tag, "d", GuildJoinPolicy.Open);
+        r.Success.Should().BeFalse();
+        r.FailureCode.Should().Be(GuildFailureCode.Validation);
+    }
+
     [Fact]
     public async Task Create_InsufficientGold_Fails()
     {

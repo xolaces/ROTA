@@ -31,6 +31,7 @@ public sealed class GauntletAdminService : IGauntletAdminService
     private readonly IMasteryService _mastery;
     private readonly IEquipmentService _equipment;
     private readonly GauntletConfig _config;
+    private readonly IActiveRaidRepository? _raids;
 
     public GauntletAdminService(
         IGauntletEventRepository events,
@@ -44,8 +45,10 @@ public sealed class GauntletAdminService : IGauntletAdminService
         IAuditLogRepository auditLog,
         IMasteryService mastery,
         IOptions<GauntletConfig> config,
-        IEquipmentService equipment)
+        IEquipmentService equipment,
+        IActiveRaidRepository? raids = null)
     {
+        _raids       = raids;
         _events      = events;
         _scoring     = scoring;
         _entries     = entries;
@@ -195,6 +198,12 @@ public sealed class GauntletAdminService : IGauntletAdminService
         ev.Close();
         await _events.UpdateAsync(ev, ct);
 
+        // Hits only look at a stage's own end time, which is the event's planned end. Closing early
+        // must end the stages too, or they could still be hit for score and rewards (audit
+        // 2026-12-11, F5).
+        if (_raids is not null)
+            await _raids.ExpireGauntletStagesAsync(ev.Id, DateTimeOffset.UtcNow, ct);
+
         await _auditLog.AppendAsync(AuditLog.Create(
             null, "GauntletEventClose", null,
             $"Closed event {ev.Id} '{ev.Name}'.", null), ct);
@@ -202,8 +211,27 @@ public sealed class GauntletAdminService : IGauntletAdminService
         return GauntletEventActionResult.Ok(GauntletService.MapEvent(ev));
     }
 
+    // Settlement runs in one transaction under a lock on the event. It used to pay each player as it
+    // went and mark the event Settled at the end, so a run that stopped half way, or an admin settling
+    // while the background sweep settled, paid the rank gear again (audit 2026-12-11, F4). Inside the
+    // lock the event is read again, so a second run sees Settled and pays nothing.
     public async Task<GauntletEventActionResult> SettleEventAsync(
         Guid eventId, CancellationToken ct = default)
+    {
+        if (_raids is null)
+            return await SettleEventCoreAsync(eventId, ct);
+
+        GauntletEventActionResult? result = null;
+        await _raids.AtomicWithAdvisoryLockAsync(eventId, async () =>
+        {
+            result = await SettleEventCoreAsync(eventId, ct);
+            return result.Success;
+        }, ct);
+        return result!;
+    }
+
+    private async Task<GauntletEventActionResult> SettleEventCoreAsync(
+        Guid eventId, CancellationToken ct)
     {
         var ev = await _events.FindByIdAsync(eventId, ct);
         if (ev is null)

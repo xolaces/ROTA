@@ -106,7 +106,7 @@ public class PlayerRoleTests
         var auditLog = new Mock<IAuditLogRepository>();
         var betaKeys = new Mock<IBetaKeyRepository>();
 
-        lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
                .ReturnsAsync(false);
 
         players.Setup(r => r.EmailExistsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
@@ -159,7 +159,7 @@ public class PlayerRoleTests
         var lockout  = new Mock<IAuthLockoutService>();
         var auditLog = new Mock<IAuditLogRepository>();
 
-        lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
                .ReturnsAsync(false);
         players.Setup(r => r.FindByEmailAsync("admin@rota.test", It.IsAny<CancellationToken>()))
                .ReturnsAsync(adminPlayer);

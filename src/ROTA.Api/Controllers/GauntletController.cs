@@ -221,9 +221,10 @@ public sealed class GauntletController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> BuyFromShop(string entryId, CancellationToken ct)
+    public async Task<IActionResult> BuyFromShop(
+        string entryId, [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey, CancellationToken ct)
     {
-        var result = await _gauntlet.BuyFromShopAsync(PlayerId(), entryId, ct);
+        var result = await _gauntlet.BuyFromShopAsync(PlayerId(), entryId, idempotencyKey, ct);
 
         // Success covers both a first-time purchase and an idempotent AlreadyCharged re-grant.
         if (result.Success)

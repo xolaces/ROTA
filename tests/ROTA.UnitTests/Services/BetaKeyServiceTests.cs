@@ -54,7 +54,7 @@ public class BetaKeyServiceTests
         var auditLog = new Mock<IAuditLogRepository>();
         var betaKeys = new Mock<IBetaKeyRepository>();
 
-        lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
                .ReturnsAsync(false);
         tokens.Setup(r => r.CountActiveSessionsAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
               .ReturnsAsync(0);

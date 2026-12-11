@@ -46,6 +46,9 @@ public interface IActiveRaidRepository
     // raid_magics carries no FK). Returns false when the row was already gone.
     Task<bool> DeleteAsync(Guid raidId, CancellationToken ct = default);
 
+    /// <summary>Ends every Gauntlet stage of an event that would still be open at <paramref name="at"/>.</summary>
+    Task ExpireGauntletStagesAsync(Guid eventId, DateTimeOffset at, CancellationToken ct = default);
+
     // Removes the raid only when no participant row remains, in one statement, so two claimants
     // finishing together cannot both try to take it. Returns true for the caller that removed it.
     Task<bool> DeleteIfEmptyAsync(Guid raidId, CancellationToken ct = default);

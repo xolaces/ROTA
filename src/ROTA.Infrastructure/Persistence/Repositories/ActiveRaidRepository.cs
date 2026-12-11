@@ -105,6 +105,11 @@ public sealed class ActiveRaidRepository : IActiveRaidRepository
         return raid;
     }
 
+    public async Task ExpireGauntletStagesAsync(Guid eventId, DateTimeOffset at, CancellationToken ct = default)
+        => await _db.ActiveRaids
+            .Where(r => r.GauntletEventId == eventId && r.ExpiresAt > at)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.ExpiresAt, at), ct);
+
     public async Task<bool> DeleteAsync(Guid raidId, CancellationToken ct = default)
     {
         await _db.Database.ExecuteSqlInterpolatedAsync(

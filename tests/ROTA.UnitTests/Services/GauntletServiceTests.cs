@@ -543,10 +543,10 @@ public class GauntletServiceTests
         var entry = UnitEntry(price: 120);
         b.Shop.Setup(s => s.GetById(entry.Id)).Returns(entry);
         WireOwnedNone(b); // not owned yet
-        b.Currency.Setup(c => c.SpendAsync(playerId, GauntletCurrency.Token, 120, $"gauntletshop:{playerId}:{entry.Id}", It.IsAny<CancellationToken>()))
+        b.Currency.Setup(c => c.SpendAsync(playerId, GauntletCurrency.Token, 120, $"gauntletshop:{playerId}:{entry.Id}:k", It.IsAny<CancellationToken>()))
             .ReturnsAsync(GauntletCurrencySpendOutcome.Charged);
 
-        var result = await b.Build().BuyFromShopAsync(playerId, entry.Id);
+        var result = await b.Build().BuyFromShopAsync(playerId, entry.Id, "k");
 
         result.Success.Should().BeTrue();
         result.AlreadyCharged.Should().BeFalse();
@@ -666,11 +666,11 @@ public class GauntletServiceTests
     }
 
     [Fact]
-    public async Task BuyShop_GemBundle_AlreadyCharged_ReGrantsIdempotently_NoReCharge()
+    public async Task BuyShop_AlreadyCharged_GrantsNothing_NoReCharge()
     {
-        // Lost-purchase replay on a repeatable bundle: the spend row already exists (AlreadyCharged).
-        // The grant must re-run (idempotent via the gem ledger's referenceId) and report Success +
-        // AlreadyCharged — never a second debit.
+        // A retry of a purchase that already went through: its spend row exists (AlreadyCharged).
+        // The spend and the grant commit together, so the grant already happened. Granting again
+        // was the free re-buy (audit 2026-12-11, F2).
         var b = new Bundle();
         var playerId = Guid.NewGuid();
         var entry = GemBundleEntry(amount: 250, price: 50);
@@ -678,15 +678,14 @@ public class GauntletServiceTests
         b.Currency.Setup(c => c.SpendAsync(playerId, GauntletCurrency.Token, 50, It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(GauntletCurrencySpendOutcome.AlreadyCharged);
 
-        var result = await b.Build().BuyFromShopAsync(playerId, entry.Id);
+        var result = await b.Build().BuyFromShopAsync(playerId, entry.Id, "retry-key");
 
-        result.Success.Should().BeTrue("AlreadyCharged is an idempotent success");
+        result.Success.Should().BeTrue("a retry of a finished purchase is a success");
         result.AlreadyCharged.Should().BeTrue();
-        // Gems re-granted with the SAME referenceId (gem ledger's unique index de-dupes).
-        b.Gems.Verify(g => g.GrantGemsAsync(playerId, 250, GemTransactionType.GauntletShopReward,
-            $"gauntletshop:{playerId}:{entry.Id}", It.IsAny<CancellationToken>()), Times.Once);
-        // The spend was the only currency call (no re-charge).
-        b.Currency.Verify(c => c.SpendAsync(playerId, GauntletCurrency.Token, 50, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+        b.Gems.Verify(g => g.GrantGemsAsync(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<GemTransactionType>(),
+            It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        b.Currency.Verify(c => c.SpendAsync(playerId, GauntletCurrency.Token, 50,
+            $"gauntletshop:{playerId}:{entry.Id}:retry-key", It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

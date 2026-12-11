@@ -80,6 +80,48 @@ public class GauntletLadderTests : IAsyncLifetime
 
     // ── Helpers ──────────────────────────────────────────────────────────────────
 
+    // AUDIT 2026-12-11 (state review, F1). Fails while the bug is present.
+    // The same hit key is sent twice, with the Redis replay slot gone in between, which is what
+    // happens by itself 10 minutes after the first hit (RaidHitCache.Ttl). Every hit that lands
+    // on a Gauntlet stage must cost a strike.
+    [Fact]
+    public async Task GauntletHit_SameKeyAfterReplaySlotExpired_MustNotBeAFreeStrike()
+    {
+        var player = await SeedPlayerAtLevelAsync(50);
+        var ev     = await SeedActiveEventAsync();
+        await JoinAsync(ev.Id, player.Id, Enum.GetValues<GauntletLeague>()[0]);
+        await GrantStrikesAsync(player.Id, 5);
+        var raid = await SeedGauntletStageAsync(ev.Id, player.Id, 1, 1_000_000_000_000_000L);
+
+        const string key = "one-and-the-same-key";
+        for (int i = 0; i < 3; i++)
+        {
+            using var scope = _factory.Services.CreateScope();
+            var hit = await scope.ServiceProvider.GetRequiredService<IRaidService>()
+                .HitRaidAsync(player.Id, raid.Id, 1, key);
+            // The first hit lands. A replay of the same key may be refused or charged, never free.
+            if (i == 0)
+                hit.Success.Should().BeTrue($"hit #1: {hit.FailureReason}");
+
+            // Ten minutes pass: the replay slot and the pacing window are gone.
+            var redis = scope.ServiceProvider
+                .GetRequiredService<StackExchange.Redis.IConnectionMultiplexer>().GetDatabase();
+            await redis.KeyDeleteAsync($"raidhit:{player.Id:N}:{raid.Id:N}:{key}");
+            await redis.KeyDeleteAsync($"pace:raidhit:{player.Id:N}");
+        }
+
+        using var check = _factory.Services.CreateScope();
+        var db = check.ServiceProvider.GetRequiredService<RotaDbContext>();
+        var hitsLanded = await db.RaidParticipants
+            .Where(p => p.ActiveRaidId == raid.Id && p.PlayerId == player.Id)
+            .Select(p => p.HitCount).SingleAsync();
+        var strikesLeft = await db.StrikeTransactions
+            .Where(t => t.PlayerId == player.Id).SumAsync(t => (long)t.Amount);
+
+        (5 - strikesLeft).Should().Be(hitsLanded,
+            $"{hitsLanded} hits landed on the stage, so {hitsLanded} strikes must have been spent");
+    }
+
     private async Task<Player> SeedPlayerAtLevelAsync(int level)
     {
         var suffix = Guid.NewGuid().ToString("N")[..8];

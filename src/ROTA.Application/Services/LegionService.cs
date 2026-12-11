@@ -105,8 +105,14 @@ public sealed class LegionService : ILegionService
         return result;
     }
 
-    public async Task<SetActiveLegionResult> SetActiveLegionAsync(
+    // Runs under the player lock, so the ownership check and the save cannot be split by a forge,
+    // market or shop request that removes the same thing (audit 2026-12-11, F8).
+    public Task<SetActiveLegionResult> SetActiveLegionAsync(
         Guid playerId, string legionDefinitionId, CancellationToken ct = default)
+        => _mutationLock.RunAsync(playerId, () => SetActiveLegionCoreAsync(playerId, legionDefinitionId, ct), ct);
+
+    private async Task<SetActiveLegionResult> SetActiveLegionCoreAsync(
+        Guid playerId, string legionDefinitionId, CancellationToken ct)
     {
         var def = _legionDefs.GetById(legionDefinitionId);
         if (def is null)
@@ -132,9 +138,16 @@ public sealed class LegionService : ILegionService
         return new SetActiveLegionResult { Success = true };
     }
 
-    public async Task<AssignSlotResult> AssignSlotAsync(
+    // Runs under the player lock, so the ownership check and the save cannot be split by a forge,
+    // market or shop request that removes the same thing (audit 2026-12-11, F8).
+    public Task<AssignSlotResult> AssignSlotAsync(
         Guid playerId, string legionDefinitionId, string family, int slotIndex,
         string unitDefinitionId, CancellationToken ct = default)
+        => _mutationLock.RunAsync(playerId, () => AssignSlotCoreAsync(playerId, legionDefinitionId, family, slotIndex, unitDefinitionId, ct), ct);
+
+    private async Task<AssignSlotResult> AssignSlotCoreAsync(
+        Guid playerId, string legionDefinitionId, string family, int slotIndex,
+        string unitDefinitionId, CancellationToken ct)
     {
         if (!Enum.TryParse<LegionSlotFamily>(family, ignoreCase: true, out var slotFamily))
             return SlotFail(AssignSlotFailureCode.SlotOutOfRange, $"Unknown slot family '{family}'.");
@@ -271,8 +284,14 @@ public sealed class LegionService : ILegionService
         };
     }
 
-    public async Task<CommanderEquipResult> EquipCommanderAsync(
+    // Runs under the player lock, so the ownership check and the save cannot be split by a forge,
+    // market or shop request that removes the same thing (audit 2026-12-11, F8).
+    public Task<CommanderEquipResult> EquipCommanderAsync(
         Guid playerId, string gearDefinitionId, CancellationToken ct = default)
+        => _mutationLock.RunAsync(playerId, () => EquipCommanderCoreAsync(playerId, gearDefinitionId, ct), ct);
+
+    private async Task<CommanderEquipResult> EquipCommanderCoreAsync(
+        Guid playerId, string gearDefinitionId, CancellationToken ct)
     {
         var def = _gearDefs.GetById(gearDefinitionId);
         if (def is null)

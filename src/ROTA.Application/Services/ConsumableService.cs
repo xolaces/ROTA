@@ -88,15 +88,11 @@ public sealed class ConsumableService : IConsumableService
         if (before >= pool.MaxValue)
             return Fail(RefillFailureCode.AlreadyFull, $"Your {resourceType} is already full.");
 
-        // Refills are REPEATABLE, so unlike a one-time purchase there is no natural idempotency key.
-        // A short time bucket gives one: a retry after a dropped response lands on the same
-        // referenceId and returns AlreadyProcessed instead of charging again, while a genuine refill
-        // after the pool is spent down lands in a later bucket and charges properly. The mutation lock
-        // plus the already-full check above cover the double-click; this covers a retry that spans
-        // requests (client timeout, crash between charge and fill).
-        var bucket = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
-                     / Math.Max(1, _config.RefillIdempotencyWindowSeconds);
-        var referenceId = $"refill:{playerId}:{resourceType}:{bucket}";
+        // One reference per refill. The charge and the fill commit together inside the player lock,
+        // and a retry after a lost reply finds the pool full above, so no time bucket is needed. The
+        // reference used to be a 10-second bucket, and every refill in the same bucket found the first
+        // payment and was filled for free (audit 2026-12-11, F9).
+        var referenceId = $"refill:{playerId}:{resourceType}:{Guid.NewGuid():N}";
 
         var outcome = await _gems.SpendGemsAsync(
             playerId, gemCost, GemTransactionType.EnergyRefill, referenceId, ct);
@@ -105,9 +101,10 @@ public sealed class ConsumableService : IConsumableService
             return Fail(RefillFailureCode.InsufficientGems,
                 $"Insufficient gems. Required: {gemCost}.");
 
-        // Charged OR AlreadyProcessed → complete the (idempotent) fill. AlreadyProcessed means the
-        // charge committed but the fill may not have — re-running it is how the player gets what they
-        // paid for, exactly as the magic/unit/legion shops treat their replay path.
+        // A spend row that already exists was filled when it was paid. Never fill twice for it.
+        if (outcome == GemSpendOutcome.AlreadyProcessed)
+            return Fail(RefillFailureCode.AlreadyFull, $"Your {resourceType} was already refilled.");
+
         await _energy.RefillToMaxAsync(playerId, resourceType, ct);
 
         var after   = await _energy.GetCurrentEnergyAsync(playerId, resourceType, ct);

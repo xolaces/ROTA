@@ -58,6 +58,7 @@ public sealed class MarketService : IMarketService
     private readonly IPlayerInventoryRepository _inventory;
     private readonly IPlayerGearRepository _gear;
     private readonly IPlayerEquipmentRepository _equipped;
+    private readonly IPlayerCommanderGearRepository? _commanderGear;
     private readonly IItemDefinitionProvider _itemDefs;
     private readonly IGearDefinitionProvider _gearDefs;
     private readonly IPlayerMutationLock _mutationLock;
@@ -75,8 +76,10 @@ public sealed class MarketService : IMarketService
         IGearDefinitionProvider gearDefs,
         IPlayerMutationLock mutationLock,
         IAuditLogRepository auditLog,
-        IOptions<MarketConfig> config)
+        IOptions<MarketConfig> config,
+        IPlayerCommanderGearRepository? commanderGear = null)
     {
+        _commanderGear = commanderGear;
         _listings     = listings;
         _ledger       = ledger;
         _players      = players;
@@ -485,6 +488,12 @@ public sealed class MarketService : IMarketService
 
         int worn = (await _equipped.GetEquippedAsync(playerId, ct))
             .Count(e => string.Equals(e.GearDefinitionId, definitionId, StringComparison.Ordinal));
+        // The commander's slot counts too, as the forge counts it. It was left out, so the commander
+        // kept a sold copy and its bonus (audit 2026-12-11, F7).
+        var commander = _commanderGear is null ? null : await _commanderGear.FindAsync(playerId, ct);
+        if (commander is not null && !commander.IsDeleted
+            && string.Equals(commander.GearDefinitionId, definitionId, StringComparison.Ordinal))
+            worn++;
         if (worn > 0 && held - quantity < worn)
             return (MarketFailureCode.ItemInUse,
                 $"You are wearing {worn} of your {held}. Unequip a copy or sell fewer.");

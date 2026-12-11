@@ -91,6 +91,13 @@ public class OutboundEmail
         UpdatedAt = DateTimeOffset.UtcNow;
     }
 
+    /// <summary>Replaces the stored detail, for a secret that must not outlive its delivery.</summary>
+    public void RedactDetail(string detailJson)
+    {
+        DetailJson = detailJson;
+        UpdatedAt = DateTimeOffset.UtcNow;
+    }
+
     /// <summary>Records a failed send attempt (truncates the error to 1000 chars). Non-fatal.</summary>
     public void MarkFailed(string error)
     {

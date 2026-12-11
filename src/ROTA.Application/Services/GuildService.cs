@@ -122,7 +122,7 @@ public sealed class GuildService : IGuildService
                 $"Creating a guild costs {_config.CreationGoldCost} gold.");
         }
 
-        var guild = Guild.Create(playerId, name.Trim(), tag.Trim(), description ?? string.Empty, joinPolicy, _config.MemberCap);
+        var guild = Guild.Create(playerId, name.Trim(), tag.Trim(), TextHygiene.StripInvisible(description), joinPolicy, _config.MemberCap);
         await _guilds.CreateAsync(guild, ct);
 
         await _memberships.CreateAsync(GuildMembership.Create(guild.Id, playerId, GuildRank.Leader), ct);
@@ -203,8 +203,8 @@ public sealed class GuildService : IGuildService
             guild.SetTag(tag.Trim());
         }
 
-        if (description is not null) guild.SetDescription(description);
-        if (motd is not null) guild.SetMotd(motd);
+        if (description is not null) guild.SetDescription(TextHygiene.StripInvisible(description));
+        if (motd is not null) guild.SetMotd(TextHygiene.StripInvisible(motd));
         if (joinPolicy is not null) guild.SetJoinPolicy(joinPolicy.Value);
 
         await _guilds.UpdateAsync(guild, ct);
@@ -423,7 +423,10 @@ public sealed class GuildService : IGuildService
 
     // ════════════════════════════════════════════════════════════ Membership
 
-    public async Task<GuildActionResult> LeaveAsync(Guid playerId, Guid guildId, CancellationToken ct = default)
+    public Task<GuildActionResult> LeaveAsync(Guid playerId, Guid guildId, CancellationToken ct = default)
+        => _mutationLock.RunAsync(playerId, () => LeaveCoreAsync(playerId, guildId, ct), ct);
+
+    private async Task<GuildActionResult> LeaveCoreAsync(Guid playerId, Guid guildId, CancellationToken ct)
     {
         var membership = await _memberships.FindByGuildAndPlayerAsync(guildId, playerId, ct);
         if (membership is null) return Conflict(GuildFailureCode.NotInGuild, "You are not a member of this guild.");
@@ -436,7 +439,10 @@ public sealed class GuildService : IGuildService
         return GuildActionResult.Ok();
     }
 
-    public async Task<GuildActionResult> KickAsync(Guid actorId, Guid guildId, Guid targetPlayerId, CancellationToken ct = default)
+    public Task<GuildActionResult> KickAsync(Guid actorId, Guid guildId, Guid targetPlayerId, CancellationToken ct = default)
+        => _mutationLock.RunAsync(targetPlayerId, () => KickCoreAsync(actorId, guildId, targetPlayerId, ct), ct);
+
+    private async Task<GuildActionResult> KickCoreAsync(Guid actorId, Guid guildId, Guid targetPlayerId, CancellationToken ct)
     {
         var guild = await _guilds.FindByIdAsync(guildId, ct);
         if (guild is null) return NotFound("Guild not found.");
@@ -707,12 +713,11 @@ public sealed class GuildService : IGuildService
         membership.SoftDelete();
         await _memberships.UpdateAsync(membership, ct);
 
-        var player = await _players.FindByIdAsync(playerId, ct);
-        if (player is not null)
-        {
-            player.LeaveGuild();
-            await _players.UpdateAsync(player, ct);
-        }
+        // Through the retrying write: a hit that changed the player row since it was read made this
+        // save fail after the membership was already gone, so the player row still named the guild
+        // and the account could join no other (audit 2026-12-11, F12).
+        if (await _players.FindByIdAsync(playerId, ct) is not null)
+            await _players.MutateWithRetryAsync(playerId, p => { p.LeaveGuild(); return true; }, ct);
 
         var guild = await _guilds.FindByIdAsync(guildId, ct);
         if (guild is not null)
@@ -749,6 +754,11 @@ public sealed class GuildService : IGuildService
 
     // ── Validation (length + reserved). Uniqueness is checked against the repo separately. ──
 
+    private static readonly System.Text.RegularExpressions.Regex NameChars =
+        new(@"^[A-Za-z0-9 '\-]+$", System.Text.RegularExpressions.RegexOptions.Compiled);
+    private static readonly System.Text.RegularExpressions.Regex TagChars =
+        new(@"^[A-Za-z0-9]+$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
     private (GuildFailureCode code, string reason)? ValidateName(string name)
     {
         var n = (name ?? string.Empty).Trim();
@@ -756,6 +766,10 @@ public sealed class GuildService : IGuildService
         if (n.Length > _config.NameMaxLength)
             return (GuildFailureCode.Validation, $"Guild name must be at most {_config.NameMaxLength} characters.");
         if (ReservedUsernames.IsReserved(n)) return (GuildFailureCode.Validation, "That guild name is reserved.");
+        // Letters, digits, spaces, ' and - only. Any character used to let a guild pass as another guild
+        // or as staff with lookalike or invisible letters (audit 2026-12-11, O5).
+        if (!NameChars.IsMatch(n))
+            return (GuildFailureCode.Validation, "Guild names use letters, numbers, spaces, ' and - only.");
         return null;
     }
 
@@ -766,6 +780,8 @@ public sealed class GuildService : IGuildService
             return (GuildFailureCode.Validation,
                 $"Guild tag must be {_config.TagMinLength}–{_config.TagMaxLength} characters.");
         if (ReservedUsernames.IsReserved(t)) return (GuildFailureCode.Validation, "That guild tag is reserved.");
+        if (!TagChars.IsMatch(t))
+            return (GuildFailureCode.Validation, "Guild tags use letters and numbers only.");
         return null;
     }
 

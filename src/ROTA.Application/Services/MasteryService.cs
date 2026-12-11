@@ -271,8 +271,9 @@ public sealed class MasteryService : IMasteryService
     {
         // LOSSLESS: only the pledge pointer changes; the four mastery level tracks are untouched.
         await _respec.CreateAsync(MasteryRespecTransaction.Create(player.Id, kind, from, to, gemCost, referenceId), ct);
-        player.SetPledge(to);
-        await _players.UpdateAsync(player, ct);
+        // Through the retrying write: the player row refuses a save when a hit changed it since it was
+        // read, and that used to leave the payment taken and the pledge unchanged (audit 2026-12-11, F13).
+        await _players.MutateWithRetryAsync(player.Id, p => { p.SetPledge(to); return true; }, ct);
 
         await _auditLog.AppendAsync(AuditLog.Create(
             player.Id, $"MasteryRespec:{kind}", null,

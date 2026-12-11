@@ -71,7 +71,7 @@ public class AuthServiceTests
         var emails = new Mock<IEmailNotificationService>();
 
         // Default: not locked out
-        lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
                .ReturnsAsync(false);
 
         var service = new AuthService(
@@ -246,7 +246,7 @@ public class AuthServiceTests
               .ReturnsAsync(0);
         tokens.Setup(r => r.CreateAsync(It.IsAny<RefreshToken>(), It.IsAny<CancellationToken>()))
               .ReturnsAsync((RefreshToken t, CancellationToken _) => t);
-        lockout.Setup(l => l.ClearAsync(player.Email, It.IsAny<CancellationToken>()))
+        lockout.Setup(l => l.ClearAsync(player.Email, It.IsAny<string>(), It.IsAny<CancellationToken>()))
                .Returns(Task.CompletedTask);
 
         var result = await service.LoginAsync(
@@ -265,7 +265,7 @@ public class AuthServiceTests
         Mock<IPlayerRepository> players, Mock<IRefreshTokenRepository> tokens, string key, ICheckInService checkIn)
     {
         var lockout = new Mock<IAuthLockoutService>();
-        lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+        lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
         return new AuthService(players.Object, tokens.Object, BuildConfig(key), lockout.Object,
             new Mock<IAuditLogRepository>().Object, new Mock<IBetaKeyRepository>().Object, checkIn,
             new Mock<IPasswordResetTokenRepository>().Object, new Mock<IEmailNotificationService>().Object,
@@ -469,7 +469,7 @@ public class AuthServiceTests
     {
         // Verifies that the lockout check short-circuits before any DB work.
         var (service, players, _, lockout, _) = BuildService();
-        lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
                .ReturnsAsync(true);
 
         var result = await service.LoginAsync(
@@ -492,7 +492,7 @@ public class AuthServiceTests
             new LoginRequest { Email = "try@rota.test", Password = "Wrong1" },
             "127.0.0.1");
 
-        lockout.Verify(l => l.RecordFailedAttemptAsync("try@rota.test", It.IsAny<CancellationToken>()), Times.Once,
+        lockout.Verify(l => l.RecordFailedAttemptAsync("try@rota.test", It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once,
             "failed login must increment the lockout counter");
     }
 

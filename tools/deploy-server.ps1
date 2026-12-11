@@ -57,7 +57,7 @@ if ($Migrate) {
         "test -s `$F && docker exec -i rota-postgres-prod pg_restore -l < `$F > /dev/null && ls -la `$F")
 }
 
-Step "Build the API image" "cd /opt/rota && $compose build api"
+Step "Build the API image" "cd /opt/rota && $compose build --pull api"
 
 if ($Migrate) {
     Step "Apply migrations from the new image" "cd /opt/rota && $compose run --rm --no-deps api maintenance status"

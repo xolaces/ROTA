@@ -847,6 +847,7 @@ public sealed class RaidService : IRaidService
         bool strikesInsufficient = false;   // System 16 Slice 4 — Gauntlet strike spend failed
         bool guildStaminaInsufficient = false; // System 21 Slice 3b — guild-raid GuildStamina spend failed
         bool energyInsufficient  = false;   // World raid paid in Energy — spend failed
+        bool strikeAlreadyLanded = false;   // this key's strike row exists: the hit already happened
         long offCapBonus         = 0;       // System 16 Slice 4 — off-cap Wrath/Blessing aura bonus
         long damageFinal         = 0;
         long finalHp             = 0;
@@ -901,7 +902,14 @@ public sealed class RaidService : IRaidService
                     strikesInsufficient = true;
                     return false;   // no stamina is spent on the Gauntlet path
                 }
-                // Charged (debited now) or AlreadyCharged (idempotent replay within the tx) → proceed.
+                // The strike row commits in the same transaction as the damage, so finding it means this
+                // hit already landed. That happens when the replay slot is gone (it lives 10 minutes, or
+                // the process stopped before caching the answer). Applying it again was a free strike.
+                if (strikeOutcome == StrikeSpendOutcome.AlreadyCharged)
+                {
+                    strikeAlreadyLanded = true;
+                    return false;
+                }
             }
             else
             {
@@ -1492,6 +1500,9 @@ public sealed class RaidService : IRaidService
             if (strikesInsufficient)
                 return HitFail(RaidHitFailureCode.InsufficientStrikes, "Insufficient strikes.");
 
+            if (strikeAlreadyLanded)
+                return HitFail(RaidHitFailureCode.InProgress, "That strike already landed.");
+
             // System 21 Slice 3b — guild-raid GuildStamina spend rolled back with the tx; no damage.
             if (guildStaminaInsufficient)
                 return HitFail(RaidHitFailureCode.InsufficientGuildStamina, "Insufficient guild stamina.");
@@ -1795,7 +1806,10 @@ public sealed class RaidService : IRaidService
         var chMatch = System.Text.RegularExpressions.Regex.Match(definition.Id ?? "", @"c(\d+)z\d+");
         int raidChapter = chMatch.Success ? int.Parse(chMatch.Groups[1].Value) : _questConfig.GemChanceFullChapter;
 
-        foreach (var p in allParticipants)
+        // Pay in player-id order. Two raids with the same players dying together paid them in
+        // whatever order the database returned, and could lock each other's rows in opposite orders
+        // (audit 2026-12-11, F14).
+        foreach (var p in allParticipants.OrderBy(x => x.PlayerId))
         {
             var (tier, multiplier) = tierAssignments.GetValueOrDefault(p.PlayerId, ("Participant", TierMultipliers["Participant"]));
             string displayTier = tier.StartsWith("Legendary") ? "Legendary" : tier;

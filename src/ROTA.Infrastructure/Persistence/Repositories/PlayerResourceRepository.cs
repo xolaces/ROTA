@@ -40,6 +40,13 @@ public sealed class PlayerResourceRepository : IPlayerResourceRepository
                     $"SELECT * FROM player_resources WHERE player_id = {playerId} AND resource_type = {type.ToString()} FOR UPDATE")
                 .FirstOrDefaultAsync(ct);
 
+            // If this context already tracks the row (a GetAsync before the lock), EF hands back that
+            // old copy and ignores the locked read. Reload it so the update starts from the value
+            // the lock protects. Without this, a stamina potion drunk during a raid hit wrote its
+            // result over the hit's spend and handed the stamina back (audit 2026-12-11, F10).
+            if (resource is not null)
+                await _db.Entry(resource).ReloadAsync(ct);
+
             if (resource is null || !updateFn(resource))
             {
                 if (ownTx && tx is not null) await tx.RollbackAsync(ct);

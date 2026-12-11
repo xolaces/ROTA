@@ -218,11 +218,11 @@ turning `MarketConfig.Enabled = true` actually commits the operator to.
 | Per-account trade rate limits, separate from the HTTP limiter | **Built as daily gold caps**, read from the ledger. Not a request-rate limit — the abuse is economic, and 50 requests that move 50M gold matter more than 5,000 that move none. |
 | Minimum account age or level to trade | **Built.** Level 20, 48 hours. Verified live: a fresh account is refused. |
 | Trade caps for new accounts | **Partially.** The caps are global, not tiered by account age. A tiered ramp is the obvious next step and is NOT built. |
-| Settle the Gauntlet gem bundle first | **NOT DONE. Still open.** See below. |
+| Settle the Gauntlet gem bundle first | **Done in 0.5.2.2.** Each purchase now has its own reference. |
 
 ### The three things that get worse the moment this is switched on
 
-**1. The Gauntlet gem bundle becomes a money printer, and it is still open.** §4 named this a
+**1. The Gauntlet gem bundle becomes a money printer.** *(Fixed in 0.5.2.2.)* §4 named this a
 prerequisite, not a parallel task, and it remains Owner decision 2. Its idempotency reference is
 constant per account, so a second purchase charges nothing, grants nothing and returns SUCCESS.
 Untested and unresolved it is a curiosity; behind a market it is the exact shape of bug that ends

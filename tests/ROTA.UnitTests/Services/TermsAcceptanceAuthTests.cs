@@ -35,7 +35,7 @@ public class TermsAcceptanceAuthTests
         var players = new Mock<IPlayerRepository>();
         var tokens = new Mock<IRefreshTokenRepository>();
         var lockout = new Mock<IAuthLockoutService>();
-        lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+        lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
         tokens.Setup(r => r.CountActiveSessionsAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(0);
         tokens.Setup(r => r.CreateAsync(It.IsAny<RefreshToken>(), It.IsAny<CancellationToken>()))
               .ReturnsAsync((RefreshToken t, CancellationToken _) => t);

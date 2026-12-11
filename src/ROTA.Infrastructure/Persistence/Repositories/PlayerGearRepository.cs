@@ -32,9 +32,36 @@ public sealed class PlayerGearRepository : IPlayerGearRepository
         await _db.SaveChangesAsync(ct);
     }
 
+    // Writes a change of quantity as "add this much" rather than "set it to this", so a grant and a
+    // use of the same gear that commit side by side both count. Writing the whole row overwrote
+    // the other one (audit 2026-12-11, F6: reforge while looting).
     public async Task UpdateAsync(PlayerGear gear, CancellationToken ct = default)
     {
-        _db.PlayerGear.Update(gear);
+        var entry = _db.Entry(gear);
+        if (entry.State is not (EntityState.Unchanged or EntityState.Modified))
+        {
+            _db.PlayerGear.Update(gear);
+            await _db.SaveChangesAsync(ct);
+            return;
+        }
+
+        var quantity = entry.Property(g => g.Quantity);
+        int delta = gear.Quantity - quantity.OriginalValue;
+        if (delta != 0)
+        {
+            int rows = await _db.Database.ExecuteSqlInterpolatedAsync($@"
+                UPDATE player_gear
+                SET quantity = quantity + {delta}, is_deleted = (quantity + {delta} = 0), updated_at = NOW()
+                WHERE id = {gear.Id} AND quantity + {delta} >= 0", ct);
+            if (rows == 0)
+                throw new InvalidOperationException(
+                    $"Gear changed underneath: {gear.GearDefinitionId} cannot change by {delta}.");
+            quantity.IsModified = false;
+            entry.Property(g => g.IsDeleted).IsModified = false;
+            entry.Property(g => g.UpdatedAt).IsModified = false;
+        }
         await _db.SaveChangesAsync(ct);
+        if (delta != 0)
+            await entry.ReloadAsync(ct);
     }
 }

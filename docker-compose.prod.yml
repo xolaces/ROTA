@@ -20,8 +20,15 @@ services:
       dockerfile: Dockerfile
     container_name: rota-api
     restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: "20m"
+        max-file: "5"
+    # Only this machine can reach the API directly; the public way in is the TLS proxy. Docker
+    # publishes ports past the host firewall, so a bare "8080:8080" would open plain HTTP to the world.
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       # Postgres allows 100 connections. The API stops at 80, so a busy evening cannot lock out
@@ -54,6 +61,11 @@ services:
     image: postgres:16-alpine
     container_name: rota-postgres-prod
     restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: "20m"
+        max-file: "5"
     environment:
       POSTGRES_DB:       ${POSTGRES_DB:-rota}
       POSTGRES_USER:     ${POSTGRES_USER:-rota_user}
@@ -71,6 +83,11 @@ services:
     image: redis:7-alpine
     container_name: rota-redis-prod
     restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: "20m"
+        max-file: "5"
     command: redis-server --requirepass ${REDIS_PASSWORD:?set in .env}
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}   # for the healthcheck below

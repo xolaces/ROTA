@@ -146,7 +146,8 @@ public sealed class OpsController : ControllerBase
         TriggeringSystem = e.TriggeringSystem,
         Summary = e.Summary,
         Priority = e.Priority.ToString(),
-        Detail = e.DetailJson,
+        // A reset email's detail holds the code, so the admin view leaves it out (audit 2026-12-11, O6).
+        Detail = e.Type == Domain.Enums.EmailType.PasswordReset ? null : e.DetailJson,
         Metadata = e.MetadataJson,
         SendStatus = e.SendStatus.ToString(),
         SendAttempts = e.SendAttempts,

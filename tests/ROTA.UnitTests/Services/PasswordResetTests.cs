@@ -56,7 +56,7 @@ public class PasswordResetTests
         public Harness()
         {
             var lockout = new Mock<IAuthLockoutService>();
-            lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            lockout.Setup(l => l.IsLockedOutAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
                    .ReturnsAsync(false);
 
             Service = new AuthService(

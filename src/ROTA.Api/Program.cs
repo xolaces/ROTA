@@ -160,39 +160,28 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-// Admin allowlist — kept as a break-glass fallback when the DB role cannot be used.
-// Primary check is the "Admin" role claim in the JWT (from Player.Roles flags).
-// Populate via user secrets or environment: Admin:PlayerIds:0 = "<guid>"
-var adminPlayerIds = builder.Configuration
-    .GetSection("Admin:PlayerIds")
-    .Get<string[]>() ?? Array.Empty<string>();
-
+// Each policy reads the player's roles from the database on every request, so a role taken away stops
+// working at once instead of when the token expires (audit 2026-12-11, O2). The allowlist stays the
+// break-glass way in for Admin and Developer routes.
+builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler,
+    ROTA.Api.Authorization.CurrentRoleHandler>();
 builder.Services.AddAuthorization(options =>
 {
-    // "AdminOnly": role claim primary; config allowlist is a break-glass fallback.
     options.AddPolicy("AdminOnly", policy =>
         policy.RequireAuthenticatedUser()
-              .RequireAssertion(ctx =>
-                  ctx.User.IsInRole(nameof(PlayerRoles.Admin))
-                  || adminPlayerIds.Contains(
-                      ctx.User.FindFirst("sub")?.Value ?? "",
-                      StringComparer.OrdinalIgnoreCase)));
+              .AddRequirements(new ROTA.Api.Authorization.CurrentRoleRequirement(
+                  true, PlayerRoles.Admin)));
 
     // "DevOrAdmin": the in-game maintenance switch (owner, 2026-11-26: dev accounts only).
     options.AddPolicy("DevOrAdmin", policy =>
         policy.RequireAuthenticatedUser()
-              .RequireAssertion(ctx =>
-                  ctx.User.IsInRole(nameof(PlayerRoles.Admin))
-                  || ctx.User.IsInRole(nameof(PlayerRoles.Developer))
-                  || adminPlayerIds.Contains(
-                      ctx.User.FindFirst("sub")?.Value ?? "",
-                      StringComparer.OrdinalIgnoreCase)));
+              .AddRequirements(new ROTA.Api.Authorization.CurrentRoleRequirement(
+                  true, PlayerRoles.Admin, PlayerRoles.Developer)));
 
     options.AddPolicy("ModeratorOrAdmin", policy =>
         policy.RequireAuthenticatedUser()
-              .RequireAssertion(ctx =>
-                  ctx.User.IsInRole(nameof(PlayerRoles.Admin))
-                  || ctx.User.IsInRole(nameof(PlayerRoles.Moderator))));
+              .AddRequirements(new ROTA.Api.Authorization.CurrentRoleRequirement(
+                  false, PlayerRoles.Admin, PlayerRoles.Moderator)));
 });
 
 // A year of HSTS, like the game page. The framework's default is 30 days, which is a hedge for a
@@ -200,6 +189,8 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
 
 builder.Services.AddSignalR();
+builder.Services.AddSingleton<ROTA.Api.SignalR.ChatConnections>();
+builder.Services.AddSingleton<IChatConnections>(sp => sp.GetRequiredService<ROTA.Api.SignalR.ChatConnections>());
 
 // Chat/PM delivery (T35/36/37) keys SignalR's per-user identity on the JWT "sub" claim
 // (MapInboundClaims is off, so sub is not remapped to NameIdentifier).
@@ -594,7 +585,9 @@ app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks
 app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions { Predicate = c => c.Tags.Contains("ready") });
 
 // SignalR hubs (T35 raid chat, T36 world chat, T37 PM delivery)
-app.MapHub<ChatHub>("/hubs/chat");
+// The socket closes when its sign-in token runs out, so it can never outlive the sign-in by more than
+// one token life (audit 2026-12-11, O1). The client already reconnects with a fresh token.
+app.MapHub<ChatHub>("/hubs/chat", o => o.CloseOnAuthenticationExpiration = true);
 
 app.Run();
 

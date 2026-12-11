@@ -105,6 +105,10 @@ public sealed class EmailNotificationService : IEmailNotificationService
                 IsHtml = true,
             }, ct);
             email.MarkSent();
+            // A reset code is only needed until the email goes out. Keeping it let anyone who can read
+            // the email table or the admin email view use it (audit 2026-12-11, O6).
+            if (email.Type == Domain.Enums.EmailType.PasswordReset)
+                email.RedactDetail("{\"code\":\"[sent]\"}");
         }
         catch (Exception ex)
         {

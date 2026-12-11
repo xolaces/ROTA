@@ -24,13 +24,17 @@ public sealed class AdminService : IAdminService
     private readonly IPunishmentLogRepository _punishments;
     private readonly IEmailNotificationService _emails;
 
+    private readonly IChatConnections? _chat;
+
     public AdminService(
         IPlayerRepository players,
         IRefreshTokenRepository refreshTokens,
         IAuditLogRepository auditLog,
         IPunishmentLogRepository punishments,
-        IEmailNotificationService emails)
+        IEmailNotificationService emails,
+        IChatConnections? chat = null)
     {
+        _chat = chat;
         _players       = players;
         _refreshTokens = refreshTokens;
         _auditLog      = auditLog;
@@ -112,6 +116,7 @@ public sealed class AdminService : IAdminService
         // Revoke active sessions so the removed privilege is effective immediately.
         if (role is PlayerRoles.Admin or PlayerRoles.Moderator)
             await _refreshTokens.RevokeAllActiveAsync(target.Id, RefreshTokenRevokeReason.RoleRevoked, ct);
+            _chat?.CloseAllFor(target.Id);
 
         await _auditLog.AppendAsync(AuditLog.Create(
             actorId == Guid.Empty ? null : actorId,
@@ -184,6 +189,7 @@ public sealed class AdminService : IAdminService
         // A banned player's sessions are killed immediately. Expiry does NOT restore them — the player
         // simply signs in again, which is the correct outcome either way.
         await _refreshTokens.RevokeAllActiveAsync(target.Id, RefreshTokenRevokeReason.Banned, ct);
+        _chat?.CloseAllFor(target.Id);
 
         var durationLabel = durationDays.HasValue ? durationDays.Value + "d" : "permanent";
         await _auditLog.AppendAsync(AuditLog.Create(

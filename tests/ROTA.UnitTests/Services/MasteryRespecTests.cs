@@ -39,6 +39,8 @@ public class MasteryRespecTests
         var auditLog    = new Mock<IAuditLogRepository>();
 
         players.Setup(p => p.FindByIdAsync(player.Id, It.IsAny<CancellationToken>())).ReturnsAsync(player);
+        players.Setup(p => p.MutateWithRetryAsync(player.Id, It.IsAny<Func<Player, bool>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid _, Func<Player, bool> mutate, CancellationToken _) => mutate(player));
         respec.Setup(r => r.ReferenceExistsAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);                       // default: nothing consumed → first path (unlock) is free
         respec.Setup(r => r.CreateAsync(It.IsAny<MasteryRespecTransaction>(), It.IsAny<CancellationToken>()))
@@ -77,7 +79,7 @@ public class MasteryRespecTests
         player.ActivePledgeAncient.Should().Be(MasteryAncient.Wrath);
         h.Gems.Verify(g => g.SpendGemsAsync(It.IsAny<Guid>(), It.IsAny<long>(), It.IsAny<GemTransactionType>(),
             It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
-        h.Players.Verify(p => p.UpdateAsync(player, It.IsAny<CancellationToken>()), Times.Once);
+        h.Players.Verify(p => p.MutateWithRetryAsync(player.Id, It.IsAny<Func<Player, bool>>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     // ── Free monthly ───────────────────────────────────────────────────────────

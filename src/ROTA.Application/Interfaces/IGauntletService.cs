@@ -55,7 +55,7 @@ public interface IGauntletService
     /// entry id fails NotFound-style. Token vs Pitchfork are never conflated — a Pitchfork-priced
     /// entry attempted with only a Token balance returns InsufficientTokens.
     /// </summary>
-    Task<BuyShopResult> BuyFromShopAsync(Guid playerId, string shopEntryId, CancellationToken ct = default);
+    Task<BuyShopResult> BuyFromShopAsync(Guid playerId, string shopEntryId, string? idempotencyKey = null, CancellationToken ct = default);
 
     /// <summary>
     /// the kind-aware prize preview table, hydrated with trophy/magic display names. Kind

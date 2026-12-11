@@ -93,8 +93,37 @@ public sealed class GuildEconomyRepository : IGuildEconomyRepository
         if (conn.State != ConnectionState.Open)
             await conn.OpenAsync(ct);
 
-        // Participate in the ambient transaction (e.g. a summon tx) when one is open; null standalone.
+        // Participate in the ambient transaction (e.g. a summon tx) when one is open; otherwise own one.
         var dbTx = _db.Database.CurrentTransaction?.GetDbTransaction() as NpgsqlTransaction;
+        NpgsqlTransaction? ownTx = dbTx is null ? await conn.BeginTransactionAsync(ct) : null;
+        try
+        {
+            var outcome = await TrySpendPoolLockedAsync(conn, dbTx ?? ownTx!, guildId, amount, referenceId, ct);
+            if (ownTx is not null) await ownTx.CommitAsync(ct);
+            return outcome;
+        }
+        finally
+        {
+            if (ownTx is not null) await ownTx.DisposeAsync();
+        }
+    }
+
+    // A guild's pool spends one at a time. The balance check and the insert are one statement, but a
+    // statement cannot see another one that has not committed, so summons sent together all passed
+    // and one sigil opened several raids (audit 2026-12-11, F11). The lock is held until the
+    // transaction ends, and the check runs after it is taken, so it sees every earlier spend.
+    private const long GuildPoolLockSalt = 0x53494753; // "SIGS"
+
+    private static async Task<GuildPoolSpendOutcome> TrySpendPoolLockedAsync(
+        NpgsqlConnection conn, NpgsqlTransaction dbTx, Guid guildId, int amount, string referenceId,
+        CancellationToken ct)
+    {
+        await using (var lockCmd = new NpgsqlCommand("SELECT pg_advisory_xact_lock(@k)", conn, dbTx))
+        {
+            lockCmd.Parameters.AddWithValue("k", NpgsqlDbType.Bigint,
+                BitConverter.ToInt64(guildId.ToByteArray(), 0) ^ GuildPoolLockSalt);
+            await lockCmd.ExecuteNonQueryAsync(ct);
+        }
 
         // 1. Idempotency-first: a RaidSummon row for this reference means the original debit committed.
         const string existsSql = """

@@ -130,10 +130,10 @@ public class ConsumableServiceTests
         b.Energy.Verify(e => e.RefillToMaxAsync(It.IsAny<Guid>(), It.IsAny<ResourceType>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    // AlreadyProcessed = the charge committed but the fill may not have (crash/retry). Completing the
-    // fill is how the player gets what they already paid for — same as the magic/unit/legion shops.
+    // The charge and the fill commit together, so an existing charge was already filled. Filling
+    // again was a free refill (audit 2026-12-11, F9).
     [Fact]
-    public async Task Refill_WhenChargeAlreadyProcessed_StillCompletesTheFill()
+    public async Task Refill_WhenChargeAlreadyProcessed_DoesNotFillAgain()
     {
         var b = Build();
         var playerId = Guid.NewGuid();
@@ -144,31 +144,31 @@ public class ConsumableServiceTests
 
         var result = await b.Service.RefillAsync(playerId, ResourceType.Energy);
 
-        result.Success.Should().BeTrue();
-        b.Energy.Verify(e => e.RefillToMaxAsync(playerId, ResourceType.Energy, It.IsAny<CancellationToken>()), Times.Once);
+        result.Success.Should().BeFalse();
+        b.Energy.Verify(e => e.RefillToMaxAsync(It.IsAny<Guid>(), It.IsAny<ResourceType>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    // The referenceId is what makes a cross-request retry idempotent, so its shape is load-bearing.
+    // Each refill gets its own reference, so two refills never share one payment.
     [Fact]
-    public async Task Refill_UsesATimeBucketedReferenceId()
+    public async Task Refill_UsesANewReferenceIdEachTime()
     {
         var b = Build(windowSeconds: 10);
         var playerId = Guid.NewGuid();
         SetupPool(b, playerId, ResourceType.Energy, max: 100, before: 0, after: 100);
 
-        string? captured = null;
+        var captured = new List<string?>();
         b.Gems.Setup(g => g.SpendGemsAsync(playerId, 20, GemTransactionType.EnergyRefill,
                 It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .Callback<Guid, long, GemTransactionType, string?, CancellationToken>((_, _, _, r, _) => captured = r)
+            .Callback<Guid, long, GemTransactionType, string?, CancellationToken>((_, _, _, r, _) => captured.Add(r))
             .ReturnsAsync(GemSpendOutcome.Charged);
 
         await b.Service.RefillAsync(playerId, ResourceType.Energy);
+        SetupPool(b, playerId, ResourceType.Energy, max: 100, before: 0, after: 100);   // spent down again
+        await b.Service.RefillAsync(playerId, ResourceType.Energy);
 
-        captured.Should().NotBeNull();
-        captured.Should().StartWith($"refill:{playerId}:Energy:");
-        var bucket = captured!.Split(':').Last();
-        long.TryParse(bucket, out var parsed).Should().BeTrue("the bucket must be numeric");
-        parsed.Should().BeCloseTo(DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 10, 2);
+        captured.Should().HaveCount(2);
+        captured.Should().AllSatisfy(r => r.Should().StartWith($"refill:{playerId}:Energy:"));
+        captured[0].Should().NotBe(captured[1]);
     }
 
     [Fact]

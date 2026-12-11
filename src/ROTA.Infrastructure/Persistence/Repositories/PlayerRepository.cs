@@ -243,10 +243,33 @@ public sealed class PlayerRepository : IPlayerRepository
         // work from. A tracked entity saves just the properties that actually changed — which matters
         // because a blanket full-row write also rewrites skill_points from a possibly-stale in-memory
         // value, silently undoing a concurrent grant.
-        if (_db.Entry(stats).State == EntityState.Detached)
+        var entry = _db.Entry(stats);
+        if (entry.State == EntityState.Detached)
+        {
             _db.PlayerStats.Update(stats);
+            await _db.SaveChangesAsync(ct);
+            return;
+        }
+
+        // Even a tracked entity writes skill_points as "set it to this", from the value read at the
+        // start. Spending points does that under the player lock, while loot claims and level-ups add
+        // points under other locks, so a grant that committed in between was erased (audit
+        // 2026-12-11, F3). Write the change as "add this much" instead.
+        var skillPoints = entry.Property(s => s.SkillPoints);
+        long delta = stats.SkillPoints - skillPoints.OriginalValue;
+        if (delta != 0)
+        {
+            int rows = await _db.Database.ExecuteSqlInterpolatedAsync($@"
+                UPDATE player_stats SET skill_points = skill_points + {delta}
+                WHERE id = {stats.Id} AND skill_points + {delta} >= 0", ct);
+            if (rows == 0)
+                throw new InvalidOperationException("Skill points changed underneath; nothing was spent.");
+            skillPoints.IsModified = false;
+        }
 
         await _db.SaveChangesAsync(ct);
+        if (delta != 0)
+            await entry.ReloadAsync(ct);
     }
 
     public async Task<Player?> FindByUsernameAsync(string username, CancellationToken ct = default)

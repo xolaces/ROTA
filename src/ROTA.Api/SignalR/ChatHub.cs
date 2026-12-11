@@ -29,17 +29,34 @@ public sealed class ChatHub : Hub
     private readonly IRaidParticipantRepository _raidParticipants;
     private readonly IChatRateLimiter _rateLimiter;
     private readonly IGuildMembershipRepository _guildMembers;
+    private readonly ChatConnections? _connections;
 
     public ChatHub(IWorldChatStore world, IGuildChatStore guild, IPlayerRepository players,
                    IRaidParticipantRepository raidParticipants, IChatRateLimiter rateLimiter,
-                   IGuildMembershipRepository guildMembers)
+                   IGuildMembershipRepository guildMembers, ChatConnections? connections = null)
     {
+        _connections = connections;
         _world = world;
         _guild = guild;
         _players = players;
         _raidParticipants = raidParticipants;
         _rateLimiter = rateLimiter;
         _guildMembers = guildMembers;
+    }
+
+    // A banned player's socket is refused, and every socket is recorded so a ban, logout everywhere or
+    // password change can close it (audit 2026-12-11, O1).
+    public override async Task OnConnectedAsync()
+    {
+        if (await IsCallerBannedAsync()) { Context.Abort(); return; }
+        _connections?.Add(SenderId(), Context);
+        await base.OnConnectedAsync();
+    }
+
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        _connections?.Remove(Context.ConnectionId);
+        return base.OnDisconnectedAsync(exception);
     }
 
     /// <summary>Broadcasts a world-chat message to all clients and stores it in the ring buffer.</summary>

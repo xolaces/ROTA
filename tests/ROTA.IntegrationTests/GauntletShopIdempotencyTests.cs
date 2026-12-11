@@ -134,7 +134,7 @@ public class GauntletShopIdempotencyTests : IAsyncLifetime
         using (var scope = _factory.Services.CreateScope())
         {
             var gauntlet = scope.ServiceProvider.GetRequiredService<IGauntletService>();
-            var r1 = await gauntlet.BuyFromShopAsync(player.Id, GemBundleEntryId);
+            var r1 = await gauntlet.BuyFromShopAsync(player.Id, GemBundleEntryId, "buy-1");
             r1.Success.Should().BeTrue("first buy succeeds with a sufficient Token balance");
             r1.AlreadyCharged.Should().BeFalse();
         }
@@ -143,7 +143,7 @@ public class GauntletShopIdempotencyTests : IAsyncLifetime
         using (var scope = _factory.Services.CreateScope())
         {
             var gauntlet = scope.ServiceProvider.GetRequiredService<IGauntletService>();
-            var r2 = await gauntlet.BuyFromShopAsync(player.Id, GemBundleEntryId);
+            var r2 = await gauntlet.BuyFromShopAsync(player.Id, GemBundleEntryId, "buy-1");
             r2.Success.Should().BeTrue("second buy is an idempotent success");
             r2.AlreadyCharged.Should().BeTrue("the spend row already exists → AlreadyCharged");
         }
@@ -152,7 +152,7 @@ public class GauntletShopIdempotencyTests : IAsyncLifetime
         using (var scope = _factory.Services.CreateScope())
         {
             var db  = scope.ServiceProvider.GetRequiredService<RotaDbContext>();
-            var refId = $"gauntletshop:{player.Id}:{GemBundleEntryId}";
+            var refId = $"gauntletshop:{player.Id}:{GemBundleEntryId}:buy-1";
 
             // (a) EXACTLY ONE currency-spend (ShopPurchase) row for this reference.
             var spendRows = await db.GauntletCurrencyTransactions
@@ -229,6 +229,58 @@ public class GauntletShopIdempotencyTests : IAsyncLifetime
             var gearOwned = await db.PlayerGear
                 .AnyAsync(g => g.PlayerId == player.Id && g.GearDefinitionId == PitchforkGearPayload && !g.IsDeleted);
             gearOwned.Should().BeFalse("no payload may be granted on a failed buy");
+        }
+    }
+
+    // AUDIT 2026-12-11 (state review, F2). Fails while the bug is present.
+    // An own-once gear entry is paid for once, the copy leaves the gear bag exactly as a market
+    // listing's escrow removes it (PlayerGear.ConsumeQuantity), and the entry is bought again.
+    // Every copy handed out must have been paid for.
+    [Fact]
+    public async Task BuyShop_OwnOnceGear_SoldThenRebought_MustNotBeFree()
+    {
+        Player player;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<RotaDbContext>();
+            player = Player.Create("gearrebuy", "gearrebuy@rota.test", "hash");
+            db.Players.Add(player);
+            db.GauntletCurrencyTransactions.Add(GauntletCurrencyTransaction.Create(
+                player.Id, GauntletCurrency.Pitchfork, 1000,
+                GauntletCurrencyTransactionType.RankReward, $"seed:pitchfork:{player.Id}"));
+            await db.SaveChangesAsync();
+        }
+
+        int copiesGranted = 0;
+        for (int round = 0; round < 3; round++)
+        {
+            using (var scope = _factory.Services.CreateScope())
+            {
+                var gauntlet = scope.ServiceProvider.GetRequiredService<IGauntletService>();
+                var r = await gauntlet.BuyFromShopAsync(player.Id, PitchforkGearEntryId);
+                r.Success.Should().BeTrue($"buy #{round + 1}: the gear is not in the bag, so the shop lets the buy through");
+            }
+            using (var scope = _factory.Services.CreateScope())
+            {
+                var db  = scope.ServiceProvider.GetRequiredService<RotaDbContext>();
+                var row = await db.PlayerGear.IgnoreQueryFilters().SingleOrDefaultAsync(
+                    g => g.PlayerId == player.Id && g.GearDefinitionId == PitchforkGearPayload && !g.IsDeleted);
+                if (row is null) continue;           // nothing was granted this round
+                copiesGranted += row.Quantity;
+                row.ConsumeQuantity(row.Quantity);   // what MarketService.EscrowAsync does on listing
+                await db.SaveChangesAsync();
+            }
+        }
+
+        using (var check = _factory.Services.CreateScope())
+        {
+            var db = check.ServiceProvider.GetRequiredService<RotaDbContext>();
+            var spent = -await db.GauntletCurrencyTransactions
+                .Where(t => t.PlayerId == player.Id && t.Currency == GauntletCurrency.Pitchfork
+                         && t.TransactionType == GauntletCurrencyTransactionType.ShopPurchase)
+                .SumAsync(t => (long)t.Amount);
+            spent.Should().Be((long)copiesGranted * PitchforkGearPrice,
+                $"{copiesGranted} copies were handed out, so {copiesGranted} must have been paid for");
         }
     }
 

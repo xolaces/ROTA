@@ -20,6 +20,8 @@ public sealed class EquipmentService : IEquipmentService
     // cannot be worn in an equipment slot AND as commander at the same time.
     private readonly IPlayerCommanderGearRepository _commanderGear;
 
+    private readonly IPlayerMutationLock? _mutationLock;
+
     public EquipmentService(
         IPlayerEquipmentRepository repo,
         IGearDefinitionProvider    gearDefs,
@@ -28,8 +30,10 @@ public sealed class EquipmentService : IEquipmentService
         IItemDefinitionProvider    itemDefs,
         IPlayerGearRepository      gearRepo,
         IAchievementService        achievements,
-        IPlayerCommanderGearRepository commanderGear)
+        IPlayerCommanderGearRepository commanderGear,
+        IPlayerMutationLock? mutationLock = null)
     {
+        _mutationLock = mutationLock;
         _repo         = repo;
         _gearDefs     = gearDefs;
         _auditLog     = auditLog;
@@ -40,8 +44,16 @@ public sealed class EquipmentService : IEquipmentService
         _commanderGear = commanderGear;
     }
 
-    public async Task<EquipResult> EquipAsync(
+    // Runs under the player lock, so the ownership check and the save cannot be split by a forge or
+    // market request that removes the same gear (audit 2026-12-11, F8).
+    public Task<EquipResult> EquipAsync(
         Guid playerId, string slotName, string gearDefinitionId, CancellationToken ct = default)
+        => _mutationLock is null
+            ? EquipCoreAsync(playerId, slotName, gearDefinitionId, ct)
+            : _mutationLock.RunAsync(playerId, () => EquipCoreAsync(playerId, slotName, gearDefinitionId, ct), ct);
+
+    private async Task<EquipResult> EquipCoreAsync(
+        Guid playerId, string slotName, string gearDefinitionId, CancellationToken ct)
     {
         if (!Enum.TryParse<EquipmentSlot>(slotName, ignoreCase: true, out var slot))
             return new EquipResult { FailureReason = $"Unknown slot '{slotName}'." };

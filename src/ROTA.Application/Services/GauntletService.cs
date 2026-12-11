@@ -357,11 +357,11 @@ public sealed class GauntletService : IGauntletService
     // SECURITY (exploit audit 2026-06-14, finding H): serialize a player's shop buys so two concurrent
     // buys of DISTINCT entries can't both pass the non-atomic Token/Pitchfork balance check and overspend.
     public Task<BuyShopResult> BuyFromShopAsync(
-        Guid playerId, string shopEntryId, CancellationToken ct = default)
-        => _mutationLock.RunAsync(playerId, () => BuyFromShopCoreAsync(playerId, shopEntryId, ct), ct);
+        Guid playerId, string shopEntryId, string? idempotencyKey = null, CancellationToken ct = default)
+        => _mutationLock.RunAsync(playerId, () => BuyFromShopCoreAsync(playerId, shopEntryId, idempotencyKey, ct), ct);
 
     private async Task<BuyShopResult> BuyFromShopCoreAsync(
-        Guid playerId, string shopEntryId, CancellationToken ct = default)
+        Guid playerId, string shopEntryId, string? idempotencyKey, CancellationToken ct = default)
     {
         // 1. Unknown id → NotFound-style failure (no charge, no grant).
         var entry = _shop.GetById(shopEntryId);
@@ -388,15 +388,27 @@ public sealed class GauntletService : IGauntletService
         // The tri-state spend and the idempotent grants are KEPT, and are not redundant: atomicity
         // closes the window between charge and grant, while idempotency covers a retry of a request
         // whose response the player never saw.
-        var referenceId = $"gauntletshop:{playerId}:{entry.Id}";
+        // One reference per purchase. It used to be per entry, so after the first purchase every later
+        // one found the old row (AlreadyCharged) and was granted for free: own-once gear could be
+        // bought again for nothing once the copy left the bag, and a repeatable bundle could never
+        // be bought a second time. A client key makes a retry of the same purchase land on the same
+        // row; with no key every purchase is new.
+        var purchaseKey = string.IsNullOrWhiteSpace(idempotencyKey) ? Guid.NewGuid().ToString("N") : idempotencyKey;
+        if (purchaseKey.Length > 100)
+            purchaseKey = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(purchaseKey)));
+        var referenceId = $"gauntletshop:{playerId}:{entry.Id}:{purchaseKey}";
         var outcome = await _currency.SpendAsync(playerId, entry.Currency, entry.Price, referenceId, ct);
 
         if (outcome == GauntletCurrencySpendOutcome.Insufficient)
             return BuyShopResult.Insufficient();
 
-        // outcome is Charged OR AlreadyCharged → grant idempotently. AlreadyCharged means the spend
-        // row already existed (lost-purchase replay): re-grant, never re-charge.
         bool alreadyCharged = outcome == GauntletCurrencySpendOutcome.AlreadyCharged;
+
+        // The spend and the grant commit together, so an existing spend row means this purchase was
+        // already granted. Answer success and grant nothing.
+        if (alreadyCharged)
+            return BuyShopResult.Ok(true);
 
         await GrantPayloadAsync(playerId, entry, referenceId, ct);
 

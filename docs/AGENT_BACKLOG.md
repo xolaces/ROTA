@@ -416,7 +416,7 @@ right; the anchor is high.
 0f. **Should the market be switched on, and what must be settled first?**
    System 27 ships in `5cdc3c1` with `MarketConfig.Enabled = false`. Three calls belong to the owner:
    **(i)** the Gauntlet gem bundle (Owner decision 2) is a STATED PREREQUISITE in
-   `docs/design/PLAYER_MARKET.md` §4 and is still open — its idempotency reference is constant per
+   `docs/design/PLAYER_MARKET.md` §4 and was fixed in 0.5.2.2 — its idempotency reference is constant per
    account, so a second purchase charges nothing and returns SUCCESS. Behind a market that is a money
    printer. **(ii)** the combined fee is 2% + 8% = 10%, the bottom of the band the design doc calls
    normal; raising it is easy, lowering it and needing it back is not. **(iii)** consumables and gems
@@ -499,7 +499,7 @@ Full context in `docs/EVALUATE_LATER.md`. Summarised here so the queue is self-c
 2. **Can a Gauntlet gem bundle be bought more than once?** Its idempotency reference is constant per
    account, so a second purchase charges nothing, grants nothing and returns SUCCESS. A fix was
    drafted and deliberately reverted: `GauntletShopIdempotencyTests` pins buy-twice-charges-once as a
-   System 16 Slice 6 spec requirement while the enum calls the entry repeatable. Both cannot be right.
+   System 16 Slice 6 spec requirement while the enum calls the entry repeatable. Both cannot be right. *(Settled in 0.5.2.2: each purchase carries its own key, and a repeated key is charged once.)*
 3. **How long should a guild invite live?** `GuildJoinRequest.Expire()` has no callers and no time
    field to drive it, so a Pending invite lives forever and silently blocks re-invitation.
 4. **A retention window for four unpruned tables.** Refresh tokens need a WINDOW, not a purge —

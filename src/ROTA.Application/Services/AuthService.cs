@@ -34,6 +34,8 @@ public sealed class AuthService : IAuthService
     private readonly IEmailNotificationService _emails;
     private readonly IEquipmentService _equipment;
 
+    private readonly IChatConnections? _chat;
+
     public AuthService(
         IPlayerRepository players,
         IRefreshTokenRepository refreshTokens,
@@ -44,8 +46,10 @@ public sealed class AuthService : IAuthService
         ICheckInService checkIn,
         IPasswordResetTokenRepository resetTokens,
         IEmailNotificationService emails,
-        IEquipmentService equipment)
+        IEquipmentService equipment,
+        IChatConnections? chat = null)
     {
+        _chat = chat;
         _players = players;
         _refreshTokens = refreshTokens;
         _config = config;
@@ -137,7 +141,7 @@ public sealed class AuthService : IAuthService
     public async Task<AuthResponse?> LoginAsync(LoginRequest request, string ipAddress)
     {
         // Check lockout BEFORE touching the DB — cheap Redis check first.
-        if (await _lockout.IsLockedOutAsync(request.Email))
+        if (await _lockout.IsLockedOutAsync(request.Email, ipAddress))
         {
             await _auditLog.AppendAsync(AuditLog.Create(
                 null, "LoginFailed", null,
@@ -153,7 +157,7 @@ public sealed class AuthService : IAuthService
 
         if (player is null || !passwordValid)
         {
-            await _lockout.RecordFailedAttemptAsync(request.Email);
+            await _lockout.RecordFailedAttemptAsync(request.Email, ipAddress);
             await _auditLog.AppendAsync(AuditLog.Create(
                 player?.Id, "LoginFailed", null,
                 "Invalid credentials", ipAddress));
@@ -179,7 +183,7 @@ public sealed class AuthService : IAuthService
             return null;
         }
 
-        await _lockout.ClearAsync(request.Email);
+        await _lockout.ClearAsync(request.Email, ipAddress);
 
         await _auditLog.AppendAsync(AuditLog.Create(
             player.Id, "Login", null,
@@ -274,6 +278,7 @@ public sealed class AuthService : IAuthService
         if (reason == RefreshTokenRevokeReason.Rotated)
         {
             await _refreshTokens.RevokeAllActiveAsync(playerId, RefreshTokenRevokeReason.ReplayDetected);
+            _chat?.CloseAllFor(playerId);
             await _auditLog.AppendAsync(AuditLog.Create(
                 playerId, "TokenReplayDetected", null,
                 concurrent
@@ -398,6 +403,9 @@ public sealed class AuthService : IAuthService
 
         // SECURITY: a reset is a credential-compromise recovery path — evict every session.
         await _refreshTokens.RevokeAllActiveAsync(player.Id, RefreshTokenRevokeReason.PasswordReset);
+        _chat?.CloseAllFor(player.Id);
+        // A successful reset proves the owner, so their sign-in is no longer held back.
+        await _lockout.ClearAsync(request.Email, ipAddress);
 
         await _auditLog.AppendAsync(AuditLog.Create(
             player.Id, "PasswordReset", null,
@@ -429,6 +437,7 @@ public sealed class AuthService : IAuthService
         // SECURITY: a password change must cut off anyone else holding a session. Every refresh token
         // goes, then this device gets a new pair so the player who made the change stays in.
         await _refreshTokens.RevokeAllActiveAsync(player.Id, RefreshTokenRevokeReason.PasswordChanged);
+        _chat?.CloseAllFor(player.Id);
         var tokens = await IssueTokenPairAsync(player, ipAddress);
 
         await _auditLog.AppendAsync(AuditLog.Create(
@@ -444,6 +453,8 @@ public sealed class AuthService : IAuthService
         if (player is null) return false;
 
         await _refreshTokens.RevokeAllActiveAsync(player.Id, RefreshTokenRevokeReason.LoggedOutEverywhere);
+
+        _chat?.CloseAllFor(player.Id);
         await _auditLog.AppendAsync(AuditLog.Create(
             player.Id, "LogoutEverywhere", null, "All sessions ended by the player", ipAddress));
         return true;
