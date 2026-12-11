@@ -43,6 +43,7 @@ public class EndpointAuthorizationSweepTests : IAsyncLifetime
         "api/auth/password-reset/request",
         "api/auth/password-reset/confirm",
         "api/status",          // maintenance flag and message of the day; the client polls it while closed
+        "api/client-errors",   // a crashed or unloaded game reports without a session; capped and cleaned
         "api/legal/terms",
         "api/legal/privacy",
     };

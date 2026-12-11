@@ -58,6 +58,7 @@ public static class AdminCli
             "issue-reset-code",
             "allow-email-change",
             "maintenance",
+            "client-errors",
             "motd",
         };
 
@@ -103,6 +104,7 @@ public static class AdminCli
                 "issue-reset-code"         => await RunIssueResetCode(app.Services, args),
                 "allow-email-change"       => await RunAllowEmailChange(app.Services, args),
                 "maintenance"              => await RunMaintenance(app.Services, args),
+                "client-errors"            => await RunClientErrors(app.Services, args),
                 "motd"                     => await RunMotd(app.Services, args),
                 _                          => UnknownCommand(command),
             };
@@ -298,6 +300,17 @@ public static class AdminCli
         var n = await notices.GetAsync();
         Console.WriteLine(n.Maintenance ? $"maintenance: ON  \"{n.MaintenanceMessage}\"" : "maintenance: off");
         Console.WriteLine("  The running API sees a change within about five seconds.");
+        return 0;
+    }
+
+    // What players' browsers have reported in the last 30 days, newest first: client-errors [how many]
+    private static async Task<int> RunClientErrors(IServiceProvider services, string[] args)
+    {
+        int take = args.Length >= 2 && int.TryParse(args[1], out var n) ? n : 20;
+        var errors = await services.GetRequiredService<IClientErrorStore>().ListAsync(take);
+        if (errors.Count == 0) { Console.WriteLine("client-errors: none in the last 30 days."); return 0; }
+        foreach (var e in errors)
+            Console.WriteLine($"{e.LastSeen:yyyy-MM-dd HH:mm}  x{e.Count}  v{e.Version}  {e.Message.Split('\n')[0]}");
         return 0;
     }
 
