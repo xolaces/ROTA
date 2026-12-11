@@ -181,7 +181,7 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("ModeratorOrAdmin", policy =>
         policy.RequireAuthenticatedUser()
               .AddRequirements(new ROTA.Api.Authorization.CurrentRoleRequirement(
-                  false, PlayerRoles.Admin, PlayerRoles.Moderator)));
+                  false, PlayerRoles.Admin, PlayerRoles.Moderator, PlayerRoles.Developer)));
 });
 
 // A year of HSTS, like the game page. The framework's default is 30 days, which is a hedge for a

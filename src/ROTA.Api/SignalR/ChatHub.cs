@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using ROTA.Application.Interfaces;
+using ROTA.Domain.Entities;
 using ROTA.Domain.Enums;
 using ROTA.Shared.DTOs;
 
@@ -30,11 +31,14 @@ public sealed class ChatHub : Hub
     private readonly IChatRateLimiter _rateLimiter;
     private readonly IGuildMembershipRepository _guildMembers;
     private readonly ChatConnections? _connections;
+    private readonly IGuildRepository? _guilds;
 
     public ChatHub(IWorldChatStore world, IGuildChatStore guild, IPlayerRepository players,
                    IRaidParticipantRepository raidParticipants, IChatRateLimiter rateLimiter,
-                   IGuildMembershipRepository guildMembers, ChatConnections? connections = null)
+                   IGuildMembershipRepository guildMembers, ChatConnections? connections = null,
+                   IGuildRepository? guilds = null)
     {
+        _guilds = guilds;
         _connections = connections;
         _world = world;
         _guild = guild;
@@ -67,7 +71,7 @@ public sealed class ChatHub : Hub
         if (await IsRateLimitedAsync()) { await NotifyRateLimited(); return; }
         if (await CannotChatAsync()) { await NotifyBlocked(); return; }
 
-        var msg = BuildMessage("World", null, body);
+        var msg = await BuildMessageAsync("World", null, body);
         await _world.AppendAsync(msg);
         await Clients.All.SendAsync("WorldMessage", msg);
     }
@@ -105,7 +109,7 @@ public sealed class ChatHub : Hub
         if (await CannotChatAsync()) { await NotifyBlocked(); return; }
         if (!await IsRaidParticipantAsync(raidGuid)) { await NotifyNotInRaid(); return; }
 
-        var msg = BuildMessage("Raid", raidId, body);
+        var msg = await BuildMessageAsync("Raid", raidId, body);
         await Clients.Group(RaidGroup(raidGuid)).SendAsync("RaidMessage", msg);
     }
 
@@ -151,7 +155,7 @@ public sealed class ChatHub : Hub
         if (player?.GuildId is null) { await NotifyNotInGuild(); return; }
 
         var guildId = player.GuildId.Value;
-        var msg = BuildMessage("Guild", null, body);
+        var msg = await BuildMessageAsync("Guild", null, body);
         await _guild.AppendAsync(guildId, msg);
 
         // Fan out to the guild's CURRENT members, re-resolved on every message, rather than to whoever
@@ -172,8 +176,23 @@ public sealed class ChatHub : Hub
         await Clients.Users(memberIds).SendAsync("GuildMessage", msg);
     }
 
-    private ChatMessageDto BuildMessage(string scope, string? raidId, string body) => new()
+    private async Task<ChatMessageDto> BuildMessageAsync(string scope, string? raidId, string body)
     {
+        // The sender's guild goes out with every message so names can show it (owner, 2026-12-11).
+        Guild? guild = null;
+        if (_guilds is not null)
+        {
+            var sender = await _players.FindByIdAsync(SenderId());
+            if (sender?.GuildId is Guid gid) guild = await _guilds.FindByIdAsync(gid);
+        }
+        return BuildMessage(scope, raidId, body, guild?.Tag, guild?.Name);
+    }
+
+    private ChatMessageDto BuildMessage(string scope, string? raidId, string body,
+                                        string? guildTag = null, string? guildName = null) => new()
+    {
+        SenderGuildTag = guildTag,
+        SenderGuildName = guildName,
         Id = Guid.NewGuid(),
         Scope = scope,
         RaidId = raidId,

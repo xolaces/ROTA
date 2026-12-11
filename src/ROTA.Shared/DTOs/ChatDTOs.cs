@@ -30,6 +30,9 @@ public class ChatMessageDto
     /// <summary>"Player" | "Moderator" | "Admin" — drives reserved-name colouring on the client.</summary>
     public string SenderRole { get; init; } = "Player";
 
+    /// <summary>The sender's guild tag and name when they are in a guild, else null.</summary>
+    public string? SenderGuildTag { get; init; }
+    public string? SenderGuildName { get; init; }
     public string Body { get; init; } = string.Empty;
     public DateTimeOffset SentAt { get; init; }
 }

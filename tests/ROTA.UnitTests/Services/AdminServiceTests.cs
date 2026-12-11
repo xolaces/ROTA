@@ -315,6 +315,83 @@ public class AdminServiceTests
         emails.Verify(e => e.QueueAsync(It.IsAny<EmailPayload>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    // ── Chat player card (owner, 2026-12-11): developers ban like admins and can kick; staff can send a
+    // case to the developers.
+    [Fact]
+    public async Task BanPlayerAsync_DeveloperMayBanPermanently()
+    {
+        var (service, players, tokens, _, _) = BuildServiceEx();
+        var actor  = MakePlayer("dev", PlayerRoles.Player | PlayerRoles.Developer);
+        var target = MakePlayer("baddie");
+        players.Setup(r => r.FindByIdAsync(actor.Id, It.IsAny<CancellationToken>())).ReturnsAsync(actor);
+        players.Setup(r => r.FindByUsernameAsync("baddie", It.IsAny<CancellationToken>())).ReturnsAsync(target);
+
+        var result = await service.BanPlayerAsync(actor.Id, "baddie", "cheating");
+
+        result.Success.Should().BeTrue();
+        target.IsBanned.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task KickPlayerAsync_Developer_SignsThePlayerOutAndLogsIt()
+    {
+        var (service, players, tokens, auditLog, _, punishments) = BuildServiceFull();
+        var written = CapturePunishments(punishments);
+        var actor  = MakePlayer("dev", PlayerRoles.Player | PlayerRoles.Developer);
+        var target = MakePlayer("baddie");
+        players.Setup(r => r.FindByIdAsync(actor.Id, It.IsAny<CancellationToken>())).ReturnsAsync(actor);
+        players.Setup(r => r.FindByUsernameAsync("baddie", It.IsAny<CancellationToken>())).ReturnsAsync(target);
+
+        var result = await service.KickPlayerAsync(actor.Id, "baddie", "stuck session");
+
+        result.Success.Should().BeTrue();
+        tokens.Verify(r => r.RevokeAllActiveAsync(target.Id, RefreshTokenRevokeReason.Kicked, It.IsAny<CancellationToken>()), Times.Once);
+        written.Should().ContainSingle(e => e.Type == PunishmentType.Kick);
+        target.IsBanned.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task KickPlayerAsync_Moderator_IsRefused()
+    {
+        var (service, players, tokens, _, _) = BuildServiceEx();
+        var actor = MakePlayer("mod", PlayerRoles.Player | PlayerRoles.Moderator);
+        players.Setup(r => r.FindByIdAsync(actor.Id, It.IsAny<CancellationToken>())).ReturnsAsync(actor);
+
+        var result = await service.KickPlayerAsync(actor.Id, "baddie", "x");
+
+        result.Success.Should().BeFalse();
+        tokens.Verify(r => r.RevokeAllActiveAsync(It.IsAny<Guid>(), It.IsAny<RefreshTokenRevokeReason>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task EscalateToDevsAsync_Moderator_QueuesAStaffReport()
+    {
+        var (service, players, _, _, emails) = BuildServiceEx();
+        var actor  = MakePlayer("mod", PlayerRoles.Player | PlayerRoles.Moderator);
+        var target = MakePlayer("baddie");
+        players.Setup(r => r.FindByIdAsync(actor.Id, It.IsAny<CancellationToken>())).ReturnsAsync(actor);
+        players.Setup(r => r.FindByUsernameAsync("baddie", It.IsAny<CancellationToken>())).ReturnsAsync(target);
+
+        var result = await service.EscalateToDevsAsync(actor.Id, "baddie", "Possible bot, hits every 2s for 6 hours.");
+
+        result.Success.Should().BeTrue();
+        emails.Verify(e => e.QueueAsync(It.Is<EmailPayload>(p => p.Type == EmailType.PlayerReport && p.Subject.Contains("baddie")),
+            It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task EscalateToDevsAsync_Player_IsRefused()
+    {
+        var (service, players, _, _, emails) = BuildServiceEx();
+        var actor = MakePlayer("pleb");
+        players.Setup(r => r.FindByIdAsync(actor.Id, It.IsAny<CancellationToken>())).ReturnsAsync(actor);
+
+        var result = await service.EscalateToDevsAsync(actor.Id, "baddie", "note");
+
+        result.Success.Should().BeFalse();
+        emails.Verify(e => e.QueueAsync(It.IsAny<EmailPayload>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     // ── Temporary bans ── northstar §6 gives a Moderator "temporary bans up to 3 days". That split was
     // unenforceable until BannedUntil existed, which is why banning was Admin-only in the interim.
 

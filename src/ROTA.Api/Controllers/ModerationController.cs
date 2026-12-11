@@ -147,4 +147,26 @@ public sealed class ModerationController : ControllerBase
     private string? Ip() => HttpContext.Connection.RemoteIpAddress?.ToString();
 
     private Guid GetActorId() => Guid.Parse(User.FindFirst(JwtRegisteredClaimNames.Sub)!.Value);
+
+    /// <summary>Signs a player out everywhere and closes their chat. Developers and admins only.</summary>
+    [HttpPost("players/{idOrUsername}/kick")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Kick([FromRoute] string idOrUsername, [FromBody] KickPlayerRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Reason) || request.Reason.Length > 500)
+            return BadRequest(new { message = "Give a reason of up to 500 characters." });
+        return Respond(await _admin.KickPlayerAsync(GetActorId(), idOrUsername, request.Reason, Ip()), "Player kicked.");
+    }
+
+    /// <summary>Sends a player's case to the developers with a staff note.</summary>
+    [HttpPost("players/{idOrUsername}/escalate")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Escalate([FromRoute] string idOrUsername, [FromBody] EscalatePlayerRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Note) || request.Note.Length > 1000)
+            return BadRequest(new { message = "Add a note of up to 1,000 characters." });
+        return Respond(await _admin.EscalateToDevsAsync(GetActorId(), idOrUsername, request.Note, Ip()), "Sent to the developers.");
+    }
 }

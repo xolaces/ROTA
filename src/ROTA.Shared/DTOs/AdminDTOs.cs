@@ -80,6 +80,18 @@ public class UnmutePlayerRequest
     public string Reason { get; set; } = string.Empty;
 }
 
+/// <summary>Request to sign a player out everywhere (developers and admins).</summary>
+public class KickPlayerRequest
+{
+    public string Reason { get; set; } = string.Empty;
+}
+
+/// <summary>A staff member's note when sending a player's case to the developers.</summary>
+public class EscalatePlayerRequest
+{
+    public string Note { get; set; } = string.Empty;
+}
+
 /// <summary>Request to mute a player's chat for a fixed duration.</summary>
 public class MutePlayerRequest
 {

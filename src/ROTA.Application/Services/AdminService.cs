@@ -160,7 +160,8 @@ public sealed class AdminService : IAdminService
         // Northstar §6: Moderators get "temporary bans up to 3 days"; PERMANENT bans are the Admin's.
         // This is the split §6 always described — it simply could not be honoured until BannedUntil
         // existed, which is why banning was Admin-only in the interim (D-017).
-        bool actorIsAdmin = await ActorIsAdminAsync(actorId, ct);
+        // Owner, 2026-12-11: developers may ban like admins.
+        bool actorIsAdmin = await ActorIsDevOrAdminAsync(actorId, ct);
         if (!actorIsAdmin)
         {
             if (durationDays is null)
@@ -426,7 +427,15 @@ public sealed class AdminService : IAdminService
     {
         if (actorId == Guid.Empty) return true; // CLI/system bypass
         var actor = await _players.FindByIdAsync(actorId, ct);
-        return actor is not null && (actor.HasRole(PlayerRoles.Admin) || actor.HasRole(PlayerRoles.Moderator));
+        return actor is not null && (actor.HasRole(PlayerRoles.Admin) || actor.HasRole(PlayerRoles.Moderator)
+                                     || actor.HasRole(PlayerRoles.Developer));
+    }
+
+    private async Task<bool> ActorIsDevOrAdminAsync(Guid actorId, CancellationToken ct)
+    {
+        if (actorId == Guid.Empty) return true; // CLI/system bypass
+        var actor = await _players.FindByIdAsync(actorId, ct);
+        return actor is not null && (actor.HasRole(PlayerRoles.Admin) || actor.HasRole(PlayerRoles.Developer));
     }
 
     /// <summary>
@@ -476,6 +485,78 @@ public sealed class AdminService : IAdminService
             TriggeringSystem = "T40",
             Detail = detail,
         }, ipAddress, ct);
+    }
+
+    public async Task<AdminActionResult> KickPlayerAsync(
+        Guid actorId, string targetUsernameOrId, string reason, string? ipAddress = null,
+        CancellationToken ct = default)
+    {
+        if (!await ActorIsDevOrAdminAsync(actorId, ct))
+            return AdminActionResult.Fail("Only a developer or admin can kick.");
+        if (string.IsNullOrWhiteSpace(reason))
+            return AdminActionResult.Fail("A reason is required to kick a player.");
+
+        var target = await ResolveTargetAsync(targetUsernameOrId, ct);
+        if (target is null)
+            return AdminActionResult.Fail($"Player '{targetUsernameOrId}' not found.");
+        if (target.HasRole(PlayerRoles.Admin))
+            return AdminActionResult.Fail("Cannot kick an admin.");
+        if (!await ActorMayModerateAsync(actorId, target, ct))
+            return AdminActionResult.Fail("Only an admin can moderate staff (moderator/developer) accounts.");
+
+        await _refreshTokens.RevokeAllActiveAsync(target.Id, RefreshTokenRevokeReason.Kicked, ct);
+        _chat?.CloseAllFor(target.Id);
+
+        await _auditLog.AppendAsync(AuditLog.Create(
+            actorId == Guid.Empty ? null : actorId,
+            "PlayerKicked",
+            inputHash: null,
+            resultSummary: $"actor={actorId} target={target.Id} reason={reason}",
+            ipAddress), ct);
+        await AppendPunishmentAsync(
+            actorId, target, PunishmentType.Kick, reason, expiresAt: null, reversalOf: null, ipAddress, ct);
+
+        return AdminActionResult.Ok();
+    }
+
+    public async Task<AdminActionResult> EscalateToDevsAsync(
+        Guid actorId, string targetUsernameOrId, string note, string? ipAddress = null,
+        CancellationToken ct = default)
+    {
+        if (!await ActorIsModeratorOrAdminAsync(actorId, ct))
+            return AdminActionResult.Fail("Only staff can send a case to the developers.");
+        if (string.IsNullOrWhiteSpace(note))
+            return AdminActionResult.Fail("Add a note for the developers.");
+
+        var target = await ResolveTargetAsync(targetUsernameOrId, ct);
+        if (target is null)
+            return AdminActionResult.Fail($"Player '{targetUsernameOrId}' not found.");
+
+        await _emails.QueueAsync(new EmailPayload
+        {
+            Type = EmailType.PlayerReport,
+            Subject = $"Staff report: {target.Username}",
+            Priority = EmailPriority.High,
+            Summary = $"Staff {actorId} sent {target.Username} to the developers",
+            TriggeringPlayerId = actorId == Guid.Empty ? null : actorId,
+            TriggeringSystem = "Moderation",
+            Detail = new Dictionary<string, object?>
+            {
+                ["staffId"] = actorId == Guid.Empty ? null : actorId.ToString(),
+                ["reportedId"] = target.Id.ToString(),
+                ["reportedUsername"] = target.Username,
+                ["note"] = note.Length > 1000 ? note[..1000] : note,
+            },
+        }, ipAddress, ct);
+
+        await _auditLog.AppendAsync(AuditLog.Create(
+            actorId == Guid.Empty ? null : actorId,
+            "PlayerEscalated",
+            inputHash: null,
+            resultSummary: $"actor={actorId} target={target.Id}",
+            ipAddress), ct);
+
+        return AdminActionResult.Ok();
     }
 
     private async Task<Player?> ResolveTargetAsync(string usernameOrId, CancellationToken ct)

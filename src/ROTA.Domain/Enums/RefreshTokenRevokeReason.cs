@@ -30,4 +30,7 @@ public enum RefreshTokenRevokeReason
     PasswordChanged = 8,
     /// <summary>The player chose "log out everywhere".</summary>
     LoggedOutEverywhere = 9,
+
+    /// <summary>A developer or admin signed the player out (kick).</summary>
+    Kicked = 10,
 }

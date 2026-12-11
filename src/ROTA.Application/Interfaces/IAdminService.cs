@@ -76,4 +76,17 @@ public interface IAdminService
     Task<AdminActionResult> UnmutePlayerAsync(
         Guid actorId, string targetUsernameOrId, string reason, string? ipAddress = null,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Signs a player out everywhere and closes their chat. Developers and admins only. The player can
+    /// sign straight back in; it is for a session that needs cutting, not a punishment that lasts.
+    /// </summary>
+    Task<AdminActionResult> KickPlayerAsync(
+        Guid actorId, string targetUsernameOrId, string reason, string? ipAddress = null,
+        CancellationToken ct = default);
+
+    /// <summary>A staff member sends a player's case to the developers, with a note.</summary>
+    Task<AdminActionResult> EscalateToDevsAsync(
+        Guid actorId, string targetUsernameOrId, string note, string? ipAddress = null,
+        CancellationToken ct = default);
 }

@@ -13,4 +13,6 @@ public enum PunishmentType
     Unban = 1,
     Mute = 2,
     Unmute = 3,
+    /// <summary>Signed out by a developer or admin. Nothing lasts past the next sign-in.</summary>
+    Kick = 4,
 }
