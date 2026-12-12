@@ -24,6 +24,10 @@ jobs:
           languages: csharp
           build-mode: none
           queries: security-and-quality
+          # EF Core writes the migration files; their casts were ~1,900 alerts no one will edit.
+          config: |
+            paths-ignore:
+              - src/ROTA.Infrastructure/Migrations
       - uses: github/codeql-action/analyze@v3
         with:
           category: "/language:csharp"

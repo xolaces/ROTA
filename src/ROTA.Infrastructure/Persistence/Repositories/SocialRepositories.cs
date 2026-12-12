@@ -51,7 +51,7 @@ public sealed class FriendshipRepository : IFriendshipRepository
     {
         var q = _db.Friendships.AsNoTracking()
             .Where(f => !f.IsDeleted && (f.RequesterId == playerId || f.AddresseeId == playerId));
-        if (status.HasValue) q = q.Where(f => f.Status == status.Value);
+        if (status is { } st) q = q.Where(f => f.Status == st);
         return await q.OrderByDescending(f => f.UpdatedAt).ToListAsync(ct);
     }
 }

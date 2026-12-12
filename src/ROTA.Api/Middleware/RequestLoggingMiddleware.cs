@@ -19,10 +19,14 @@ public class RequestLoggingMiddleware
         await _next(context);
         var duration = DateTime.UtcNow - start;
 
+        // Method and path come from the client: strip line breaks so a request can't forge log lines.
         _logger.LogInformation("{Method} {Path} {StatusCode} {DurationMs}ms",
-            context.Request.Method,
-            context.Request.Path,
+            OneLine(context.Request.Method),
+            OneLine(context.Request.Path.Value),
             context.Response.StatusCode,
             duration.TotalMilliseconds);
     }
+
+    private static string OneLine(string? value)
+        => (value ?? string.Empty).Replace("\r", string.Empty).Replace("\n", string.Empty);
 }

@@ -50,7 +50,7 @@ public sealed class PlayerInventoryRepository : IPlayerInventoryRepository
         int delta = item.Quantity - quantity.OriginalValue;
         if (delta != 0)
         {
-            int rows = await _db.Database.ExecuteSqlInterpolatedAsync($@"
+            int rows = await _db.Database.ExecuteSqlAsync($@"
                 UPDATE player_inventory_items SET quantity = quantity + {delta}, updated_at = NOW()
                 WHERE id = {item.Id} AND quantity + {delta} >= 0", ct);
             if (rows == 0)
@@ -65,7 +65,7 @@ public sealed class PlayerInventoryRepository : IPlayerInventoryRepository
     }
 
     public async Task AddAsync(Guid playerId, string itemDefinitionId, int quantity, CancellationToken ct = default)
-        => await _db.Database.ExecuteSqlInterpolatedAsync($@"
+        => await _db.Database.ExecuteSqlAsync($@"
             INSERT INTO player_inventory_items (player_id, item_definition_id, quantity)
             VALUES ({playerId}, {itemDefinitionId}, {quantity})
             ON CONFLICT (player_id, item_definition_id)

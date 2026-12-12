@@ -137,7 +137,7 @@ public class RefreshTokenRevokeReasonTests : IAsyncLifetime
         var token = await SeedTokenAsync(player.Id, "hash-d");
 
         await using var db = NewDbContext();
-        var act = async () => await db.Database.ExecuteSqlInterpolatedAsync(
+        var act = async () => await db.Database.ExecuteSqlAsync(
             $"UPDATE refresh_tokens SET is_revoked = true WHERE id = {token.Id}");
 
         (await act.Should().ThrowAsync<PostgresException>())

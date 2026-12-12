@@ -76,12 +76,12 @@ public sealed class EmailNotificationService : IEmailNotificationService
         return email.Id;
     }
 
-    public async Task<bool> ProcessSendAsync(Guid emailId, CancellationToken ct = default)
+    public async Task<bool> ProcessSendAsync(Guid outboundId, CancellationToken ct = default)
     {
-        var email = await _emails.GetByIdAsync(emailId, ct);
+        var email = await _emails.GetByIdAsync(outboundId, ct);
         if (email is null)
         {
-            _log.LogWarning("Outbound email {Id} not found for send", emailId);
+            _log.LogWarning("Outbound email {Id} not found for send", outboundId);
             return true; // nothing to retry
         }
         if (email.SendStatus == Domain.Enums.EmailSendStatus.Sent)

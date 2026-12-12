@@ -49,7 +49,7 @@ public sealed class PlayerGearRepository : IPlayerGearRepository
         int delta = gear.Quantity - quantity.OriginalValue;
         if (delta != 0)
         {
-            int rows = await _db.Database.ExecuteSqlInterpolatedAsync($@"
+            int rows = await _db.Database.ExecuteSqlAsync($@"
                 UPDATE player_gear
                 SET quantity = quantity + {delta}, is_deleted = (quantity + {delta} = 0), updated_at = NOW()
                 WHERE id = {gear.Id} AND quantity + {delta} >= 0", ct);

@@ -330,8 +330,7 @@ public sealed class QuestService : IQuestService
         //    tier T is attemptable only once EVERY node in this node's zone (battles AND boss) has
         //    ≥1 completion at the previous tier. The attempted node always counts toward the sweep
         //    even when the provider has no sibling list (unit fixtures with a bare GetById).
-        var requiredDifficulty = DifficultyGates[difficulty];
-        if (requiredDifficulty.HasValue)
+        if (DifficultyGates[difficulty] is { } requiredDifficulty)
         {
             var zoneNodeIds = _definitions.GetAll()
                 .Where(n => n.Chapter == quest.Chapter && n.ZoneIndex == quest.ZoneIndex)
@@ -340,13 +339,13 @@ public sealed class QuestService : IQuestService
             zoneNodeIds.Add(quest.Id);
 
             var completedAtPrior = (await _difficultyProgress.GetAllForPlayerAsync(playerId, ct))
-                .Where(p => p.Difficulty == requiredDifficulty.Value && p.CompletionCount > 0)
+                .Where(p => p.Difficulty == requiredDifficulty && p.CompletionCount > 0)
                 .Select(p => p.QuestId)
                 .ToHashSet();
 
             if (!zoneNodeIds.IsSubsetOf(completedAtPrior))
                 return Fail(QuestFailureCode.DifficultyLocked,
-                    $"Complete every node in this zone on {requiredDifficulty.Value} — boss included — to unlock {difficulty}.");
+                    $"Complete every node in this zone on {requiredDifficulty} — boss included — to unlock {difficulty}.");
         }
 
         var player = await _players.FindByIdAsync(playerId, ct);

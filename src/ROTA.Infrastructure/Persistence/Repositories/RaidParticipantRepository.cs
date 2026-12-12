@@ -45,7 +45,7 @@ public sealed class RaidParticipantRepository : IRaidParticipantRepository
     public async Task<bool> TryClaimRewardsAsync(
         Guid participantId, DateTimeOffset claimedAt, CancellationToken ct = default)
     {
-        var rows = await _db.Database.ExecuteSqlInterpolatedAsync($@"
+        var rows = await _db.Database.ExecuteSqlAsync($@"
             UPDATE raid_participants
                SET rewarded_at = {claimedAt}, updated_at = {claimedAt}
              WHERE id = {participantId}
@@ -55,7 +55,7 @@ public sealed class RaidParticipantRepository : IRaidParticipantRepository
     }
 
     public async Task DeleteAsync(Guid participantId, CancellationToken ct = default)
-        => await _db.Database.ExecuteSqlInterpolatedAsync(
+        => await _db.Database.ExecuteSqlAsync(
             $"DELETE FROM raid_participants WHERE id = {participantId}", ct);
 
     public async Task<IReadOnlyList<RaidParticipantRank>> GetTopByDamageAsync(

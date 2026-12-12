@@ -5,7 +5,7 @@ using ROTA.Domain.Entities;
 namespace ROTA.Infrastructure.Persistence.Repositories;
 
 // System 29 — both writes are single SQL statements whose WHERE / ON CONFLICT clause is the race guard.
-// ExecuteSqlInterpolatedAsync enlists in the DbContext's current transaction, so inside
+// ExecuteSqlAsync enlists in the DbContext's current transaction, so inside
 // IPlayerMutationLock.RunAsync the pick and the item grant commit or roll back together.
 public sealed class PlayerDailyChestRepository : IPlayerDailyChestRepository
 {
@@ -18,7 +18,7 @@ public sealed class PlayerDailyChestRepository : IPlayerDailyChestRepository
 
     public async Task<bool> InsertIfAbsentAsync(PlayerDailyChest chest, CancellationToken ct = default)
     {
-        var rows = await _db.Database.ExecuteSqlInterpolatedAsync($"""
+        var rows = await _db.Database.ExecuteSqlAsync($"""
             INSERT INTO player_daily_chests
                 (id, player_id, chest_day, contents, picked_index, picked_at, created_at, updated_at, is_deleted)
             VALUES
@@ -31,7 +31,7 @@ public sealed class PlayerDailyChestRepository : IPlayerDailyChestRepository
 
     public async Task<bool> TryPickAsync(Guid chestId, Guid playerId, short index, CancellationToken ct = default)
     {
-        var rows = await _db.Database.ExecuteSqlInterpolatedAsync($"""
+        var rows = await _db.Database.ExecuteSqlAsync($"""
             UPDATE player_daily_chests
                SET picked_index = {index},
                    picked_at    = NOW(),

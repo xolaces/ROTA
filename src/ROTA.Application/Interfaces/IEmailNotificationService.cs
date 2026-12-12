@@ -17,5 +17,5 @@ public interface IEmailNotificationService
     /// Returns true when the row needs no further attempt (sent, missing, or attempts exhausted);
     /// false when the failure is retryable (T71 — the background sender re-enqueues after a delay).
     /// </summary>
-    Task<bool> ProcessSendAsync(Guid emailId, CancellationToken ct = default);
+    Task<bool> ProcessSendAsync(Guid outboundId, CancellationToken ct = default);
 }

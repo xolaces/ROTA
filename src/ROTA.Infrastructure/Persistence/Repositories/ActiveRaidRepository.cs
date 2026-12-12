@@ -112,21 +112,21 @@ public sealed class ActiveRaidRepository : IActiveRaidRepository
 
     public async Task<bool> DeleteAsync(Guid raidId, CancellationToken ct = default)
     {
-        await _db.Database.ExecuteSqlInterpolatedAsync(
+        await _db.Database.ExecuteSqlAsync(
             $"DELETE FROM raid_magics WHERE active_raid_id = {raidId}", ct);
-        var rows = await _db.Database.ExecuteSqlInterpolatedAsync(
+        var rows = await _db.Database.ExecuteSqlAsync(
             $"DELETE FROM active_raids WHERE id = {raidId}", ct);
         return rows == 1;
     }
 
     public async Task<bool> DeleteIfEmptyAsync(Guid raidId, CancellationToken ct = default)
     {
-        var rows = await _db.Database.ExecuteSqlInterpolatedAsync($@"
+        var rows = await _db.Database.ExecuteSqlAsync($@"
             DELETE FROM active_raids
              WHERE id = {raidId}
                AND NOT EXISTS (SELECT 1 FROM raid_participants p WHERE p.active_raid_id = {raidId})", ct);
         if (rows == 1)
-            await _db.Database.ExecuteSqlInterpolatedAsync(
+            await _db.Database.ExecuteSqlAsync(
                 $"DELETE FROM raid_magics WHERE active_raid_id = {raidId}", ct);
         return rows == 1;
     }
@@ -241,7 +241,7 @@ public sealed class ActiveRaidRepository : IActiveRaidRepository
     }
 
     public Task AddParticipantAsync(Guid raidId, CancellationToken ct = default)
-        => _db.Database.ExecuteSqlInterpolatedAsync(
+        => _db.Database.ExecuteSqlAsync(
             $"UPDATE active_raids SET participant_count = participant_count + 1, updated_at = NOW() WHERE id = {raidId}", ct);
 
     private static long LockId(Guid id) => BitConverter.ToInt64(id.ToByteArray(), 0);

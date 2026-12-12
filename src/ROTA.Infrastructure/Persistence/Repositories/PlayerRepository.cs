@@ -259,7 +259,7 @@ public sealed class PlayerRepository : IPlayerRepository
         long delta = stats.SkillPoints - skillPoints.OriginalValue;
         if (delta != 0)
         {
-            int rows = await _db.Database.ExecuteSqlInterpolatedAsync($@"
+            int rows = await _db.Database.ExecuteSqlAsync($@"
                 UPDATE player_stats SET skill_points = skill_points + {delta}
                 WHERE id = {stats.Id} AND skill_points + {delta} >= 0", ct);
             if (rows == 0)

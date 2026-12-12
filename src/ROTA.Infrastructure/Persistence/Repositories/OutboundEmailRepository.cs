@@ -43,9 +43,9 @@ public sealed class OutboundEmailRepository : IOutboundEmailRepository
 
         var q = _db.OutboundEmails.AsNoTracking().Where(e => !e.IsDeleted);
 
-        if (type.HasValue) q = q.Where(e => e.Type == type.Value);
-        if (reviewStatus.HasValue) q = q.Where(e => e.ReviewStatus == reviewStatus.Value);
-        if (priority.HasValue) q = q.Where(e => e.Priority == priority.Value);
+        if (type is { } t) q = q.Where(e => e.Type == t);
+        if (reviewStatus is { } rs) q = q.Where(e => e.ReviewStatus == rs);
+        if (priority is { } pr) q = q.Where(e => e.Priority == pr);
         if (!string.IsNullOrWhiteSpace(search))
         {
             var s = search.Trim();

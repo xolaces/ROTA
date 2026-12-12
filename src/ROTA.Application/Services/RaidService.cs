@@ -993,7 +993,7 @@ public sealed class RaidService : IRaidService
             long baseValue = ((combat.EffectiveAttack + auraFlatAttack) * 4L) + combat.EffectiveDefense;
             long charBase  = isGauntlet
                 ? Math.Max(1L, (long)(battalionPower * multiplier))
-                : Math.Max(1, (long)(baseValue * hitSize * multiplier));
+                : Math.Max(1, (long)((double)baseValue * hitSize * multiplier));
 
             // Legion power — uses the SAME RNG multiplier and hitSize as charBase (no second roll).
             // Computed inline from the directly-injected repos; does NOT call
@@ -1030,7 +1030,8 @@ public sealed class RaidService : IRaidService
                 // General's LegionBonus, so it flows once through bonusFraction (additive). LOCKED RULE:
                 // Wrath NEVER applies in the Gauntlet (GetModifiersAsync has no raid context, so the gate
                 // lives here). Applied BEFORE the trophy stage + PowerScaling so it touches legion power once.
-                double wrathPercent = isGauntlet ? 0.0 : masteryMods.Combat.WrathLegionPercent;
+                // (This block never runs on the Gauntlet: activeLegion is null there.)
+                double wrathPercent = masteryMods.Combat.WrathLegionPercent;
                 totalLegionBonus += wrathPercent;
 
                 double bonusFraction  = totalLegionBonus / 100.0;
