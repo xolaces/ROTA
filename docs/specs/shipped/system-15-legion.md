@@ -1,7 +1,7 @@
 # System 15 — Legion (spec + sliced task queue)
 
-*Spec locked 2026-05-31. Grounded in the DotD wiki (Legions / Stats / Proc pages, saved in
-docs/research/dotd-wiki). Build against this exactly. LARGE epic — one slice per branch, build+test
+*Spec locked 2026-05-31. Grounded in the DotD wiki (Legions / Stats / Proc pages; the saved
+copies are kept offline). Build against this exactly. LARGE epic — one slice per branch, build+test
 green, commit/merge/tag/push independently, never bundle. Auditor reviews after a batch.*
 
 ---

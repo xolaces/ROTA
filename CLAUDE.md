@@ -343,7 +343,7 @@ Build: 0 errors. Tests: 737 green at merge. Spec: docs/specs/active/system-16-ga
 v0.2.9-gauntlet-s1..s6 + -loop (tagged + pushed). Migration AddGauntletSystem (NOT applied). The
 **individual** competitive pillar — your power → your placement. Reuses the raid engine (NO parallel combat
 path: every amplifier gates on `ActiveRaid.GauntletEventId`).
-- League-locked by convergence tier (Whelpling/Wyrm/Dragon); join + gem→strikes buy (idempotent).
+- League-locked by convergence tier (Warden/Sentinel/Vanguard); join + gem→strikes buy (idempotent).
 - 7 entities incl. append-only StrikeTransaction + GauntletCurrencyTransaction (Token/Pitchfork) ledgers.
 - Combat fork in RaidService.HitRaidAsync: trophy mult (highest-only, pre-PowerScaling); off-cap
   Wrath/Blessing auras (current-owner ×1.25 / former-honor ×1.10, outside MaxAggregateProcBonus, pre-crit);

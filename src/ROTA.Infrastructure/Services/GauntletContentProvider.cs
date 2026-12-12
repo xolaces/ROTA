@@ -278,10 +278,10 @@ public sealed class GauntletContentProvider : IGauntletContentProvider
     private static void ValidateNamingGuard(IMagicDefinitionProvider magicProvider)
     {
         // The Gauntlet rank magics must be distinct entries from the ordinary raid-drop
-        // magics; a content edit that reuses those ids would silently repurpose Smite /
+        // magics; a content edit that reuses those ids would silently repurpose Daybreak /
         // Blessing of Might. Assert both reserved ordinary ids still resolve to THEIR own
         // definitions (not the Gauntlet ones) so a collision cannot pass startup.
-        AssertDistinct(magicProvider, SmiteId, "Smite", WrathId, BlessingId);
+        AssertDistinct(magicProvider, SmiteId, "Daybreak", WrathId, BlessingId);
         AssertDistinct(magicProvider, BlessingOfMightId, "Blessing of Might", WrathId, BlessingId);
     }
 

@@ -314,10 +314,10 @@ magic_whetstone,magic,Damage,White,,Whetstone,Sharpens every blow; a guaranteed 
 magic_lesser_poison,magic,Damage,White,,Lesser Poison,A weak venom that occasionally laces attacks.,magic/magic_lesser_poison.png
 magic_poison,magic,Damage,Green,,Poison,A reliable venom that procs with moderate frequency.,magic/magic_poison.png
 magic_greater_poison,magic,Damage,Blue,,Greater Poison,A potent venom with meaningful proc damage.,magic/magic_greater_poison.png
-magic_smite,magic,Damage,Orange,,Smite,The pinnacle strike. It lands often enough that you plan around it.,magic/magic_smite.png
+magic_smite,magic,Damage,Orange,,Daybreak,The pinnacle strike. It lands often enough that you plan around it.,magic/magic_smite.png
 magic_blessing_of_might,magic,Damage,Orange,,Blessing of Might,"The pinnacle boon. Sustained, reliable, and never a gamble.",magic/magic_blessing_of_might.png
 magic_impending_doom,magic,Damage,Purple,,Impending Doom,A catastrophic curse that rarely fires but devastates when it does.,magic/magic_impending_doom.png
-magic_expose_weakness,magic,Crit,Green,,Expose Weakness,"Reveals a flaw in the target's defence, increasing crit chance.",magic/magic_expose_weakness.png
+magic_expose_weakness,magic,Crit,Green,,First Light,"Reveals a flaw in the target's defence, increasing crit chance.",magic/magic_expose_weakness.png
 magic_midas_touch,magic,Gold,Green,,Midas Touch,Every hit has a chance to yield bonus gold.,magic/magic_midas_touch.png
 magic_kindling,magic,Leveling,White,,Kindling,Occasionally doubles the experience earned from a hit.,magic/magic_kindling.png
 magic_pinnacle_5000,magic,Damage,Orange,,Luminary's Echo,"PLACEHOLDER. A pinnacle magic awarded at level 5,000. Its entire effect — proc, drop, or something stranger — is designed by the first player to reach this level; everyone who arrives afterwards receives that design and keeps it. Inert until then.",magic/magic_pinnacle_5000.png

@@ -1629,7 +1629,7 @@ Blessing of the Ancients — arcane rune, sigil or talisman representing a spell
 Coin-Sense — arcane rune, sigil or talisman representing a spell effect. A caravan lord's habit, distilled. It notices what a room is worth on the way in.
 Considered Inaction — arcane rune, sigil or talisman representing a spell effect. The archdevil's contribution to the war effort. He thought about it for an Age and then, on balance, contributed this. It is genuinely quite good, which nobody has forgiven.
 Drillmaster's Cant — arcane rune, sigil or talisman representing a spell effect. The Weir's marching count. Nothing about it is magical and it works anyway.
-Expose Weakness — arcane rune, sigil or talisman representing a spell effect. Reveals a flaw in the target's defence, increasing crit chance.
+First Light — arcane rune, sigil or talisman representing a spell effect. Reveals a flaw in the target's defence, increasing crit chance.
 Field Commission — arcane rune, sigil or talisman representing a spell effect. Promotion granted where it was earned, by whoever was still standing to grant it.
 ```
 
@@ -1815,7 +1815,7 @@ Reading order is left to right, top to bottom, matching the list below.
 
 Draw these 8, in this order:
 
-Smite — arcane rune, sigil or talisman representing a spell effect. The pinnacle strike. It lands often enough that you plan around it.
+Daybreak — arcane rune, sigil or talisman representing a spell effect. The pinnacle strike. It lands often enough that you plan around it.
 The Sovereign's Cut — arcane rune, sigil or talisman representing a spell effect. Every climb pays a tithe. This is the arrangement that decides which way it flows.
 Spoils of the March — arcane rune, sigil or talisman representing a spell effect. What an army leaves is worth more than what it carried. The Weir has always known this.
 Steady Hand — arcane rune, sigil or talisman representing a spell effect. Never misses, never surprises. The Weir issues it to anyone who has been startled once too often.

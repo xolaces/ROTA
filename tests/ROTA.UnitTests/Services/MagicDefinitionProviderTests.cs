@@ -60,8 +60,8 @@ public class MagicDefinitionProviderTests : IDisposable
         var smite = provider.GetById("magic_smite");
 
         smite.Should().NotBeNull();
-        smite!.Name.Should().Be("Smite");
-        // Owner decision 2026-09-07 — Smite is the pinnacle damage magic, so it sits at
+        smite!.Name.Should().Be("Daybreak");
+        // Owner decision 2026-09-07 — Daybreak is the pinnacle damage magic, so it sits at
         // the top of the Orange band. MagicProcBandTests owns the balance invariants;
         // this test only proves GetById resolves a real definition.
         smite.Rarity.Should().Be(ROTA.Domain.Enums.ItemRarity.Orange);

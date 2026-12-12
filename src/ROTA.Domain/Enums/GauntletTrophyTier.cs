@@ -7,11 +7,11 @@ namespace ROTA.Domain.Enums;
 public enum GauntletTrophyTier
 {
     /// <summary>Rank 1 — +25% legion power.</summary>
-    Aureate = 0,
+    Gold = 0,
 
     /// <summary>Rank 10 — +10% legion power.</summary>
-    Argent = 1,
+    Silver = 1,
 
     /// <summary>Rank 500 — +5% legion power.</summary>
-    Bronzed = 2,
+    Bronze = 2,
 }

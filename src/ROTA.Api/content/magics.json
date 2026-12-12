@@ -61,7 +61,7 @@
   },
   {
     "id": "magic_smite",
-    "name": "Smite",
+    "name": "Daybreak",
     "description": "The pinnacle strike. It lands often enough that you plan around it.",
     "rarity": "Orange",
     "category": "Damage",
@@ -106,7 +106,7 @@
   },
   {
     "id": "magic_expose_weakness",
-    "name": "Expose Weakness",
+    "name": "First Light",
     "description": "Reveals a flaw in the target's defence, increasing crit chance.",
     "rarity": "Green",
     "category": "Crit",

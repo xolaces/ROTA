@@ -2817,7 +2817,7 @@ public class RaidServiceTests
         b.MagicDefs.Setup(d => d.GetById("magic_expose_weakness")).Returns(new MagicDefinition
         {
             Id         = "magic_expose_weakness",
-            Name       = "Expose Weakness",
+            Name       = "First Light",
             EffectType = MagicEffectType.CritChanceFlat,
             ProcChance = 0.00,  // ignored — CritChanceFlat is always-on
             ProcAmount = 1.00,  // +100% crit chance → adjustedChance = min(1.0, 0.0+1.0) = 1.0
@@ -3919,9 +3919,9 @@ public class RaidServiceTests
     }
 
     [Fact]
-    public async Task Hit_OneAureateTrophy_MultipliesLegionPower_By1Point25()
+    public async Task Hit_OneGoldTrophy_MultipliesLegionPower_By1Point25()
     {
-        // Aureate = +0.25. Same legion + seed as the no-trophy baseline; legion term must be ~1.25×.
+        // Gold = +0.25. Same legion + seed as the no-trophy baseline; legion term must be ~1.25×.
         var withTrophy = BuildService(new Random(0));
         var baseline   = BuildService(new Random(0));
         var player = MakePlayer();
@@ -3943,14 +3943,14 @@ public class RaidServiceTests
         SetupLegion(withTrophy);
         SetupLegion(baseline);
 
-        // withTrophy owns the Aureate trophy (+0.25).
+        // withTrophy owns the Gold trophy (+0.25).
         withTrophy.TrophyRepo.Setup(r => r.GetForPlayerAsync(player.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<PlayerGauntletTrophy>
             {
                 PlayerGauntletTrophy.Create(player.Id, "trophy_aureate"),
             });
         withTrophy.GauntletContent.Setup(c => c.GetTrophyById("trophy_aureate"))
-            .Returns(MakeTrophyDef("trophy_aureate", GauntletTrophyTier.Aureate, 0.25));
+            .Returns(MakeTrophyDef("trophy_aureate", GauntletTrophyTier.Gold, 0.25));
 
         var r1 = await withTrophy.Service.HitRaidAsync(player.Id, raid.Id, 1, Guid.NewGuid().ToString());
         var r2 = await baseline.Service.HitRaidAsync(player.Id, raid.Id, 1, Guid.NewGuid().ToString());
@@ -3960,14 +3960,14 @@ public class RaidServiceTests
         // Same RNG multiplier on both → ratio is exactly the trophy factor (±1 for integer truncation).
         long expected = (long)Math.Round(r2.Response!.LegionPower * 1.25);
         r1.Response!.LegionPower.Should().BeCloseTo(expected, 1,
-            "Aureate trophy multiplies rawLegionPower by 1.25 before PowerScaling");
+            "Gold trophy multiplies rawLegionPower by 1.25 before PowerScaling");
         r1.Response.LegionPower.Should().BeGreaterThan(r2.Response.LegionPower);
     }
 
     [Fact]
     public async Task Hit_MultipleTrophies_AppliesHighestOnly_Not_Additive()
     {
-        // Owns Aureate(+0.25) + Argent(+0.10) + Bronzed(+0.05). Highest-only → ×1.25, NOT ×1.40.
+        // Owns Gold(+0.25) + Silver(+0.10) + Bronze(+0.05). Highest-only → ×1.25, NOT ×1.40.
         var b        = BuildService(new Random(0));
         var argentOnly = BuildService(new Random(0));
         var player = MakePlayer();
@@ -3986,11 +3986,11 @@ public class RaidServiceTests
             bb.Participants.Setup(p => p.CreateAsync(It.IsAny<RaidParticipant>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((RaidParticipant p, CancellationToken _) => p);
             bb.GauntletContent.Setup(c => c.GetTrophyById("trophy_aureate"))
-                .Returns(MakeTrophyDef("trophy_aureate", GauntletTrophyTier.Aureate, 0.25));
+                .Returns(MakeTrophyDef("trophy_aureate", GauntletTrophyTier.Gold, 0.25));
             bb.GauntletContent.Setup(c => c.GetTrophyById("trophy_argent"))
-                .Returns(MakeTrophyDef("trophy_argent", GauntletTrophyTier.Argent, 0.10));
+                .Returns(MakeTrophyDef("trophy_argent", GauntletTrophyTier.Silver, 0.10));
             bb.GauntletContent.Setup(c => c.GetTrophyById("trophy_bronzed"))
-                .Returns(MakeTrophyDef("trophy_bronzed", GauntletTrophyTier.Bronzed, 0.05));
+                .Returns(MakeTrophyDef("trophy_bronzed", GauntletTrophyTier.Bronze, 0.05));
         }
         SetupLegion(b);
         SetupLegion(argentOnly);
@@ -4003,11 +4003,11 @@ public class RaidServiceTests
                 PlayerGauntletTrophy.Create(player.Id, "trophy_aureate"),
                 PlayerGauntletTrophy.Create(player.Id, "trophy_argent"),
             });
-        // argentOnly owns only Argent (+0.10) — used to prove the result is NOT additive (1.40).
+        // argentOnly owns only Silver (+0.10) — used to prove the result is NOT additive (1.40).
         argentOnly.TrophyRepo.Setup(r => r.GetForPlayerAsync(player.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<PlayerGauntletTrophy>
             {
-                PlayerGauntletTrophy.Create(player.Id, "trophy_aureate"), // also Aureate → highest 0.25
+                PlayerGauntletTrophy.Create(player.Id, "trophy_aureate"), // also Gold → highest 0.25
             });
 
         var allThree = await b.Service.HitRaidAsync(player.Id, raid.Id, 1, Guid.NewGuid().ToString());
@@ -4017,7 +4017,7 @@ public class RaidServiceTests
         aureate.Success.Should().BeTrue();
         // Both resolve to ×1.25 (highest-only). If it were additive (1.40) the all-three term would be larger.
         allThree.Response!.LegionPower.Should().Be(aureate.Response!.LegionPower,
-            "highest-only: owning Aureate+Argent+Bronzed gives ×1.25, identical to Aureate alone — NOT 1.40 additive");
+            "highest-only: owning Gold+Silver+Bronze gives ×1.25, identical to Gold alone — NOT 1.40 additive");
     }
 
     [Fact]
@@ -4048,7 +4048,7 @@ public class RaidServiceTests
         withTrophy.TrophyRepo.Setup(r => r.GetForPlayerAsync(player.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<PlayerGauntletTrophy> { PlayerGauntletTrophy.Create(player.Id, "trophy_aureate") });
         withTrophy.GauntletContent.Setup(c => c.GetTrophyById("trophy_aureate"))
-            .Returns(MakeTrophyDef("trophy_aureate", GauntletTrophyTier.Aureate, 0.25));
+            .Returns(MakeTrophyDef("trophy_aureate", GauntletTrophyTier.Gold, 0.25));
 
         var r1 = await withTrophy.Service.HitRaidAsync(player.Id, raid.Id, 1, Guid.NewGuid().ToString());
         var r2 = await baseline.Service.HitRaidAsync(player.Id, raid.Id, 1, Guid.NewGuid().ToString());

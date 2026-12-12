@@ -122,10 +122,10 @@ Starter content (`magics.json`):
 | magic_lesser_poison | Lesser Poison | White | Damage | DamageProc | 0.04 | 0.02 |
 | magic_poison | Poison | Green | Damage | DamageProc | 0.07 | 0.04 |
 | magic_greater_poison | Greater Poison | Blue | Damage | DamageProc | 0.15 | 0.08 |
-| magic_smite | Smite | Blue | Damage | DamageProc | 0.10 | 0.60 |
+| magic_smite | Daybreak | Blue | Damage | DamageProc | 0.10 | 0.60 |
 | magic_blessing_of_might | Blessing of Might | Blue | Damage | DamageProc | 0.08 | 0.80 |
 | magic_impending_doom | Impending Doom | Purple | Damage | DamageProc | 0.01 | 3.11 |
-| magic_expose_weakness | Expose Weakness | Green | Crit | CritChanceFlat | 0.00 | 0.05 |
+| magic_expose_weakness | First Light | Green | Crit | CritChanceFlat | 0.00 | 0.05 |
 | magic_midas_touch | Midas Touch | Green | Gold | GoldProc | 0.05 | 1.00 |
 | magic_kindling | Kindling | White | Leveling | XpProc | 0.04 | 2.00 |
 

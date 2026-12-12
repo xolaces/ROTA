@@ -81,5 +81,5 @@ Today the web host does not migrate at startup, so a fresh DB crashes the seeder
 - Reward-step atomicity changes — only *report* in Step 0; the fix is a separate, tested change.
 - Pushing to origin or tagging a release — supervisor actions after review.
 - ANY endpoint/DTO/status-code change — a Unity client will depend on the current API contract.
-- Deleting `scaffold.sh` or `dotdhistoryresearchpaper.pdf` — leave them; mention as archive
+- Deleting `scaffold.sh` — leave it; mention as archive (the research PDF has since moved offline)
   candidates only if relevant.

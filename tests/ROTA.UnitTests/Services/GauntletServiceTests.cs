@@ -75,19 +75,19 @@ public class GauntletServiceTests
         => b.Events.Setup(r => r.GetActiveAsync(It.IsAny<CancellationToken>())).ReturnsAsync(ev);
 
     private void WireLeague(Bundle b)
-        // Real league resolution from default bounds (Whelpling 1-1999, Wyrm 2000-9999, Dragon 10000+).
+        // Real league resolution from default bounds (Warden 1-1999, Sentinel 2000-9999, Vanguard 10000+).
         => b.Content.Setup(c => c.ResolveLeague(It.IsAny<int>()))
-            .Returns<int>(level => level <= 1999 ? GauntletLeague.Whelpling
-                                  : level <= 9999 ? GauntletLeague.Wyrm
-                                  : GauntletLeague.Dragon);
+            .Returns<int>(level => level <= 1999 ? GauntletLeague.Warden
+                                  : level <= 9999 ? GauntletLeague.Sentinel
+                                  : GauntletLeague.Vanguard);
 
     // ── Join: league locked at each band edge ────────────────────────────────
 
     [Theory]
-    [InlineData(1999, GauntletLeague.Whelpling)]
-    [InlineData(2000, GauntletLeague.Wyrm)]
-    [InlineData(9999, GauntletLeague.Wyrm)]
-    [InlineData(10000, GauntletLeague.Dragon)]
+    [InlineData(1999, GauntletLeague.Warden)]
+    [InlineData(2000, GauntletLeague.Sentinel)]
+    [InlineData(9999, GauntletLeague.Sentinel)]
+    [InlineData(10000, GauntletLeague.Vanguard)]
     public async Task Join_AssignsCorrectLeague_AtBandEdges(int level, GauntletLeague expected)
     {
         var b = new Bundle();
@@ -181,8 +181,8 @@ public class GauntletServiceTests
         var b = new Bundle();
         var ev = ActiveEvent();
         var playerId = Guid.NewGuid();
-        // Existing entry locked in Whelpling (the player joined while ≤1999).
-        var existing = GauntletEntry.Create(ev.Id, playerId, GauntletLeague.Whelpling);
+        // Existing entry locked in Warden (the player joined while ≤1999).
+        var existing = GauntletEntry.Create(ev.Id, playerId, GauntletLeague.Warden);
         WireActiveEvent(b, ev);
         b.Entries.Setup(r => r.FindByEventAndPlayerAsync(ev.Id, playerId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(existing);
@@ -190,7 +190,7 @@ public class GauntletServiceTests
         var result = await b.Build().JoinEventAsync(playerId);
 
         result.Success.Should().BeTrue();
-        result.Entry!.League.Should().Be(GauntletLeague.Whelpling.ToString(),
+        result.Entry!.League.Should().Be(GauntletLeague.Warden.ToString(),
             "league is locked at first join and must not be re-evaluated on re-join");
         // No new entry created, league never recomputed, no player lookup needed.
         b.Entries.Verify(r => r.UpsertAsync(It.IsAny<GauntletEntry>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -235,7 +235,7 @@ public class GauntletServiceTests
     private List<ActiveRaid> WireJoinedWithStages(Bundle b, GauntletEvent ev, Guid playerId, List<ActiveRaid> stages)
     {
         b.Entries.Setup(r => r.FindByEventAndPlayerAsync(ev.Id, playerId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(GauntletEntry.Create(ev.Id, playerId, GauntletLeague.Whelpling));
+            .ReturnsAsync(GauntletEntry.Create(ev.Id, playerId, GauntletLeague.Warden));
         b.Raids.Setup(r => r.GetGauntletStagesForPlayerAsync(playerId, ev.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => stages);
         // The projection of the current/spawned raid back to a response (id echoed through).
@@ -807,7 +807,7 @@ public class GauntletServiceTests
         b.Content.Setup(c => c.GetBands(GauntletEventKind.Neck))
             .Returns(new List<GauntletPrizeBand> { Rank1Band() });
         b.Content.Setup(c => c.GetTrophyById("trophy_aureate"))
-            .Returns(new GauntletTrophyDefinition { Id = "trophy_aureate", Name = "Aureate Trophy" });
+            .Returns(new GauntletTrophyDefinition { Id = "trophy_aureate", Name = "Gold Trophy" });
         b.Magics.Setup(m => m.GetById("magic_wrath_of_the_ancients"))
             .Returns(new MagicDefinition { Id = "magic_wrath_of_the_ancients", Name = "Wrath of the Ancients" });
 
@@ -816,7 +816,7 @@ public class GauntletServiceTests
         table.Kind.Should().Be("Neck");
         table.Bands.Should().HaveCount(1);
         table.Bands[0].Tokens.Should().Be(50);
-        table.Bands[0].TrophyName.Should().Be("Aureate Trophy");
+        table.Bands[0].TrophyName.Should().Be("Gold Trophy");
         table.Bands[0].MagicName.Should().Be("Wrath of the Ancients");
     }
 
@@ -864,7 +864,7 @@ public class GauntletServiceTests
         var b = new Bundle();
         var playerId = Guid.NewGuid();
         var settled = SettledEvent(GauntletEventKind.Neck, name: "Gauntlet of Embers", runNumber: 3);
-        var entry = GauntletEntry.Create(settled.Id, playerId, GauntletLeague.Wyrm);
+        var entry = GauntletEntry.Create(settled.Id, playerId, GauntletLeague.Sentinel);
         entry.AddScore(123_456, DateTimeOffset.UtcNow.AddDays(-2));
         entry.SetRank(1);
         b.Events.Setup(r => r.GetMostRecentSettledAsync(It.IsAny<CancellationToken>()))
@@ -873,7 +873,7 @@ public class GauntletServiceTests
             .ReturnsAsync(entry);
         b.Content.Setup(c => c.GetBandForRank(1, GauntletEventKind.Neck)).Returns(Rank1Band());
         b.Content.Setup(c => c.GetTrophyById("trophy_aureate"))
-            .Returns(new GauntletTrophyDefinition { Id = "trophy_aureate", Name = "Aureate Trophy" });
+            .Returns(new GauntletTrophyDefinition { Id = "trophy_aureate", Name = "Gold Trophy" });
         b.Magics.Setup(m => m.GetById("magic_wrath_of_the_ancients"))
             .Returns(new MagicDefinition { Id = "magic_wrath_of_the_ancients", Name = "Wrath of the Ancients" });
 
@@ -883,13 +883,13 @@ public class GauntletServiceTests
         s!.EventName.Should().Be("Gauntlet of Embers");
         s.Kind.Should().Be("Neck");
         s.RunNumber.Should().Be(3);
-        s.League.Should().Be("Wyrm");
+        s.League.Should().Be("Sentinel");
         s.FinalRank.Should().Be(1);
         s.Score.Should().Be(123_456);
         s.WonPrizes.Should().BeTrue();
         s.TokensAwarded.Should().Be(50);
         s.PitchforkAwarded.Should().Be(10);
-        s.TrophyName.Should().Be("Aureate Trophy");
+        s.TrophyName.Should().Be("Gold Trophy");
         s.MagicName.Should().Be("Wrath of the Ancients");
     }
 
@@ -899,7 +899,7 @@ public class GauntletServiceTests
         var b = new Bundle();
         var playerId = Guid.NewGuid();
         var settled = SettledEvent();
-        var entry = GauntletEntry.Create(settled.Id, playerId, GauntletLeague.Whelpling);
+        var entry = GauntletEntry.Create(settled.Id, playerId, GauntletLeague.Warden);
         entry.SetRank(750); // beyond PrizeRankCount → no band
         b.Events.Setup(r => r.GetMostRecentSettledAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(settled);

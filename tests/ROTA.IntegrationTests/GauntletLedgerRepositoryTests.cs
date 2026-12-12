@@ -226,15 +226,15 @@ public class GauntletLedgerRepositoryTests : IAsyncLifetime
         await using var db1 = NewDbContext();
         var repo = new GauntletEntryRepository(db1);
 
-        var first = await repo.UpsertAsync(GauntletEntry.Create(eventId, playerId, GauntletLeague.Whelpling));
+        var first = await repo.UpsertAsync(GauntletEntry.Create(eventId, playerId, GauntletLeague.Warden));
 
         // Second "join" supplies a DIFFERENT league (as if level changed) — must be ignored.
         await using var db2 = NewDbContext();
         var repo2 = new GauntletEntryRepository(db2);
-        var second = await repo2.UpsertAsync(GauntletEntry.Create(eventId, playerId, GauntletLeague.Dragon));
+        var second = await repo2.UpsertAsync(GauntletEntry.Create(eventId, playerId, GauntletLeague.Vanguard));
 
         second.Id.Should().Be(first.Id, "the same (event, player) entry must be returned");
-        second.League.Should().Be(GauntletLeague.Whelpling, "league is locked at first join");
+        second.League.Should().Be(GauntletLeague.Warden, "league is locked at first join");
 
         await using var readDb = NewDbContext();
         var count = await readDb.GauntletEntries.CountAsync(e => e.GauntletEventId == eventId && e.PlayerId == playerId);

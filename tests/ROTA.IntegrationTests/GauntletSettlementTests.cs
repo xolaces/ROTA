@@ -148,10 +148,10 @@ public class GauntletSettlementTests : IAsyncLifetime
     {
         var eventId = await SeedClosedEventAsync();
         var now = DateTimeOffset.UtcNow;
-        // One Whelpling league: scores descending → ranks 1, 2, 500-equivalent.
-        var rank1 = await SeedEntryAsync(eventId, GauntletLeague.Whelpling, 1000, now);
-        var rank2 = await SeedEntryAsync(eventId, GauntletLeague.Whelpling,  900, now);
-        var rank3 = await SeedEntryAsync(eventId, GauntletLeague.Whelpling,  800, now);
+        // One Warden league: scores descending → ranks 1, 2, 500-equivalent.
+        var rank1 = await SeedEntryAsync(eventId, GauntletLeague.Warden, 1000, now);
+        var rank2 = await SeedEntryAsync(eventId, GauntletLeague.Warden,  900, now);
+        var rank3 = await SeedEntryAsync(eventId, GauntletLeague.Warden,  800, now);
 
         await using (var db = NewDbContext())
         {
@@ -160,14 +160,14 @@ public class GauntletSettlementTests : IAsyncLifetime
             result.Success.Should().BeTrue();
         }
 
-        // Rank 1 → 50 tokens + 10 pitchfork + Aureate trophy + the Sovereign's Tithe-Mark.
+        // Rank 1 → 50 tokens + 10 pitchfork + Gold trophy + the Sovereign's Tithe-Mark.
         (await TokenBalanceAsync(rank1)).Should().Be(50);
         (await PitchforkBalanceAsync(rank1)).Should().Be(10);
         (await TrophyCountAsync(rank1)).Should().Be(1);
         (await GearQuantityAsync(rank1, "gear_sovereign_tithe")).Should().Be(1, "the Tithe-Mark is the placement prize (owner, 2026-09-12)");
         (await GearQuantityAsync(rank2, "gear_sovereign_tithe")).Should().Be(0, "only rank 1 pays it");
 
-        // Ranks 2 & 3 fall in the 2–10 band → 25 tokens + 5 pitchfork + Argent trophy.
+        // Ranks 2 & 3 fall in the 2–10 band → 25 tokens + 5 pitchfork + Silver trophy.
         (await TokenBalanceAsync(rank2)).Should().Be(25);
         (await PitchforkBalanceAsync(rank2)).Should().Be(5);
         (await TrophyCountAsync(rank2)).Should().Be(1);
@@ -181,8 +181,8 @@ public class GauntletSettlementTests : IAsyncLifetime
     {
         var eventId = await SeedClosedEventAsync();
         var now = DateTimeOffset.UtcNow;
-        var rank1 = await SeedEntryAsync(eventId, GauntletLeague.Whelpling, 1000, now);
-        var rank2 = await SeedEntryAsync(eventId, GauntletLeague.Whelpling,  900, now);
+        var rank1 = await SeedEntryAsync(eventId, GauntletLeague.Warden, 1000, now);
+        var rank2 = await SeedEntryAsync(eventId, GauntletLeague.Warden,  900, now);
 
         // First settle.
         await using (var db = NewDbContext())
@@ -221,7 +221,7 @@ public class GauntletSettlementTests : IAsyncLifetime
     {
         var eventId = await SeedClosedEventAsync();
         var now = DateTimeOffset.UtcNow;
-        var rank1 = await SeedEntryAsync(eventId, GauntletLeague.Whelpling, 1000, now);
+        var rank1 = await SeedEntryAsync(eventId, GauntletLeague.Warden, 1000, now);
 
         await using (var db = NewDbContext())
             (await BuildAdmin(db, Content()).SettleEventAsync(eventId)).Success.Should().BeTrue();
@@ -300,17 +300,17 @@ public class GauntletSettlementTests : IAsyncLifetime
         var eventId = await SeedClosedEventAsync();
         var now = DateTimeOffset.UtcNow;
         // One rank-1 in each of the 3 leagues (each is its own partition).
-        var whelp = await SeedEntryAsync(eventId, GauntletLeague.Whelpling, 500, now);
-        var wyrm  = await SeedEntryAsync(eventId, GauntletLeague.Wyrm,      500, now);
-        var dragon= await SeedEntryAsync(eventId, GauntletLeague.Dragon,    500, now);
-        // A second, lower-scoring Wyrm entry so Wyrm's rank-1 is genuinely a per-league #1.
-        var wyrm2 = await SeedEntryAsync(eventId, GauntletLeague.Wyrm,      100, now);
+        var whelp = await SeedEntryAsync(eventId, GauntletLeague.Warden, 500, now);
+        var wyrm  = await SeedEntryAsync(eventId, GauntletLeague.Sentinel,      500, now);
+        var dragon= await SeedEntryAsync(eventId, GauntletLeague.Vanguard,    500, now);
+        // A second, lower-scoring Sentinel entry so Sentinel's rank-1 is genuinely a per-league #1.
+        var wyrm2 = await SeedEntryAsync(eventId, GauntletLeague.Sentinel,      100, now);
 
         await using (var db = NewDbContext())
         {
             var result = await BuildAdmin(db, Content()).SettleEventAsync(eventId);
             result.Success.Should().BeTrue();
-            result.Settlement!.TrophiesGranted.Should().Be(4, "3 rank-1 Aureate + 1 rank-2 Argent (the second Wyrm)");
+            result.Settlement!.TrophiesGranted.Should().Be(4, "3 rank-1 Gold + 1 rank-2 Silver (the second Sentinel)");
         }
 
         // Every league's rank-1 received the rank-1 band: 50 tokens + 10 pitchfork + a trophy.
@@ -320,7 +320,7 @@ public class GauntletSettlementTests : IAsyncLifetime
             (await PitchforkBalanceAsync(p)).Should().Be(10);
             (await TrophyCountAsync(p)).Should().Be(1);
         }
-        // The second Wyrm entry is rank 2 → 25 tokens (proves the first Wyrm was a true per-league #1).
+        // The second Sentinel entry is rank 2 → 25 tokens (proves the first Sentinel was a true per-league #1).
         (await TokenBalanceAsync(wyrm2)).Should().Be(25);
     }
 
@@ -367,7 +367,7 @@ public class GauntletSettlementTests : IAsyncLifetime
     public async Task Sweep_ClosesAndSettles_AnActiveEventWhoseClockHasRunOut()
     {
         var eventId = await SeedExpiredActiveEventAsync();
-        var winner  = await SeedEntryAsync(eventId, GauntletLeague.Whelpling, 5_000, DateTimeOffset.UtcNow);
+        var winner  = await SeedEntryAsync(eventId, GauntletLeague.Warden, 5_000, DateTimeOffset.UtcNow);
 
         await using var db = NewDbContext();
         var settled = await BuildAdmin(db, Content()).CloseAndSettleDueEventsAsync();
@@ -400,7 +400,7 @@ public class GauntletSettlementTests : IAsyncLifetime
         // Half-finished manual settlement strands the prizes exactly as completely as a clock nobody
         // was watching, so Closed is swept too — not only expired-Active.
         var eventId = await SeedClosedEventAsync();
-        var winner  = await SeedEntryAsync(eventId, GauntletLeague.Whelpling, 5_000, DateTimeOffset.UtcNow);
+        var winner  = await SeedEntryAsync(eventId, GauntletLeague.Warden, 5_000, DateTimeOffset.UtcNow);
 
         await using var db = NewDbContext();
         var settled = await BuildAdmin(db, Content()).CloseAndSettleDueEventsAsync();
@@ -414,7 +414,7 @@ public class GauntletSettlementTests : IAsyncLifetime
     public async Task SweepingTwice_PaysOnce()
     {
         var eventId = await SeedExpiredActiveEventAsync();
-        var winner  = await SeedEntryAsync(eventId, GauntletLeague.Whelpling, 5_000, DateTimeOffset.UtcNow);
+        var winner  = await SeedEntryAsync(eventId, GauntletLeague.Warden, 5_000, DateTimeOffset.UtcNow);
 
         await using (var first = NewDbContext())
             (await BuildAdmin(first, Content()).CloseAndSettleDueEventsAsync()).Should().Be(1);

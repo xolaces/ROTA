@@ -343,17 +343,17 @@ Impl `MasteryDefinitionProvider` (`src/ROTA.Infrastructure/Services/`).
 ### Enums (`src/ROTA.Domain/Enums/`)
 | Enum | Values |
 |------|--------|
-| `GauntletLeague` | `Whelpling` (L1–1999), `Wyrm` (L2000–9999), `Dragon` (L10000+) |
+| `GauntletLeague` | `Warden` (L1–1999), `Sentinel` (L2000–9999), `Vanguard` (L10000+) |
 | `GauntletEventState` | `Scheduled, Active, Closed, Settled` |
 | `GauntletRewardKind` | `Tokens, Pitchfork, Trophy, Magic` |
-| `GauntletTrophyTier` | `Aureate` (+25%), `Argent` (+10%), `Bronzed` (+5%) |
+| `GauntletTrophyTier` | `Gold` (+25%), `Silver` (+10%), `Bronze` (+5%) |
 | `GauntletCurrency` | `Token, Pitchfork` — currency-ledger discriminator |
 | `GauntletCurrencyTransactionType` | `RankReward, RaidDefeatReward, ShopPurchase, GemPurchase` |
 | `StrikeTransactionType` | `RaidDefeat, GemPurchase, HitSpend, SpecialRaidDrop` |
 
 ### Config — `GauntletConfig` (`src/ROTA.Application/Configuration/GauntletConfig.cs`)
-`IOptions<GauntletConfig>`, bound from appsettings `"GauntletConfig"`. LeagueBounds (Whelpling 1–1999 /
-Wyrm 2000–9999 / Dragon 10000–`NoMaxLevel`), MinEntryLevel 20, PrizeRankCount 500, LeaderboardPageSize 200,
+`IOptions<GauntletConfig>`, bound from appsettings `"GauntletConfig"`. LeagueBounds (Warden 1–1999 /
+Sentinel 2000–9999 / Vanguard 10000–`NoMaxLevel`), MinEntryLevel 20, PrizeRankCount 500, LeaderboardPageSize 200,
 ScoreSnapshotSeconds 60, StrikeRatePerSize {Small 1, Medium 5, Large 20}, StrikesPerDefeat 10.
 `NoMaxLevel = int.MaxValue` is the open-ended-top-league sentinel.
 

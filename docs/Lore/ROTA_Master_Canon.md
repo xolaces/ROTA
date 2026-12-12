@@ -254,23 +254,23 @@ A handful developed deeply, spanning the Orders. Not all are Old Guard-relevant;
 
 ### The Sunken Leviathan — *Order II, Primordial* (existing canon, deepened)
 A primordial of the Drowned Coast, older than the Sundering that drowned its hunting grounds. It is **not** an Ancient-thing and serves no primal force — it is simply the largest living creature in Aldenmor, a coiled mountain of armor-scale and sounding-flesh that was here long before mortals learned to fear the water. When the southern coast fell into the sea, the Leviathan inherited a kingdom of ruins and has slept in them ever since, surfacing only when the deep is disturbed. *The Old Guard fought it once, in a Named Campaign that cost a generation of champions and ended not in a kill but in a truce of exhaustion.* It was never slain. It was *let be.*
-**Yields:** Leviathan sounding-horn, armor-scale, the cold oil of its lamps. (Trophy tier: **Aureate.**)
+**Yields:** Leviathan sounding-horn, armor-scale, the cold oil of its lamps. (Trophy tier: **Gold.**)
 
 ### Gorehowl, the Unfinished Herald — *Order II, Swollen* (existing canon, recast)
 A warlord swollen by the Essence of his own endless butchery until he stands at the threshold of becoming the Herald of Wrath — and never tips over, because some last splinter of the man refuses to dissolve. He is more terrible for it: a Great Horror that is *almost* a force of nature, fighting to stay a person while everything in him burns toward Wrath. He does not lead an army anymore. He *is* the battle.
-**Yields:** war-axe fragments still warm to the touch, blood that will not cool. (Trophy tier: **Aureate.**)
+**Yields:** war-axe fragments still warm to the touch, blood that will not cool. (Trophy tier: **Gold.**)
 
 ### The Mire-Brood — *Order III, native* (new)
 Swamp-horrors of the Drowned Coast shallows — pale, many-limbed, egg-bound things that nest in the flooded ruins the Leviathan ignores. They have no significance, no master, no intelligence beyond hunger and territory. They are simply what fills a drowned land. They breed in numbers and are most dangerous in the dark. Every fighter who works the Drowned Coast knows the smell of a Brood-nest before they see it.
-**Yields:** **mire-ichor** (a crafting reagent — see *The Armory*), brood-chitin, the luminous sacs they use to lure prey. (Trophy tier: **Bronzed.**)
+**Yields:** **mire-ichor** (a crafting reagent — see *The Armory*), brood-chitin, the luminous sacs they use to lure prey. (Trophy tier: **Bronze.**)
 
 ### The Ashen Stag — *Order III, native apex* (new)
 The great predator of the Ironspine high country — not a deer but a thing that wears antlers, grey as cold ash, tall as a mounted rider, silent on scree where nothing should move silently. It is solitary, territorial, and patient, and it has killed more lone Old Guard scouts over the Ages than any Great Horror. There is nothing cosmological about it. It is just the most dangerous *animal* in the mountains, and the Heartmarch hunters who bring one down are remembered by name.
-**Yields:** ash-antler, the grey hide, the heart-tendon prized by bowyers. (Trophy tier: **Argent.**)
+**Yields:** ash-antler, the grey hide, the heart-tendon prized by bowyers. (Trophy tier: **Silver.**)
 
 ### The Iron Colossus — *Order IV, Wrought* (existing canon, clarified)
 See *The Iron Colossus*. A masterless Old Guard war-construct still executing its final standing order. Not corrupted — *abandoned.* It guards a ground whose strategic value died with the Age of Dawn, and it will let nothing approach, because the counter-sign that would stand it down is known to no living mouth. Fighting it is less a battle than an argument with a dead general.
-**Yields:** sigil-plate, a fragment of its commanding core. (Trophy tier: **Aureate.**)
+**Yields:** sigil-plate, a fragment of its commanding core. (Trophy tier: **Gold.**)
 
 ### The Glutbound — *Awakening-Touched overlay* (new — the renewable layer)
 Not a species. A **condition.** When ambient Essence rises high enough in a region, ordinary beasts begin to swell — bones lengthening, amber light weeping from the seams of them, hunger sharpening into something that no longer needs to eat to keep killing. A Glutbound wolf, a Glutbound brood, a Glutbound stag: each is its base creature plus the rot of too much Awakening. They are the visible sign that the tide is rising. **This is the template for endless future variants** — any Order III or IV creature can be issued a Glutbound form, scaling with the Awakening meter, as ongoing content. (See *The Escalation Engine*.)
@@ -295,7 +295,7 @@ This means content can be released as *the tide rising* rather than as disconnec
 
 The Gauntlet was founded by the Old Guard in the middle period of the Age of Quiet, after the Sundering and before the Order's collapse — built in recognition of a problem the Order faced: mortal wars are irregular, and the Ancients' dormancy was being sustained by the world's quiet. The Gauntlet was a mechanism to ensure that concentrated Awakening Essence continued to be generated regardless of whether the kingdoms were at war or at peace. A recurring tournament that could be relied upon to produce the kind of escalating, increasingly skilled combat that produces genuine Essence accumulation.
 
-The trophies — Aureate, Argent, Bronzed — were made from metals provided as founding materials by the Order's charter. The Aureate Trophy carries a trace of the Ancient Hoard's recognition; to win it is to be acknowledged by the Ancient of accumulation as the greatest accumulator of power in a given cycle. This is not metaphor. The trophies still carry that trace. It is why they grant the legion-power bonuses they grant.
+The trophies — Gold, Silver, Bronze — were made from metals provided as founding materials by the Order's charter. The Gold Trophy carries a trace of the Ancient Hoard's recognition; to win it is to be acknowledged by the Ancient of accumulation as the greatest accumulator of power in a given cycle. This is not metaphor. The trophies still carry that trace. It is why they grant the legion-power bonuses they grant.
 
 The draconic hierarchy of Gauntlet bosses is structural, not incidental.
 
@@ -391,7 +391,7 @@ The Old Guard's economy was gold-heavy for a practical reason the kingdoms of th
 
 ## XIX. THE ARMORY — TEN ITEMS
 
-Curated, full flavor, stats-ready hooks. Deliberately spread across every source: native trophies, Old Guard relics, a pre-Old Guard mystery, an Awakening drop, mundane-but-mythic gear, a Gauntlet reward, and one thread that brushes the Pano mystery without resolving it. Rarity uses the established colour tiers (White → Blue → Purple → Orange); trophies also carry a trophy tier (Aureate / Argent / Bronzed). **All stat hooks are [ADJUSTABLE]** — they're starting points for whoever owns the combat math.
+Curated, full flavor, stats-ready hooks. Deliberately spread across every source: native trophies, Old Guard relics, a pre-Old Guard mystery, an Awakening drop, mundane-but-mythic gear, a Gauntlet reward, and one thread that brushes the Pano mystery without resolving it. Rarity uses the established colour tiers (White → Blue → Purple → Orange); trophies also carry a trophy tier (Gold / Silver / Bronze). **All stat hooks are [ADJUSTABLE]** — they're starting points for whoever owns the combat math.
 
 ---
 
@@ -405,7 +405,7 @@ Curated, full flavor, stats-ready hooks. Deliberately spread across every source
 *Hook: enables or empowers binding/suppression effects; minor bonus to abilities that lock, root, or seal. Resonates faintly near Kronarch's prison — flavor flag for a quest hook.*
 *Lore: the craft that sealed Kronarch in the Ironspine. That an unaccounted Stylus exists in the Age of Quiet should worry someone.*
 
-**3. Sounding-Horn of the Sunken Leviathan** — *Trophy / consumable-charged · Orange · Aureate trophy · Order II*
+**3. Sounding-Horn of the Sunken Leviathan** — *Trophy / consumable-charged · Orange · Gold trophy · Order II*
 > Cut from a Primordial that was never killed, only out-waited. It still holds one note. The Old Guard who took it never agreed on what the note *does* — only that the sea answered, the one time it was sounded.
 *Hook: single-charge AoE on a long cooldown; thematically a summon/lure/quake. Powerful, scarce, irreplaceable — there is no second Leviathan.*
 *Lore: spoil of a Named Campaign that ended in a truce of exhaustion, not a victory. Carrying it is carrying an unpaid debt.*
@@ -435,12 +435,12 @@ Curated, full flavor, stats-ready hooks. Deliberately spread across every source
 *Hook: leave its effect *unrevealed* at first — a relic the player holds long before it does anything, with effects that unlock through a deep quest chain. A slow-burn mystery item.*
 *Lore: the deep-time layer. Proof that Aldenmor had inhabitants and powers before even the Age of Dawn — a door First Canon left closed, here given a doorknob and nothing more.*
 
-**9. Ash-Antler Greatbow** — *Weapon (bow) · Purple · Argent trophy · Order III*
+**9. Ash-Antler Greatbow** — *Weapon (bow) · Purple · Silver trophy · Order III*
 > Strung on the heart-tendon of an Ashen Stag, tipped with its own grey antler. The Heartmarch hunters say a Stag-bow never loses the silence of the thing it was made from — that arrows loosed from it arrive before the sound does.
 *Hook: ranged weapon with a stealth/first-strike bonus; bonus damage on opening shots or against unaware targets. A clean, beloved mid-tier weapon from a purely mundane kill.*
 *Lore: a trophy of skill, not magic. The Ashen Stag has no cosmic weight — which is the point. The best gear isn't always carved from a god.*
 
-**10. Colossus-Core Shard** — *Upgrade component / off-hand · Orange · Aureate trophy · Order IV*
+**10. Colossus-Core Shard** — *Upgrade component / off-hand · Orange · Gold trophy · Order IV*
 > Pried from the commanding core of an Old Guard war-construct that never stood down. It still pulses with the last order it was given, a single fixed intent with no one left to amend it: *hold.* Set into gear, it lends that obstinacy to the wearer.
 *Hook: defensive component — flat damage reduction, or a stand-your-ground / immovable effect; punishes the wearer slightly for retreating, mirroring the construct's refusal to yield ground.*
 *Lore: salvage from the Iron Colossus. It is loyal, in the way a closed door is loyal. It does not know the war is over either.*

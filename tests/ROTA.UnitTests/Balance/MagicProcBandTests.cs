@@ -171,7 +171,7 @@ public class MagicProcBandTests
     }
 
     /// <summary>
-    /// Owner decision: Smite and Blessing of Might are the pinnacle pair, so nothing may out-value
+    /// Owner decision: Daybreak and Blessing of Might are the pinnacle pair, so nothing may out-value
     /// them. Pinning it here means a later content pass cannot quietly demote them by adding a
     /// stronger Orange.
     /// </summary>

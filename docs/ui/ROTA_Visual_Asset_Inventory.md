@@ -72,10 +72,10 @@ first and the rest is tinting/recoloring:
 | magic_lesser_poison | Lesser Poison | White | Damage — weak venom |
 | magic_poison | Poison | Green | Damage — reliable venom |
 | magic_greater_poison | Greater Poison | Blue | Damage — potent venom |
-| magic_smite | Smite | Blue | Damage — divine strike |
+| magic_smite | Daybreak | Blue | Damage — divine strike |
 | magic_blessing_of_might | Blessing of Might | Blue | Damage — empowering boon |
 | magic_impending_doom | Impending Doom | Purple | Damage — catastrophic curse (Nightmare) |
-| magic_expose_weakness | Expose Weakness | Green | Crit — flat crit chance |
+| magic_expose_weakness | First Light | Green | Crit — flat crit chance |
 | magic_midas_touch | Midas Touch | Green | Gold — +gold proc |
 | magic_kindling | Kindling | White | Leveling — 2× XP proc |
 | magic_pinnacle_5000 | Luminary's Echo | Orange | Inert pinnacle placeholder (L5000) |
@@ -123,9 +123,9 @@ first and the rest is tinting/recoloring:
 | gauntlet_stage_5 | Ancient Wyrm | Orange | Ladder boss 5 |
 | gauntlet_stage_6 | Dragon Sovereign | Orange | Ladder boss 6 |
 | gauntlet_generic_mob | Formula-Extended Opponent | Orange | Reusable dragon for stages 7–250 |
-| trophy_aureate | Aureate Trophy | Orange | Top trophy (+25% Legion Power) |
-| trophy_argent | Argent Trophy | Blue | Mid trophy (+10% Legion Power) |
-| trophy_bronzed | Bronzed Trophy | White | Entry trophy (+5% Legion Power) |
+| trophy_aureate | Gold Trophy | Orange | Top trophy (+25% Legion Power) |
+| trophy_argent | Silver Trophy | Blue | Mid trophy (+10% Legion Power) |
+| trophy_bronzed | Bronze Trophy | White | Entry trophy (+5% Legion Power) |
 | currency_token | Gauntlet Token | — | Primary Gauntlet shop currency |
 | currency_strike | Strike | — | Gauntlet attack-action currency |
 | currency_pitchfork | Pitchfork | — | Premium Gauntlet currency |

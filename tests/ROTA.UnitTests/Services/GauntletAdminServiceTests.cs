@@ -168,9 +168,9 @@ public class GauntletAdminServiceTests
         b.Entries.Setup(e => e.GetForEventAsync(prior.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<GauntletEntry>
             {
-                RankedEntry(prior.Id, rank1, GauntletLeague.Whelpling, 1),
-                RankedEntry(prior.Id, rank2, GauntletLeague.Whelpling, 2),
-                GauntletEntry.Create(prior.Id, unranked, GauntletLeague.Whelpling), // LastRank null
+                RankedEntry(prior.Id, rank1, GauntletLeague.Warden, 1),
+                RankedEntry(prior.Id, rank2, GauntletLeague.Warden, 2),
+                GauntletEntry.Create(prior.Id, unranked, GauntletLeague.Warden), // LastRank null
             });
         // No existing grants on the new event.
         b.EventMagics.Setup(m => m.FindAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
@@ -199,7 +199,7 @@ public class GauntletAdminServiceTests
         var rank1 = Guid.NewGuid();
         b.Events.Setup(r => r.GetMostRecentSettledAsync(GauntletEventKind.Neck, It.IsAny<CancellationToken>())).ReturnsAsync(prior);
         b.Entries.Setup(e => e.GetForEventAsync(prior.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(prior.Id, rank1, GauntletLeague.Whelpling, 1) });
+            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(prior.Id, rank1, GauntletLeague.Warden, 1) });
         // The grant ALREADY exists on the new event → the pre-check short-circuits.
         b.EventMagics.Setup(m => m.FindAsync(rank1, It.IsAny<Guid>(), "magic_wrath_of_the_ancients", It.IsAny<CancellationToken>()))
             .ReturnsAsync(PlayerEventMagic.Create(rank1, Guid.NewGuid(), "magic_wrath_of_the_ancients"));
@@ -333,18 +333,18 @@ public class GauntletAdminServiceTests
     }
 
     [Fact]
-    public async Task Settle_Rank1_GrantsTokensPitchforkAndAureateTrophy()
+    public async Task Settle_Rank1_GrantsTokensPitchforkAndGoldTrophy()
     {
         var b  = new Bundle();
         var ev = EventInState(GauntletEventState.Closed);
         var player = Guid.NewGuid();
         b.Events.Setup(r => r.FindByIdAsync(ev.Id, It.IsAny<CancellationToken>())).ReturnsAsync(ev);
         b.Entries.Setup(e => e.GetForEventAsync(ev.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(ev.Id, player, GauntletLeague.Whelpling, 1) });
+            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(ev.Id, player, GauntletLeague.Warden, 1) });
 
         var result = await b.Build().SettleEventAsync(ev.Id);
 
-        // 50 Tokens, 10 Pitchfork, Aureate trophy — band rank 1.
+        // 50 Tokens, 10 Pitchfork, Gold trophy — band rank 1.
         b.Currency.Verify(c => c.CreateAsync(It.Is<GauntletCurrencyTransaction>(
             t => t.Currency == GauntletCurrency.Token && t.Amount == 50
               && t.TransactionType == GauntletCurrencyTransactionType.RankReward
@@ -363,14 +363,14 @@ public class GauntletAdminServiceTests
     [Theory]
     [InlineData(2)]
     [InlineData(10)]
-    public async Task Settle_Ranks2To10_GrantTokensPitchforkAndArgentTrophy(int rank)
+    public async Task Settle_Ranks2To10_GrantTokensPitchforkAndSilverTrophy(int rank)
     {
         var b  = new Bundle();
         var ev = EventInState(GauntletEventState.Closed);
         var player = Guid.NewGuid();
         b.Events.Setup(r => r.FindByIdAsync(ev.Id, It.IsAny<CancellationToken>())).ReturnsAsync(ev);
         b.Entries.Setup(e => e.GetForEventAsync(ev.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(ev.Id, player, GauntletLeague.Wyrm, rank) });
+            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(ev.Id, player, GauntletLeague.Sentinel, rank) });
 
         await b.Build().SettleEventAsync(ev.Id);
 
@@ -379,18 +379,18 @@ public class GauntletAdminServiceTests
         b.Currency.Verify(c => c.CreateAsync(It.Is<GauntletCurrencyTransaction>(
             t => t.Currency == GauntletCurrency.Pitchfork && t.Amount == 5), It.IsAny<CancellationToken>()), Times.Once);
         b.Trophies.Verify(t => t.UpsertAsync(player, "trophy_argent", It.IsAny<CancellationToken>()), Times.Once,
-            "rank 10 is the upper edge of the 2–10 band → Argent trophy");
+            "rank 10 is the upper edge of the 2–10 band → Silver trophy");
     }
 
     [Fact]
-    public async Task Settle_Rank500_GrantsTokensAndBronzedTrophy_NoPitchfork()
+    public async Task Settle_Rank500_GrantsTokensAndBronzeTrophy_NoPitchfork()
     {
         var b  = new Bundle();
         var ev = EventInState(GauntletEventState.Closed);
         var player = Guid.NewGuid();
         b.Events.Setup(r => r.FindByIdAsync(ev.Id, It.IsAny<CancellationToken>())).ReturnsAsync(ev);
         b.Entries.Setup(e => e.GetForEventAsync(ev.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(ev.Id, player, GauntletLeague.Dragon, 500) });
+            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(ev.Id, player, GauntletLeague.Vanguard, 500) });
 
         var result = await b.Build().SettleEventAsync(ev.Id);
 
@@ -414,7 +414,7 @@ public class GauntletAdminServiceTests
         var player = Guid.NewGuid();
         b.Events.Setup(r => r.FindByIdAsync(ev.Id, It.IsAny<CancellationToken>())).ReturnsAsync(ev);
         b.Entries.Setup(e => e.GetForEventAsync(ev.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(ev.Id, player, GauntletLeague.Whelpling, rank) });
+            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(ev.Id, player, GauntletLeague.Warden, rank) });
 
         var result = await b.Build().SettleEventAsync(ev.Id);
 
@@ -431,9 +431,9 @@ public class GauntletAdminServiceTests
         var ev = EventInState(GauntletEventState.Closed);
         b.Events.Setup(r => r.FindByIdAsync(ev.Id, It.IsAny<CancellationToken>())).ReturnsAsync(ev);
 
-        var ranked    = RankedEntry(ev.Id, Guid.NewGuid(), GauntletLeague.Whelpling, 1);
-        var unranked  = GauntletEntry.Create(ev.Id, Guid.NewGuid(), GauntletLeague.Whelpling); // LastRank null
-        var beyond    = RankedEntry(ev.Id, Guid.NewGuid(), GauntletLeague.Whelpling, 501);      // > PrizeRankCount
+        var ranked    = RankedEntry(ev.Id, Guid.NewGuid(), GauntletLeague.Warden, 1);
+        var unranked  = GauntletEntry.Create(ev.Id, Guid.NewGuid(), GauntletLeague.Warden); // LastRank null
+        var beyond    = RankedEntry(ev.Id, Guid.NewGuid(), GauntletLeague.Warden, 501);      // > PrizeRankCount
         b.Entries.Setup(e => e.GetForEventAsync(ev.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<GauntletEntry> { ranked, unranked, beyond });
 
@@ -454,9 +454,9 @@ public class GauntletAdminServiceTests
         b.Entries.Setup(e => e.GetForEventAsync(ev.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<GauntletEntry>
             {
-                RankedEntry(ev.Id, p1, GauntletLeague.Whelpling, 1),
-                RankedEntry(ev.Id, p2, GauntletLeague.Wyrm,      1),
-                RankedEntry(ev.Id, p3, GauntletLeague.Dragon,    1),
+                RankedEntry(ev.Id, p1, GauntletLeague.Warden, 1),
+                RankedEntry(ev.Id, p2, GauntletLeague.Sentinel,      1),
+                RankedEntry(ev.Id, p3, GauntletLeague.Vanguard,    1),
             });
 
         var result = await b.Build().SettleEventAsync(ev.Id);
@@ -479,7 +479,7 @@ public class GauntletAdminServiceTests
         var player = Guid.NewGuid();
         b.Events.Setup(r => r.FindByIdAsync(ev.Id, It.IsAny<CancellationToken>())).ReturnsAsync(ev);
         b.Entries.Setup(e => e.GetForEventAsync(ev.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(ev.Id, player, GauntletLeague.Whelpling, 1) });
+            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(ev.Id, player, GauntletLeague.Warden, 1) });
         // The token reference is reported as already present.
         b.Currency.Setup(c => c.ReferenceExistsAsync(
                 player, GauntletCurrency.Token, GauntletCurrencyTransactionType.RankReward,
@@ -549,7 +549,7 @@ public class GauntletAdminServiceTests
         var player = Guid.NewGuid();
         b.Events.Setup(r => r.FindByIdAsync(ev.Id, It.IsAny<CancellationToken>())).ReturnsAsync(ev);
         b.Entries.Setup(e => e.GetForEventAsync(ev.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(ev.Id, player, GauntletLeague.Whelpling, 1) });
+            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(ev.Id, player, GauntletLeague.Warden, 1) });
 
         await b.Build().SettleEventAsync(ev.Id);
 
@@ -567,7 +567,7 @@ public class GauntletAdminServiceTests
         var player = Guid.NewGuid();
         b.Events.Setup(r => r.FindByIdAsync(ev.Id, It.IsAny<CancellationToken>())).ReturnsAsync(ev);
         b.Entries.Setup(e => e.GetForEventAsync(ev.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(ev.Id, player, GauntletLeague.Whelpling, 1) });
+            .ReturnsAsync(new List<GauntletEntry> { RankedEntry(ev.Id, player, GauntletLeague.Warden, 1) });
 
         var result = await b.Build().SettleEventAsync(ev.Id);
 

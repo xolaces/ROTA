@@ -1,7 +1,7 @@
 # System 24 — Gauntlet Event Experience (DotD parity) — IN PROGRESS (T76)
 
 **Status:** S1 FOUNDATION BUILT 2026-06-10 (see §6). Plan originally written same day at owner
-request. Source of truth for DotD mechanics: `docs/research/dotd-wiki/_clean/Gauntlet.txt`.
+request. DotD research notes are kept offline, not in the repo.
 Builds ON TOP of System 16.
 
 ## 0. OWNER DECISIONS — LOCKED 2026-06-10
@@ -65,15 +65,15 @@ From the wiki capture:
 2. **Strike loop:** players spend Gauntlet Strikes on Gauntlet Raids; **each raid defeated
    grants 10 Strikes + 1 Gauntlet Token** — the event self-refuels and snowballs for active
    players. Tokens spend in the Gauntlet Shop.
-3. **3 leagues by level** (Whelpling / Wyrm / Dragon) — ROTA already mirrors this (by
+3. **3 leagues by level** — ROTA already mirrors this (by
    convergence tier). **Top 500 per league win prizes.**
 4. **Prize ladder with steep, banded prestige:**
    - Rank-1 exclusive magic (SMITE) + rank 2–10 magic (Blessing of Mathala) — proc magics whose
-     damage SCALES WITH TROPHIES OWNED (Aureate +100%/Argent +40%/Bronzed +10% on SMITE), and
+     damage SCALES WITH TROPHIES OWNED (top trophy +100%, second +40%, third +10%), and
      which are **removed each time the next Gauntlet is summoned** (you must defend your rank).
    - Rank gear bands: 1 / 2–10 / 11–50 / 51–100 / 101–200 (Gorgets/Bands — Atk/Def/Per % of
      base + flat + legion-power passive), also removed on next summon.
-   - **Permanent trophies** at rank thresholds: Aureate (top 1), Argent (top 10), Bronzed
+   - **Permanent trophies** at rank thresholds: Gold (top 1), Silver (top 10), Bronze
      (top 500) — legion-power boosts, max 1 each, kept forever. The trophy is the durable
      prestige; the magic/gear is the seasonal crown.
    - Top-500 token bonus table (Pitchforks/Tokens: 10/50 → rank 1 … 1/5 → rank 500).

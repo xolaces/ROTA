@@ -38,7 +38,7 @@ public class GauntletEntryResponse
     public Guid Id { get; init; }
     public Guid GauntletEventId { get; init; }
     public Guid PlayerId { get; init; }
-    /// <summary>League name (Whelpling/Wyrm/Dragon/Ancient) — locked at first join.</summary>
+    /// <summary>League name (Warden/Sentinel/Vanguard/Ancient) — locked at first join.</summary>
     public string League { get; init; } = string.Empty;
     public long Score { get; init; }
     /// <summary>T76 — highest ladder stage defeated this event (the primary ranking metric).</summary>
@@ -242,7 +242,7 @@ public class GauntletLadderResponse
 /// </summary>
 public class GauntletLeaderboardResponse
 {
-    /// <summary>League name (Whelpling/Wyrm/Dragon) the board is scoped to.</summary>
+    /// <summary>League name (Warden/Sentinel/Vanguard) the board is scoped to.</summary>
     public string League { get; init; } = string.Empty;
 
     /// <summary>Top <c>LeaderboardPageSize</c> entries for the league, ordered by snapshot rank ASC.</summary>
@@ -400,7 +400,7 @@ public class GauntletPlayerSettlementResponse
     public int RunNumber { get; init; }
     public DateTimeOffset? SettledAt { get; init; }
 
-    /// <summary>League name (Whelpling/Wyrm/Dragon/Ancient) the caller competed in.</summary>
+    /// <summary>League name (Warden/Sentinel/Vanguard/Ancient) the caller competed in.</summary>
     public string League { get; init; } = string.Empty;
     /// <summary>Final snapshot rank within the league (null only if settlement never ranked the entry).</summary>
     public int? FinalRank { get; init; }

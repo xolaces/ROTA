@@ -48,6 +48,6 @@ public enum RaidTag
     /// <summary>Massed mortal armies — what Kronarch marshalled, and what is left of it.</summary>
     Legion    = 8,
 
-    /// <summary>The Gauntlet's own lineage: Whelpling, Wyrm, Dragon.</summary>
+    /// <summary>The Gauntlet's own lineage: the Dragon Sovereign's brood.</summary>
     Dragon    = 9,
 }

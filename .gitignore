@@ -120,10 +120,10 @@ $RECYCLE.BIN/
 
 # ----- MIGRATION SNAPSHOTS (keep these � they are source-controlled) -----
 # Do NOT add **/Migrations/ here
-# ----- DotD wiki research dump (raw saved HTML + Fandom asset/ad garbage, multi-MB) -----
-# Keep only the cleaned text under _clean/ if desired; never commit raw .htm or asset folders.
-docs/research/dotd-wiki/*.htm
-docs/research/dotd-wiki/*_files/
+# ----- DotD research: removed from history 2026-12-11, kept offline in the owner's archive -----
+# Never commit wiki copies or the research paper again.
+docs/research/dotd-wiki/
+dotdhistoryresearchpaper.pdf
 
 # Transient test result output
 .tmp-testresults/

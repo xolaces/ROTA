@@ -100,7 +100,7 @@ public class MagicServiceTests
     {
         var svc      = BuildService();
         var playerId = Guid.NewGuid();
-        var def      = MakeDef("magic_smite", "Smite");
+        var def      = MakeDef("magic_smite", "Daybreak");
         var owned    = MakeOwned(playerId, def.Id);
 
         svc.MagicRepo.Setup(r => r.GetOwnedAsync(playerId, It.IsAny<CancellationToken>()))
@@ -111,7 +111,7 @@ public class MagicServiceTests
 
         result.Should().HaveCount(1);
         result[0].MagicDefinitionId.Should().Be("magic_smite");
-        result[0].Name.Should().Be("Smite");
+        result[0].Name.Should().Be("Daybreak");
         result[0].EffectType.Should().Be("DamageProc");
         result[0].ProcChance.Should().BeApproximately(0.10, 0.001);
     }
@@ -154,7 +154,7 @@ public class MagicServiceTests
         var svc      = BuildService();
         var playerId = Guid.NewGuid();
 
-        var forSaleDef = MakeDef("magic_smite", "Smite");
+        var forSaleDef = MakeDef("magic_smite", "Daybreak");
         forSaleDef.GemPrice = 25;
         var dropOnlyDef = MakeDef("magic_impending_doom", "Impending Doom");
         dropOnlyDef.GemPrice = 0;  // not in gem shop (rank/drop-only)
@@ -399,7 +399,7 @@ public class MagicServiceTests
         svc.Defs.Setup(d => d.GetById("magic_smite")).Returns(new MagicDefinition
         {
             Id         = "magic_smite",
-            Name       = "Smite",
+            Name       = "Daybreak",
             EffectType = MagicEffectType.DamageProc,
             GemPrice   = 25,
         });

@@ -63,7 +63,7 @@ BAND = {
     "magic_last_lamp_wick":         ("Purple", 0.13),
     "magic_sunder":                 ("Purple", 0.12),
     "magic_impending_doom":         ("Purple", 0.11),
-    # ── Orange: Smite and Blessing of Might are the pinnacle pair (owner decision). ───────────
+    # ── Orange: Daybreak and Blessing of Might are the pinnacle pair (owner decision). ───────────
     "magic_smite":                  ("Orange", 0.18),
     "magic_blessing_of_might":      ("Orange", 0.17),
     "magic_kronarchs_last_order":   ("Orange", 0.15),

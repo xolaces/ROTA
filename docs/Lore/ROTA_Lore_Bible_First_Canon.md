@@ -184,7 +184,7 @@ His epithet is not exaggeration. He came within reach of ending the world. He st
 
 The Gauntlet was founded by the Old Guard in the middle period of the Age of Quiet, after the Sundering and before the Order's collapse — built in recognition of a problem the Order faced: mortal wars are irregular, and the Ancients' dormancy was being sustained by the world's quiet. The Gauntlet was a mechanism to ensure that concentrated Awakening Essence continued to be generated regardless of whether the kingdoms were at war or at peace. A recurring tournament that could be relied upon to produce the kind of escalating, increasingly skilled combat that produces genuine Essence accumulation.
 
-The trophies — Aureate, Argent, Bronzed — were made from metals provided as founding materials by the Order's charter. The Aureate Trophy carries a trace of the Ancient Hoard's recognition; to win it is to be acknowledged by the Ancient of accumulation as the greatest accumulator of power in a given cycle. This is not metaphor. The trophies still carry that trace. It is why they grant the legion-power bonuses they grant.
+The trophies — Gold, Silver, Bronze — were made from metals provided as founding materials by the Order's charter. The Gold Trophy carries a trace of the Ancient Hoard's recognition; to win it is to be acknowledged by the Ancient of accumulation as the greatest accumulator of power in a given cycle. This is not metaphor. The trophies still carry that trace. It is why they grant the legion-power bonuses they grant.
 
 The draconic hierarchy of Gauntlet bosses is structural, not incidental.
 

@@ -11,11 +11,11 @@ public class GauntletConfig
     // first join; the player's league is locked for the cycle.
     public Dictionary<string, LeagueBound> LeagueBounds { get; set; } = new()
     {
-        ["Whelpling"] = new LeagueBound { Min = 1,    Max = 999 },
-        ["Wyrm"]      = new LeagueBound { Min = 1000, Max = 2499 },
-        ["Dragon"]    = new LeagueBound { Min = 2500, Max = 4999 },
+        ["Warden"]   = new LeagueBound { Min = 1,    Max = 999 },
+        ["Sentinel"] = new LeagueBound { Min = 1000, Max = 2499 },
+        ["Vanguard"] = new LeagueBound { Min = 2500, Max = 4999 },
         // Ancient has no upper bound — int.MaxValue is the "no-max" sentinel.
-        ["Ancient"]   = new LeagueBound { Min = 5000, Max = NoMaxLevel },
+        ["Ancient"]  = new LeagueBound { Min = 5000, Max = NoMaxLevel },
     };
 
     // Sentinel for "no upper bound" on the top league.

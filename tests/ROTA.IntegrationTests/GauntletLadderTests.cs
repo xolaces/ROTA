@@ -188,7 +188,7 @@ public class GauntletLadderTests : IAsyncLifetime
     {
         var ev     = await SeedActiveEventAsync();
         var player = await SeedPlayerAtLevelAsync(50);
-        await JoinAsync(ev.Id, player.Id, GauntletLeague.Whelpling);
+        await JoinAsync(ev.Id, player.Id, GauntletLeague.Warden);
         await GrantStrikesAsync(player.Id, 100);
 
         // A big-HP stage so a single x1 hit does NOT defeat it (keeps the test about resolution+score).
@@ -243,7 +243,7 @@ public class GauntletLadderTests : IAsyncLifetime
     {
         var ev     = await SeedActiveEventAsync();
         var player = await SeedPlayerAtLevelAsync(50);
-        await JoinAsync(ev.Id, player.Id, GauntletLeague.Whelpling);
+        await JoinAsync(ev.Id, player.Id, GauntletLeague.Warden);
         await GrantStrikesAsync(player.Id, 100);
         var raid = await SeedGauntletStageAsync(ev.Id, player.Id, stage, maxHp: 1L);
 
@@ -269,7 +269,7 @@ public class GauntletLadderTests : IAsyncLifetime
     {
         var ev     = await SeedActiveEventAsync();
         var player = await SeedPlayerAtLevelAsync(50);
-        await JoinAsync(ev.Id, player.Id, GauntletLeague.Whelpling);
+        await JoinAsync(ev.Id, player.Id, GauntletLeague.Warden);
         await GrantStrikesAsync(player.Id, 100);
 
         // HP = 1 → a single x1 hit kills the stage → the Slice-5 per-defeat reward fires.
@@ -306,7 +306,7 @@ public class GauntletLadderTests : IAsyncLifetime
     {
         var ev     = await SeedActiveEventAsync();
         var player = await SeedPlayerAtLevelAsync(50);
-        await JoinAsync(ev.Id, player.Id, GauntletLeague.Whelpling);
+        await JoinAsync(ev.Id, player.Id, GauntletLeague.Warden);
 
         // A gauntlet ladder stage (Personal, owned by the player, event-stamped) — must NOT be listed.
         var gauntletRaid = await SeedGauntletStageAsync(ev.Id, player.Id, stage: 1, maxHp: 5000L);
@@ -342,7 +342,7 @@ public class GauntletLadderTests : IAsyncLifetime
     {
         var ev     = await SeedActiveEventAsync();
         var player = await SeedPlayerAtLevelAsync(50);
-        await JoinAsync(ev.Id, player.Id, GauntletLeague.Whelpling);
+        await JoinAsync(ev.Id, player.Id, GauntletLeague.Warden);
 
         GauntletLadderResponse first;
         using (var scope = _factory.Services.CreateScope())
@@ -404,7 +404,7 @@ public class GauntletLadderTests : IAsyncLifetime
     {
         var ev     = await SeedActiveEventAsync();
         var player = await SeedPlayerAtLevelAsync(50);
-        await JoinAsync(ev.Id, player.Id, GauntletLeague.Whelpling);
+        await JoinAsync(ev.Id, player.Id, GauntletLeague.Warden);
 
         const int concurrency = 8;
         var calls = Enumerable.Range(0, concurrency).Select(async _ =>
@@ -469,9 +469,9 @@ public class GauntletLadderTests : IAsyncLifetime
             prior.Activate();
             prior.Close();
             db.GauntletEvents.Add(prior);
-            var e1 = GauntletEntry.Create(prior.Id, rank1.Id, GauntletLeague.Whelpling);
+            var e1 = GauntletEntry.Create(prior.Id, rank1.Id, GauntletLeague.Warden);
             e1.AddScore(1000, DateTimeOffset.UtcNow); e1.SetRank(1);
-            var e2 = GauntletEntry.Create(prior.Id, rank2.Id, GauntletLeague.Whelpling);
+            var e2 = GauntletEntry.Create(prior.Id, rank2.Id, GauntletLeague.Warden);
             e2.AddScore(900, DateTimeOffset.UtcNow); e2.SetRank(2);
             db.GauntletEntries.AddRange(e1, e2);
             await db.SaveChangesAsync();

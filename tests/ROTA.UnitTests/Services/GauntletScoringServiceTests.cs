@@ -39,18 +39,18 @@ public class GauntletScoringServiceTests
             new() { Rank = 2, PlayerId = callerId,       DisplayName = "Caller", Score = 3000 },
         };
         b.Entries.Setup(r => r.GetLeaderboardPageAsync(
-                eventId, GauntletLeague.Wyrm, 200, It.IsAny<CancellationToken>()))
+                eventId, GauntletLeague.Sentinel, 200, It.IsAny<CancellationToken>()))
             .ReturnsAsync(rows);
         b.Entries.Setup(r => r.CountRankedAsync(
-                eventId, GauntletLeague.Wyrm, It.IsAny<CancellationToken>()))
+                eventId, GauntletLeague.Sentinel, It.IsAny<CancellationToken>()))
             .ReturnsAsync(42);
         b.Entries.Setup(r => r.GetRankAndScoreAsync(
-                eventId, callerId, GauntletLeague.Wyrm, It.IsAny<CancellationToken>()))
+                eventId, callerId, GauntletLeague.Sentinel, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new GauntletRankScore { Rank = 2, Score = 3000 });
 
-        var result = await b.Build().GetLeaderboardAsync(eventId, GauntletLeague.Wyrm, callerId);
+        var result = await b.Build().GetLeaderboardAsync(eventId, GauntletLeague.Sentinel, callerId);
 
-        result.League.Should().Be("Wyrm");
+        result.League.Should().Be("Sentinel");
         result.Entries.Should().HaveCount(2);
         result.Entries[0].Rank.Should().Be(1);
         result.Entries[0].DisplayName.Should().Be("Top");
@@ -72,10 +72,10 @@ public class GauntletScoringServiceTests
                 It.IsAny<Guid>(), It.IsAny<GauntletLeague>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(0);
 
-        await b.Build().GetLeaderboardAsync(eventId, GauntletLeague.Whelpling, Guid.NewGuid());
+        await b.Build().GetLeaderboardAsync(eventId, GauntletLeague.Warden, Guid.NewGuid());
 
         b.Entries.Verify(r => r.GetLeaderboardPageAsync(
-            eventId, GauntletLeague.Whelpling, 50, It.IsAny<CancellationToken>()), Times.Once);
+            eventId, GauntletLeague.Warden, 50, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public class GauntletScoringServiceTests
                 It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<GauntletLeague?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((GauntletRankScore?)null); // caller has no entry in this league
 
-        var result = await b.Build().GetLeaderboardAsync(eventId, GauntletLeague.Dragon, Guid.NewGuid());
+        var result = await b.Build().GetLeaderboardAsync(eventId, GauntletLeague.Vanguard, Guid.NewGuid());
 
         result.Entries.Should().BeEmpty();
         result.YourRank.Should().BeNull();
@@ -116,10 +116,10 @@ public class GauntletScoringServiceTests
                 It.IsAny<Guid>(), It.IsAny<GauntletLeague>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(0);
 
-        await b.Build().GetLeaderboardAsync(eventId, GauntletLeague.Whelpling, callerId);
+        await b.Build().GetLeaderboardAsync(eventId, GauntletLeague.Warden, callerId);
 
         b.Entries.Verify(r => r.GetRankAndScoreAsync(
-            eventId, callerId, GauntletLeague.Whelpling, It.IsAny<CancellationToken>()), Times.Once);
+            eventId, callerId, GauntletLeague.Warden, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     // ── Passthroughs ────────────────────────────────────────────────────────────

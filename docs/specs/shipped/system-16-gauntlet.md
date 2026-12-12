@@ -1,7 +1,7 @@
 # System 16 — Gauntlet (spec + sliced task queue)
 
-*Spec drafted 2026-06-02. Grounded in the DotD wiki (`docs/research/dotd-wiki/_clean/Gauntlet.txt`,
-`Proc.txt`, `Legions.txt`) and the Design North Star §4 (the Gauntlet is ROTA's competitive spine).
+*Spec drafted 2026-06-02. Grounded in the DotD wiki (Gauntlet, Proc and Legions pages; the saved
+copies are kept offline) and the Design North Star §4 (the Gauntlet is ROTA's competitive spine).
 The Gauntlet is **tightly coupled to System 15 Legion** — legion power is the damage source, and the
 Gauntlet's signature magics + trophies fold into the EXISTING legion-power / proc pipeline rather than a
 parallel combat path. Build against this exactly. LARGE epic — one slice per branch, build+test green,
@@ -110,7 +110,7 @@ preProc          = charBase + legionPowerTerm
 
 **(A) Gauntlet Trophies → multiply `rawLegionPower` (highest-only; applies to every raid)**
 
-Trophies are permanent. A player can own multiple (Aureate +25%, Argent +10%, Bronzed +5%) but only the
+Trophies are permanent. A player can own multiple (Gold +25%, Silver +10%, Bronze +5%) but only the
 **highest-fraction trophy applies** — highest-only, not additive. The multiplier is inserted before
 `PowerScaling` and is unconditional (every raid, not only Gauntlet raids):
 
@@ -176,13 +176,13 @@ configs in `Infrastructure/Persistence/Configurations/`.*
 
 ### Enums (`src/ROTA.Domain/Enums/`)
 
-- `GauntletLeague { Whelpling, Wyrm, Dragon }` — the 3 leagues:
-  - `Whelpling`: L1–1999 (≤Ascendant)
-  - `Wyrm`: L2000–9999 (Luminary–Archon)
-  - `Dragon`: L10000+ (Ancient+)
+- `GauntletLeague { Warden, Sentinel, Vanguard }` — the 3 leagues:
+  - `Warden`: L1–1999 (≤Ascendant)
+  - `Sentinel`: L2000–9999 (Luminary–Archon)
+  - `Vanguard`: L10000+ (Ancient+)
 - `GauntletEventState { Scheduled, Active, Closed, Settled }` — lifecycle.
 - `GauntletRewardKind { Tokens, Pitchfork, Trophy, Magic }` — what a prize-band entry grants.
-- `GauntletTrophyTier { Aureate /*rank1, +25%*/, Argent /*rank10, +10%*/, Bronzed /*rank500, +5%*/ }`.
+- `GauntletTrophyTier { Gold /*rank1, +25%*/, Silver /*rank10, +10%*/, Bronze /*rank500, +5%*/ }`.
 - `GauntletCurrency { Token, Pitchfork }` — discriminator on the shared currency ledger.
 - `GauntletCurrencyTransactionType { RankReward, RaidDefeatReward, ShopPurchase, GemPurchase }` —
   discriminator for currency-ledger rows (parallel to `GemTransactionType`; does NOT touch the gem ledger).
@@ -193,7 +193,7 @@ configs in `Infrastructure/Persistence/Configurations/`.*
 
 **`GauntletConfig`** (appsettings, `IOptions`; safe C# defaults) — the tuning surface:
 ```
-LeagueBounds         { Whelpling:{Min:1, Max:1999}, Wyrm:{Min:2000, Max:9999}, Dragon:{Min:10000} }
+LeagueBounds         { Warden:{Min:1, Max:1999}, Sentinel:{Min:2000, Max:9999}, Vanguard:{Min:10000} }
 MinEntryLevel        int     default 20
 PrizeRankCount       int     default 500
 LeaderboardPageSize  int     default 200
@@ -228,9 +228,9 @@ non-overlapping, contiguous, and together cover exactly 1..`PrizeRankCount`:
 **Trophies as content** (`content/gauntlet_trophies.json`):
 ```json
 [
-  { "id": "trophy_aureate", "name": "Aureate Trophy", "tier": "Aureate", "legionPowerBonusFraction": 0.25 },
-  { "id": "trophy_argent",  "name": "Argent Trophy",  "tier": "Argent",  "legionPowerBonusFraction": 0.10 },
-  { "id": "trophy_bronzed", "name": "Bronzed Trophy", "tier": "Bronzed", "legionPowerBonusFraction": 0.05 }
+  { "id": "trophy_aureate", "name": "Gold Trophy", "tier": "Gold", "legionPowerBonusFraction": 0.25 },
+  { "id": "trophy_argent",  "name": "Silver Trophy",  "tier": "Silver",  "legionPowerBonusFraction": 0.10 },
+  { "id": "trophy_bronzed", "name": "Bronze Trophy", "tier": "Bronze", "legionPowerBonusFraction": 0.05 }
 ]
 ```
 Stacking rule is highest-only:
@@ -249,7 +249,7 @@ The `offCap: true` field marks them as off-cap auras; `gemPrice: 0` means they a
   "offCap": true, "stacks": false, "gemPrice": 0, "acquisition": "Gauntlet rank 2-10" }
 ```
 
-**Naming guard:** `content/magics.json` already contains `magic_smite` ("Smite", 10%→60%) and
+**Naming guard:** `content/magics.json` already contains `magic_smite` ("Daybreak", 10%→60%) and
 `magic_blessing_of_might` ("Blessing of Might", 8%→80%). These are ordinary raid-drop magics and are
 **NOT** the Gauntlet magics. A startup-validation assertion enforces that the new ids do not collide
 with them.
@@ -338,9 +338,9 @@ natural consequence of those effects landing in `damageFinal` upstream.
 | Blessing of the Ancients (ranks 2–10) | off-cap aura on Gauntlet raid | `procChance 0.15`, `procAmount 4.25` → 63.75% base |
 | Current-owner ×1.25 | multiplied into proc values at hit resolution | active `PlayerEventMagic` for event |
 | Former-owner ×1.10 honor echo | multiplied into proc values at hit resolution | permanent `PlayerMagicHonor` record |
-| Trophy Aureate (rank 1) | `rawLegionPower ×= (1 + 0.25)` before `PowerScaling` | highest-only; +0.25 |
-| Trophy Argent (rank 10) | same multiplier (highest-only) | +0.10 |
-| Trophy Bronzed (rank 500) | same multiplier (highest-only) | +0.05 |
+| Trophy Gold (rank 1) | `rawLegionPower ×= (1 + 0.25)` before `PowerScaling` | highest-only; +0.25 |
+| Trophy Silver (rank 10) | same multiplier (highest-only) | +0.10 |
+| Trophy Bronze (rank 500) | same multiplier (highest-only) | +0.05 |
 
 ---
 
@@ -418,7 +418,7 @@ natural consequence of those effects landing in `damageFinal` upstream.
 - DTOs: `GauntletEventResponse`, `GauntletEntryResponse`, `StrikeBalanceResponse`,
   `GauntletCurrencyBalanceResponse`.
 - Tests: open event (≤1 active enforced; second open fails); join assigns correct league at each band edge
-  (L1999 → Whelpling, L2000 → Wyrm, L9999 → Wyrm, L10000 → Dragon); L19 join rejected; double-join
+  (L1999 → Warden, L2000 → Sentinel, L9999 → Sentinel, L10000 → Vanguard); L19 join rejected; double-join
   idempotent; close/settle state transitions guarded; strike ledger balance = SUM, idempotent referenceId;
   currency ledger balance computed per `GauntletCurrency` discriminator, idempotent referenceId; gem
   purchase credits strikes; league locked at entry even if player levels mid-event.
@@ -449,7 +449,7 @@ natural consequence of those effects landing in `damageFinal` upstream.
 - Endpoint: `GET /api/gauntlet/leaderboard?league=` (`[Authorize]`) → top-200 page + `YourRank` /
   `YourScore`.
 - Tests: ranking order by score then `TieBreakAt`; caller rank returned when outside top-200; empty
-  league returns empty list; league isolation (Wyrm entry never appears in Whelpling board); tie resolved
+  league returns empty list; league isolation (Sentinel entry never appears in Warden board); tie resolved
   deterministically (earlier `TieBreakAt` wins); `RecomputeRanksAsync` updates `LastRank`;
   `UpdateScoreAsync` does not update `TieBreakAt` on zero-delta hit.
 - **Acceptance:** leaderboard returns correct per-league ranks and the caller's own standing. **Commit independently.**
@@ -508,8 +508,8 @@ computation — reads the participant row already written.
 
 Tests (seeded RNG, mocked repos):
 - No trophies → `trophyMult = 1.0` → legion term unchanged.
-- One Aureate trophy → legion term ×1.25; downstream procs scale accordingly.
-- Player owns Aureate + Argent + Bronzed → `trophyMult = 1.25` (highest-only; NOT 1.40 additive).
+- One Gold trophy → legion term ×1.25; downstream procs scale accordingly.
+- Player owns Gold + Silver + Bronze → `trophyMult = 1.25` (highest-only; NOT 1.40 additive).
 - No rank magic, no honor → `offCapBonus = 0`.
 - Current Wrath owner → proc at `0.27 × 1.25 = 0.3375`, amount `2.50 × 1.25 = 3.125`; not added to
   capped-proc accumulator.
@@ -565,9 +565,9 @@ magics granted).
 Tests:
 - Settle grants correct tokens/trophy/magic to each rank band.
 - **Settle-twice pays once** (idempotency — the magic money-bug class).
-- Rank 1: Wrath + Aureate trophy + tokens + Pitchfork; correct amounts.
-- Ranks 2–10: Blessing + Argent trophy (band upper edge includes rank 10) + tokens + Pitchfork.
-- Rank 500: Bronzed trophy + tokens (no Pitchfork, no magic).
+- Rank 1: Wrath + Gold trophy + tokens + Pitchfork; correct amounts.
+- Ranks 2–10: Blessing + Silver trophy (band upper edge includes rank 10) + tokens + Pitchfork.
+- Rank 500: Bronze trophy + tokens (no Pitchfork, no magic).
 - Ranks 11–499: tokens only (tiered per band; top sub-bands also Pitchfork).
 - Raid defeat credits `StrikesPerDefeat` strikes and 1 token; idempotent on duplicate kill processing.
 - Honor-echo write-back: `PlayerMagicHonor` created for revoked Wrath holder; idempotent on re-settle.

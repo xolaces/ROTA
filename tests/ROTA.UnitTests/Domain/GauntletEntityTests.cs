@@ -72,16 +72,16 @@ public class GauntletEntityTests
     [Fact]
     public void Create_StartsWithZeroScore_AndNullRank()
     {
-        var e = GauntletEntry.Create(Guid.NewGuid(), Guid.NewGuid(), GauntletLeague.Wyrm);
+        var e = GauntletEntry.Create(Guid.NewGuid(), Guid.NewGuid(), GauntletLeague.Sentinel);
         e.Score.Should().Be(0);
         e.LastRank.Should().BeNull();
-        e.League.Should().Be(GauntletLeague.Wyrm);
+        e.League.Should().Be(GauntletLeague.Sentinel);
     }
 
     [Fact]
     public void AddScore_AccumulatesAndAdvancesTieBreak_OnPositiveDelta()
     {
-        var e = GauntletEntry.Create(Guid.NewGuid(), Guid.NewGuid(), GauntletLeague.Whelpling);
+        var e = GauntletEntry.Create(Guid.NewGuid(), Guid.NewGuid(), GauntletLeague.Warden);
         var t1 = DateTimeOffset.UtcNow.AddMinutes(1);
         e.AddScore(500, t1);
         e.Score.Should().Be(500);
@@ -91,7 +91,7 @@ public class GauntletEntityTests
     [Fact]
     public void AddScore_IgnoresZeroAndNegativeDelta_TieBreakUnchanged()
     {
-        var e = GauntletEntry.Create(Guid.NewGuid(), Guid.NewGuid(), GauntletLeague.Whelpling);
+        var e = GauntletEntry.Create(Guid.NewGuid(), Guid.NewGuid(), GauntletLeague.Warden);
         var t1 = DateTimeOffset.UtcNow.AddMinutes(1);
         e.AddScore(500, t1);
         var t2 = t1.AddMinutes(5);
@@ -106,7 +106,7 @@ public class GauntletEntityTests
     [Fact]
     public void SetRank_StoresRank()
     {
-        var e = GauntletEntry.Create(Guid.NewGuid(), Guid.NewGuid(), GauntletLeague.Dragon);
+        var e = GauntletEntry.Create(Guid.NewGuid(), Guid.NewGuid(), GauntletLeague.Vanguard);
         e.SetRank(7);
         e.LastRank.Should().Be(7);
     }

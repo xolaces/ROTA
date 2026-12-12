@@ -136,12 +136,12 @@ public class GauntletContentProviderTests : IDisposable
 
     // T76 — owner-locked DotD brackets: 1–999 / 1000–2499 / 2500–4999 / 5000+.
     [Theory]
-    [InlineData(20,     GauntletLeague.Whelpling)]
-    [InlineData(999,    GauntletLeague.Whelpling)]
-    [InlineData(1000,   GauntletLeague.Wyrm)]
-    [InlineData(2499,   GauntletLeague.Wyrm)]
-    [InlineData(2500,   GauntletLeague.Dragon)]
-    [InlineData(4999,   GauntletLeague.Dragon)]
+    [InlineData(20,     GauntletLeague.Warden)]
+    [InlineData(999,    GauntletLeague.Warden)]
+    [InlineData(1000,   GauntletLeague.Sentinel)]
+    [InlineData(2499,   GauntletLeague.Sentinel)]
+    [InlineData(2500,   GauntletLeague.Vanguard)]
+    [InlineData(4999,   GauntletLeague.Vanguard)]
     [InlineData(5000,   GauntletLeague.Ancient)]
     [InlineData(999999, GauntletLeague.Ancient)]
     public void ResolveLeague_MapsLevelToLeagueAtBandEdges(int level, GauntletLeague expected)
@@ -154,9 +154,9 @@ public class GauntletContentProviderTests : IDisposable
     {
         WriteTrophies("""
         [
-          { "id": "trophy_aureate", "name": "A", "tier": "Aureate", "legionPowerBonusFraction": 0.25 },
-          { "id": "trophy_aureate", "name": "A2", "tier": "Argent", "legionPowerBonusFraction": 0.10 },
-          { "id": "trophy_bronzed", "name": "B", "tier": "Bronzed", "legionPowerBonusFraction": 0.05 }
+          { "id": "trophy_aureate", "name": "A", "tier": "Gold", "legionPowerBonusFraction": 0.25 },
+          { "id": "trophy_aureate", "name": "A2", "tier": "Silver", "legionPowerBonusFraction": 0.10 },
+          { "id": "trophy_bronzed", "name": "B", "tier": "Bronze", "legionPowerBonusFraction": 0.05 }
         ]
         """);
 
@@ -169,9 +169,9 @@ public class GauntletContentProviderTests : IDisposable
     {
         WriteTrophies("""
         [
-          { "id": "trophy_aureate", "name": "A", "tier": "Aureate", "legionPowerBonusFraction": 0.25 },
-          { "id": "trophy_argent",  "name": "B", "tier": "Argent",  "legionPowerBonusFraction": 0.10 },
-          { "id": "trophy_bronzed", "name": "C", "tier": "Bronzed", "legionPowerBonusFraction": 0.0 }
+          { "id": "trophy_aureate", "name": "A", "tier": "Gold", "legionPowerBonusFraction": 0.25 },
+          { "id": "trophy_argent",  "name": "B", "tier": "Silver",  "legionPowerBonusFraction": 0.10 },
+          { "id": "trophy_bronzed", "name": "C", "tier": "Bronze", "legionPowerBonusFraction": 0.0 }
         ]
         """);
 
@@ -280,7 +280,7 @@ public class GauntletContentProviderTests : IDisposable
         // magics.json without the Wrath/Blessing rows at all.
         WriteMagics("""
         [
-          { "id": "magic_smite", "name": "Smite", "rarity": "Blue", "category": "Damage",
+          { "id": "magic_smite", "name": "Daybreak", "rarity": "Blue", "category": "Damage",
             "effectType": "DamageProc", "procChance": 0.10, "procAmount": 0.60 }
         ]
         """);
@@ -301,7 +301,7 @@ public class GauntletContentProviderTests : IDisposable
             .Returns(new MagicDefinition { Id = "magic_wrath_of_the_ancients", ProcChance = 0.27, ProcAmount = 2.50, OffCap = true });
         magic.Setup(m => m.GetById("magic_blessing_of_the_ancients"))
             .Returns(new MagicDefinition { Id = "magic_blessing_of_the_ancients", ProcChance = 0.15, ProcAmount = 4.25, OffCap = true });
-        // Collision: magic_smite now resolves to something NOT named "Smite".
+        // Collision: magic_smite now resolves to something NOT named "Daybreak".
         magic.Setup(m => m.GetById("magic_smite"))
             .Returns(new MagicDefinition { Id = "magic_smite", Name = "Wrath of the Ancients" });
         magic.Setup(m => m.GetById("magic_blessing_of_might"))
@@ -364,10 +364,10 @@ public class GauntletContentProviderTests : IDisposable
         {
             LeagueBounds = new()
             {
-                ["Whelpling"] = new LeagueBound { Min = 1,    Max = 1999 },
+                ["Warden"] = new LeagueBound { Min = 1,    Max = 1999 },
                 // Gap: 2000 is uncovered.
-                ["Wyrm"]      = new LeagueBound { Min = 2001, Max = 2499 },
-                ["Dragon"]    = new LeagueBound { Min = 2500, Max = 4999 },
+                ["Sentinel"]      = new LeagueBound { Min = 2001, Max = 2499 },
+                ["Vanguard"]    = new LeagueBound { Min = 2500, Max = 4999 },
                 ["Ancient"]   = new LeagueBound { Min = 5000, Max = GauntletConfig.NoMaxLevel },
             },
         };
@@ -383,9 +383,9 @@ public class GauntletContentProviderTests : IDisposable
         {
             LeagueBounds = new()
             {
-                ["Whelpling"] = new LeagueBound { Min = 1,    Max = 999 },
-                ["Wyrm"]      = new LeagueBound { Min = 1000, Max = 2499 },
-                ["Dragon"]    = new LeagueBound { Min = 2500, Max = 4999 },
+                ["Warden"] = new LeagueBound { Min = 1,    Max = 999 },
+                ["Sentinel"]      = new LeagueBound { Min = 1000, Max = 2499 },
+                ["Vanguard"]    = new LeagueBound { Min = 2500, Max = 4999 },
                 // Ancient capped at 5000 instead of the no-max sentinel.
                 ["Ancient"]   = new LeagueBound { Min = 5000, Max = 5000 },
             },
@@ -413,9 +413,9 @@ public class GauntletContentProviderTests : IDisposable
 
     private const string ValidTrophiesJson = """
     [
-      { "id": "trophy_aureate", "name": "Aureate Trophy", "tier": "Aureate", "legionPowerBonusFraction": 0.25 },
-      { "id": "trophy_argent",  "name": "Argent Trophy",  "tier": "Argent",  "legionPowerBonusFraction": 0.10 },
-      { "id": "trophy_bronzed", "name": "Bronzed Trophy", "tier": "Bronzed", "legionPowerBonusFraction": 0.05 }
+      { "id": "trophy_aureate", "name": "Gold Trophy", "tier": "Gold", "legionPowerBonusFraction": 0.25 },
+      { "id": "trophy_argent",  "name": "Silver Trophy",  "tier": "Silver",  "legionPowerBonusFraction": 0.10 },
+      { "id": "trophy_bronzed", "name": "Bronze Trophy", "tier": "Bronze", "legionPowerBonusFraction": 0.05 }
     ]
     """;
 
@@ -431,7 +431,7 @@ public class GauntletContentProviderTests : IDisposable
     // The two Gauntlet magics + the two ordinary magics the naming guard checks against.
     private static string MagicsJson(bool wrathOffCap) => $$"""
     [
-      { "id": "magic_smite", "name": "Smite", "rarity": "Blue", "category": "Damage",
+      { "id": "magic_smite", "name": "Daybreak", "rarity": "Blue", "category": "Damage",
         "effectType": "DamageProc", "procChance": 0.10, "procAmount": 0.60 },
       { "id": "magic_blessing_of_might", "name": "Blessing of Might", "rarity": "Blue", "category": "Damage",
         "effectType": "DamageProc", "procChance": 0.08, "procAmount": 0.80 },

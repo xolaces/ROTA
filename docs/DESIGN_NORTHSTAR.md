@@ -4,7 +4,7 @@
 *Owner: Owner (DEV_Owner)*
 
 This is ROTA's design bible: the durable vision the backend (and later the Unity client)
-is built toward. It sits **above** the research paper `dotdhistoryresearchpaper.pdf`.
+is built toward. It sits **above** the early research paper (kept offline, not in the repo).
 The paper is an input, not gospel — where ROTA diverges from it, the divergence is
 recorded here as a deliberate **amendment**, with the reasoning, so future-me and any
 agent build toward *this* vision rather than the paper's defaults.
@@ -108,7 +108,7 @@ In Dawn, the Gauntlet was a periodic competitive PvE event:
 - Spend **Gauntlet Strikes** (a dedicated currency) to attack Gauntlet Raids; each raid
   defeated returns Strikes + **Gauntlet Tokens**.
 - Strikes come from play, dailies, and **premium purchase** — the consumable throttle.
-- **Level-banded leagues** (Whelpling 20–999 / Wyrm 1000–2499 / Dragon 2500+); you compete
+- **Level-banded leagues** (Warden 20–999 / Wyrm 1000–2499 / Dragon 2500+); you compete
   only within your band.
 - **Top-500-per-league** rewards, some **permanent/prestige**.
 - A **separate Battalion loadout** with paid expansion slots; a **Gauntlet Token shop**.
