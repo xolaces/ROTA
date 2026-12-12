@@ -178,6 +178,8 @@ public sealed class EligibleLeaderboardEntry
     public DateTimeOffset LastProgressAt { get; init; }
     public string DisplayName { get; init; } = string.Empty;
     public string Username { get; init; } = string.Empty;
+    /// <summary>Null when the player is in no guild.</summary>
+    public string? GuildName { get; init; }
 }
 
 /// <summary>The caller's own rank and value on a specific board+period.</summary>
@@ -186,4 +188,6 @@ public sealed class CallerRankEntry
     public Guid PlayerId { get; init; }
     public long Value { get; init; }
     public int Rank { get; init; }
+    /// <summary>Null when the caller is in no guild.</summary>
+    public string? GuildName { get; init; }
 }

@@ -86,6 +86,8 @@ public sealed class LeaderboardService : ILeaderboardService
                 $"Board '{board}' does not support period '{period}'. " +
                 $"Valid periods: {string.Join(", ", meta.Periods)}.");
 
+        var now        = DateTimeOffset.UtcNow;
+        var currentKey = _keyResolver.Resolve(now, period);
         string finalKey;
         if (periodKey != null)
         {
@@ -97,7 +99,7 @@ public sealed class LeaderboardService : ILeaderboardService
         }
         else
         {
-            finalKey = _keyResolver.Resolve(DateTimeOffset.UtcNow, period);
+            finalKey = currentKey;
         }
 
         var cfg        = _cfg.Value;
@@ -119,6 +121,7 @@ public sealed class LeaderboardService : ILeaderboardService
             PlayerId    = e.PlayerId,
             DisplayName = ResolveDisplayName(e.DisplayName, e.Username),
             Value       = e.Value,
+            GuildName   = e.GuildName,
         }).ToList();
 
         var callerRank = await _repo.GetCallerRankAsync(
@@ -137,7 +140,31 @@ public sealed class LeaderboardService : ILeaderboardService
                 PlayerId    = callerRank.PlayerId,
                 DisplayName = dispName,
                 Value       = callerRank.Value,
+                GuildName   = callerRank.GuildName,
             };
+        }
+
+        // The place above the caller, for "to #N". From this page when it is here, else one row.
+        LeaderboardEntryDto? nextUp = null;
+        if (callerRank is { Rank: > 1 })
+        {
+            int aboveRank = callerRank.Rank - 1;
+            nextUp = dtoList.FirstOrDefault(e => e.Rank == aboveRank);
+            if (nextUp == null)
+            {
+                var above = await _repo.GetEligiblePageAsync(
+                    board, finalKey, aboveRank, 1, minLevel, excludeAdm, ct);
+                var a = above?.FirstOrDefault();
+                if (a != null)
+                    nextUp = new LeaderboardEntryDto
+                    {
+                        Rank        = aboveRank,
+                        PlayerId    = a.PlayerId,
+                        DisplayName = ResolveDisplayName(a.DisplayName, a.Username),
+                        Value       = a.Value,
+                        GuildName   = a.GuildName,
+                    };
+            }
         }
 
         return LeaderboardPageResult.Ok(new LeaderboardPageResponse
@@ -150,7 +177,25 @@ public sealed class LeaderboardService : ILeaderboardService
             TotalRanked = totalRanked,
             Entries     = dtoList,
             You         = youDto,
+            NextUp      = nextUp,
+            ResetsAt    = finalKey == currentKey ? NextReset(now, period) : null,
         });
+    }
+
+    /// <summary>
+    /// When the period containing <paramref name="now"/> ends, in UTC, matching PeriodKeyResolver:
+    /// days at midnight, ISO weeks on Monday, months on the 1st. Live boards never reset.
+    /// </summary>
+    public static DateTimeOffset? NextReset(DateTimeOffset now, LeaderboardPeriod period)
+    {
+        var day = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero);
+        return period switch
+        {
+            LeaderboardPeriod.Daily   => day.AddDays(1),
+            LeaderboardPeriod.Weekly  => day.AddDays(7 - ((int)now.UtcDateTime.DayOfWeek + 6) % 7),
+            LeaderboardPeriod.Monthly => new DateTimeOffset(now.UtcDateTime.Year, now.UtcDateTime.Month, 1, 0, 0, 0, TimeSpan.Zero).AddMonths(1),
+            _                         => null,
+        };
     }
 
     // ── Slice 4: write hooks ──────────────────────────────────────────────────

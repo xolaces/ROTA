@@ -18,6 +18,9 @@ public sealed class LeaderboardEntryDto
 
     /// <summary>Accumulated or best value for this board (energy spent, damage dealt, largest hit, etc.).</summary>
     public long Value { get; init; }
+
+    /// <summary>The player's guild name, or null when they are in none (0.5.3.0 layout).</summary>
+    public string? GuildName { get; init; }
 }
 
 /// <summary>A page of ranked entries for a board + period window.</summary>
@@ -45,6 +48,14 @@ public sealed class LeaderboardPageResponse
 
     /// <summary>Caller's own rank+value on this board, or null when the caller has no entry or is ineligible.</summary>
     public LeaderboardEntryDto? You { get; init; }
+
+    /// <summary>The entry one place above the caller, so the client can show the gap; null when the
+    /// caller is first or unranked (0.5.3.0 layout).</summary>
+    public LeaderboardEntryDto? NextUp { get; init; }
+
+    /// <summary>When the CURRENT period ends and the board starts over (UTC). Null for Live boards and
+    /// for a past period (0.5.3.0 layout).</summary>
+    public DateTimeOffset? ResetsAt { get; init; }
 }
 
 /// <summary>Discovery item returned by GET /api/leaderboards.</summary>

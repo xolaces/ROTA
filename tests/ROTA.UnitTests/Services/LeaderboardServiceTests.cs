@@ -407,4 +407,109 @@ public class LeaderboardServiceTests
 
         result.Page!.Entries[0].DisplayName.Should().Be("fallback_user");
     }
+
+    // ── 0.5.3.0: reset time, the place above you, guild names ─────────────────
+
+    [Theory]
+    [InlineData("2026-12-14T10:00:00Z", LeaderboardPeriod.Weekly,  "2026-12-21T00:00:00Z")]   // Monday → next Monday
+    [InlineData("2026-12-20T23:59:00Z", LeaderboardPeriod.Weekly,  "2026-12-21T00:00:00Z")]   // Sunday night
+    [InlineData("2026-12-11T15:30:00Z", LeaderboardPeriod.Daily,   "2026-12-12T00:00:00Z")]
+    [InlineData("2026-12-31T23:00:00Z", LeaderboardPeriod.Monthly, "2027-01-01T00:00:00Z")]
+    public void NextReset_MatchesPeriodBoundaries(string now, LeaderboardPeriod period, string expected)
+        => LeaderboardService.NextReset(DateTimeOffset.Parse(now), period)
+            .Should().Be(DateTimeOffset.Parse(expected));
+
+    [Fact]
+    public void NextReset_LiveNeverResets()
+        => LeaderboardService.NextReset(DateTimeOffset.UtcNow, LeaderboardPeriod.Live).Should().BeNull();
+
+    [Fact]
+    public async Task GetPageAsync_CurrentPeriod_HasResetsAt_PastPeriodDoesNot()
+    {
+        var (service, repo, _, _) = Build();
+        repo.Setup(r => r.GetEligiblePageAsync(It.IsAny<LeaderboardBoard>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(),
+                It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<EligibleLeaderboardEntry>());
+
+        var current = await service.GetPageAsync(LeaderboardBoard.DamageDealt, LeaderboardPeriod.Weekly, null, 1, Guid.NewGuid());
+        current.Page!.ResetsAt.Should().NotBeNull().And.BeAfter(DateTimeOffset.UtcNow);
+
+        var past = await service.GetPageAsync(LeaderboardBoard.DamageDealt, LeaderboardPeriod.Weekly, "week:2026-W01", 1, Guid.NewGuid());
+        past.Page!.ResetsAt.Should().BeNull("a finished period does not reset");
+
+        var live = await service.GetPageAsync(LeaderboardBoard.StatAttack, LeaderboardPeriod.Live, null, 1, Guid.NewGuid());
+        live.Page!.ResetsAt.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task GetPageAsync_CallerOnPage_NextUpIsTheRowAbove_WithGuild()
+    {
+        var (service, repo, _, _) = Build(pageSize: 5);
+        var entries = MakeEntries(5, startValue: 1000);
+        entries[1] = new EligibleLeaderboardEntry
+        {
+            PlayerId = entries[1].PlayerId, Value = entries[1].Value, LastProgressAt = entries[1].LastProgressAt,
+            DisplayName = "Kessa", Username = "kessa", GuildName = "Iron Wardens",
+        };
+        var callerId = entries[2].PlayerId;
+        repo.Setup(r => r.GetEligiblePageAsync(It.IsAny<LeaderboardBoard>(), It.IsAny<string>(), 1, 5,
+                It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(entries);
+        repo.Setup(r => r.GetCallerRankAsync(callerId, It.IsAny<LeaderboardBoard>(), It.IsAny<string>(),
+                It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new CallerRankEntry { PlayerId = callerId, Value = entries[2].Value, Rank = 3 });
+
+        var result = await service.GetPageAsync(LeaderboardBoard.DamageDealt, LeaderboardPeriod.Weekly, null, 1, callerId);
+
+        result.Page!.Entries[1].GuildName.Should().Be("Iron Wardens");
+        result.Page.NextUp!.Rank.Should().Be(2);
+        result.Page.NextUp.DisplayName.Should().Be("Kessa");
+        result.Page.NextUp.GuildName.Should().Be("Iron Wardens");
+    }
+
+    [Fact]
+    public async Task GetPageAsync_CallerOffPage_NextUpIsFetchedAsOneRow()
+    {
+        var (service, repo, players, _) = Build(pageSize: 3);
+        var callerId = Guid.NewGuid();
+        repo.Setup(r => r.GetEligiblePageAsync(It.IsAny<LeaderboardBoard>(), It.IsAny<string>(), 1, 3,
+                It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(MakeEntries(3));
+        // Rank 7 → the row above is rank 6: page 6 of size 1.
+        repo.Setup(r => r.GetEligiblePageAsync(It.IsAny<LeaderboardBoard>(), It.IsAny<string>(), 6, 1,
+                It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<EligibleLeaderboardEntry>
+            {
+                new() { PlayerId = Guid.NewGuid(), Value = 90L, DisplayName = "Brannoch", Username = "brannoch", GuildName = null },
+            });
+        repo.Setup(r => r.GetCallerRankAsync(callerId, It.IsAny<LeaderboardBoard>(), It.IsAny<string>(),
+                It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new CallerRankEntry { PlayerId = callerId, Value = 50L, Rank = 7, GuildName = "Ashen Pact" });
+        players.Setup(p => p.FindByIdAsync(callerId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Player.Create("calleruser", "caller@rota.test", "hash"));
+
+        var result = await service.GetPageAsync(LeaderboardBoard.DamageDealt, LeaderboardPeriod.Weekly, null, 1, callerId);
+
+        result.Page!.You!.GuildName.Should().Be("Ashen Pact");
+        result.Page.NextUp!.Rank.Should().Be(6);
+        result.Page.NextUp.Value.Should().Be(90L);
+        result.Page.NextUp.DisplayName.Should().Be("Brannoch");
+    }
+
+    [Fact]
+    public async Task GetPageAsync_CallerFirst_HasNoNextUp()
+    {
+        var (service, repo, _, _) = Build(pageSize: 3);
+        var entries = MakeEntries(3);
+        var callerId = entries[0].PlayerId;
+        repo.Setup(r => r.GetEligiblePageAsync(It.IsAny<LeaderboardBoard>(), It.IsAny<string>(), 1, 3,
+                It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(entries);
+        repo.Setup(r => r.GetCallerRankAsync(callerId, It.IsAny<LeaderboardBoard>(), It.IsAny<string>(),
+                It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new CallerRankEntry { PlayerId = callerId, Value = entries[0].Value, Rank = 1 });
+
+        var result = await service.GetPageAsync(LeaderboardBoard.DamageDealt, LeaderboardPeriod.Weekly, null, 1, callerId);
+        result.Page!.NextUp.Should().BeNull();
+    }
 }

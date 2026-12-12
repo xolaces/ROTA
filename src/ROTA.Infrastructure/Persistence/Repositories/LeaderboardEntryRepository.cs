@@ -167,9 +167,14 @@ public sealed class LeaderboardEntryRepository : ILeaderboardEntryRepository
                    le.value,
                    le.last_progress_at,
                    p.display_name,
-                   p.username
+                   p.username,
+                   g.name
             FROM leaderboard_entry le
             JOIN players p ON p.id = le.player_id
+            -- One live membership per player (unique index where is_deleted = false), so these joins
+            -- never add rows.
+            LEFT JOIN guild_memberships gm ON gm.player_id = p.id AND gm.is_deleted = false
+            LEFT JOIN guilds g             ON g.id = gm.guild_id  AND g.is_deleted = false
             WHERE le.board      = @board
               AND le.period_key = @periodKey
               AND le.is_deleted = false
@@ -209,6 +214,7 @@ public sealed class LeaderboardEntryRepository : ILeaderboardEntryRepository
                 LastProgressAt = reader.GetFieldValue<DateTimeOffset>(2),
                 DisplayName    = string.IsNullOrWhiteSpace(displayName) ? username : displayName,
                 Username       = username,
+                GuildName      = reader.IsDBNull(5) ? null : reader.GetString(5),
             });
         }
 
@@ -264,9 +270,11 @@ public sealed class LeaderboardEntryRepository : ILeaderboardEntryRepository
         // "Strictly above" = value > callerValue OR (value = callerValue AND last_progress_at < callerLastProgressAt).
         const string sql = """
             WITH caller AS (
-                SELECT le.value, le.last_progress_at, le.player_id
+                SELECT le.value, le.last_progress_at, le.player_id, g.name AS guild_name
                 FROM leaderboard_entry le
                 JOIN players p ON p.id = le.player_id
+                LEFT JOIN guild_memberships gm ON gm.player_id = p.id AND gm.is_deleted = false
+                LEFT JOIN guilds g             ON g.id = gm.guild_id  AND g.is_deleted = false
                 WHERE le.player_id  = @callerId
                   AND le.board      = @board
                   AND le.period_key = @periodKey
@@ -296,7 +304,8 @@ public sealed class LeaderboardEntryRepository : ILeaderboardEntryRepository
                         OR (le2.value = c.value AND le2.last_progress_at < c.last_progress_at)
                         OR (le2.value = c.value AND le2.last_progress_at = c.last_progress_at
                             AND le2.player_id < c.player_id))
-                ) + 1 AS rank
+                ) + 1 AS rank,
+                c.guild_name
             FROM caller c
             """;
 
@@ -313,9 +322,10 @@ public sealed class LeaderboardEntryRepository : ILeaderboardEntryRepository
 
         return new CallerRankEntry
         {
-            PlayerId = callerId,
-            Value    = reader.GetInt64(0),
-            Rank     = reader.GetInt32(1),
+            PlayerId  = callerId,
+            Value     = reader.GetInt64(0),
+            Rank      = reader.GetInt32(1),
+            GuildName = reader.IsDBNull(2) ? null : reader.GetString(2),
         };
     }
 

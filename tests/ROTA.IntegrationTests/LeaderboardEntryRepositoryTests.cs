@@ -297,4 +297,38 @@ public class LeaderboardEntryRepositoryTests : IAsyncLifetime
             "soft-deleted entries must be excluded from page reads");
         page.Should().Contain(e => e.PlayerId == alivePlayer);
     }
+
+    // ── 0.5.3.0: guild names ride along on page rows and on the caller's rank ──
+
+    [Fact]
+    public async Task PageAndCallerRank_CarryGuildName_NullWithoutGuild()
+    {
+        var inGuild = await SeedPlayerAsync();
+        var noGuild = await SeedPlayerAsync();
+        await using (var db = NewDbContext())
+        {
+            var guild = Guild.Create(inGuild, "Iron Wardens", "IRW", "seed", GuildJoinPolicy.Open, 50);
+            db.Guilds.Add(guild);
+            await db.SaveChangesAsync();
+            db.GuildMemberships.Add(GuildMembership.Create(guild.Id, inGuild, GuildRank.Leader));
+            await db.SaveChangesAsync();
+        }
+
+        const string key = "week:2031-W05";
+        var repo = await NewRepoAsync();
+        await repo.IncrementAsync(inGuild, LeaderboardBoard.DamageDealt, LeaderboardPeriod.Weekly, key, 900L, DateTimeOffset.UtcNow);
+        await repo.IncrementAsync(noGuild, LeaderboardBoard.DamageDealt, LeaderboardPeriod.Weekly, key, 400L, DateTimeOffset.UtcNow);
+
+        var page = await repo.GetEligiblePageAsync(LeaderboardBoard.DamageDealt, key, 1, 10, minLevel: 1, excludeAdmins: false);
+        page.Should().HaveCount(2, "the guild joins must not add or drop rows");
+        page.Single(e => e.PlayerId == inGuild).GuildName.Should().Be("Iron Wardens");
+        page.Single(e => e.PlayerId == noGuild).GuildName.Should().BeNull();
+
+        var mine = await repo.GetCallerRankAsync(inGuild, LeaderboardBoard.DamageDealt, key, minLevel: 1, excludeAdmins: false);
+        mine!.GuildName.Should().Be("Iron Wardens");
+        mine.Rank.Should().Be(1);
+        var theirs = await repo.GetCallerRankAsync(noGuild, LeaderboardBoard.DamageDealt, key, minLevel: 1, excludeAdmins: false);
+        theirs!.GuildName.Should().BeNull();
+        theirs.Rank.Should().Be(2);
+    }
 }
