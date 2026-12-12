@@ -66,7 +66,7 @@
     "artKey": "sigil_ironcolossus",
     "statPointsOnUse": 0,
     "isCraftingIngredient": false,
-    "summonRaidId": "raid_ironcolossus",
+    "summonRaidId": "raid_ironcolossus_local",
     "summonDifficulty": "Normal",
     "summonSize": "Small",
     "tags": []
@@ -80,7 +80,7 @@
     "artKey": "sigil_ironcolossus",
     "statPointsOnUse": 0,
     "isCraftingIngredient": false,
-    "summonRaidId": "raid_ironcolossus",
+    "summonRaidId": "raid_ironcolossus_local",
     "summonDifficulty": "Hard",
     "summonSize": "Small",
     "tags": []
@@ -94,7 +94,7 @@
     "artKey": "sigil_ironcolossus",
     "statPointsOnUse": 0,
     "isCraftingIngredient": false,
-    "summonRaidId": "raid_ironcolossus",
+    "summonRaidId": "raid_ironcolossus_local",
     "summonDifficulty": "Legendary",
     "summonSize": "Small",
     "tags": []
@@ -108,7 +108,7 @@
     "artKey": "sigil_ironcolossus",
     "statPointsOnUse": 0,
     "isCraftingIngredient": false,
-    "summonRaidId": "raid_ironcolossus",
+    "summonRaidId": "raid_ironcolossus_local",
     "summonDifficulty": "Nightmare",
     "summonSize": "Small",
     "tags": []
@@ -122,7 +122,7 @@
     "artKey": "sigil_malachar",
     "statPointsOnUse": 0,
     "isCraftingIngredient": false,
-    "summonRaidId": "raid_malachar",
+    "summonRaidId": "raid_malachar_local",
     "summonDifficulty": "Normal",
     "summonSize": "Small",
     "tags": []
@@ -136,7 +136,7 @@
     "artKey": "sigil_malachar",
     "statPointsOnUse": 0,
     "isCraftingIngredient": false,
-    "summonRaidId": "raid_malachar",
+    "summonRaidId": "raid_malachar_local",
     "summonDifficulty": "Hard",
     "summonSize": "Small",
     "tags": []
@@ -150,7 +150,7 @@
     "artKey": "sigil_malachar",
     "statPointsOnUse": 0,
     "isCraftingIngredient": false,
-    "summonRaidId": "raid_malachar",
+    "summonRaidId": "raid_malachar_local",
     "summonDifficulty": "Legendary",
     "summonSize": "Small",
     "tags": []
@@ -164,7 +164,7 @@
     "artKey": "sigil_malachar",
     "statPointsOnUse": 0,
     "isCraftingIngredient": false,
-    "summonRaidId": "raid_malachar",
+    "summonRaidId": "raid_malachar_local",
     "summonDifficulty": "Nightmare",
     "summonSize": "Small",
     "tags": []

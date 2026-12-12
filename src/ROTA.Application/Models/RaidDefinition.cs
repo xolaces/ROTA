@@ -6,6 +6,10 @@ public class RaidDefinition
     public string Name { get; set; } = string.Empty;
     public string Tier { get; set; } = "Standard";    // Standard | World | Event | Guild
 
+    /// <summary>Only a Developer or Admin account may summon it (owner, 2026-12-12: the world
+    /// versions of the Iron Colossus and Lord Malachar). Players' sigils summon the "_local" copies.</summary>
+    public bool DevOnly { get; set; }
+
     /// <summary>
     /// Danger class — Common | Deadly | Elite | Mythic. A LABEL, not a formula input: health is
     /// typed directly into raids.json, so grade drives display and nothing else. Keeping it out of

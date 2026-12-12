@@ -315,6 +315,33 @@ public class RaidServiceTests
             .ReturnsAsync(4);
     }
 
+    // SummonRaidAsync — developer-only raids (the world Iron Colossus and Lord Malachar)
+
+    [Theory]
+    [InlineData(null,                    false)]
+    [InlineData(PlayerRoles.Developer,   true)]
+    [InlineData(PlayerRoles.Admin,       true)]
+    public async Task Summon_DevOnlyRaid_OnlyForDevelopersAndAdmins(PlayerRoles? role, bool allowed)
+    {
+        var b = BuildService();
+        var player = MakePlayer();
+        if (role is { } r) player.GrantRole(r);
+        var def = IronColossus();
+        def.DevOnly = true;
+
+        b.Definitions.Setup(d => d.GetById("raid_ironcolossus")).Returns(def);
+        b.Players.Setup(p => p.FindByIdAsync(player.Id, It.IsAny<CancellationToken>())).ReturnsAsync(player);
+        b.Raids.Setup(r => r.CreateAsync(It.IsAny<ActiveRaid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ActiveRaid r, CancellationToken _) => r);
+
+        var result = await b.Service.SummonRaidAsync(player.Id, "raid_ironcolossus", RaidDifficulty.Normal, RaidSize.Small);
+
+        result.Success.Should().Be(allowed);
+        if (!allowed) result.FailureCode.Should().Be(SummonRaidFailureCode.DeveloperOnly);
+        b.Raids.Verify(r => r.CreateAsync(It.IsAny<ActiveRaid>(), It.IsAny<CancellationToken>()),
+            allowed ? Times.Once() : Times.Never());
+    }
+
     // SummonRaidAsync — difficulty HP multipliers
 
     [Theory]

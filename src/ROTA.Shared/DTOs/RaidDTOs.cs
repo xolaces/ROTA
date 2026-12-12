@@ -216,6 +216,7 @@ public enum SummonRaidFailureCode
     None                = 0,
     DefinitionNotFound  = 1,
     PlayerNotFound      = 2,
+    DeveloperOnly       = 3,
 }
 
 public enum RaidHitFailureCode

@@ -422,6 +422,13 @@ public sealed class RaidService : IRaidService
                 FailureReason = "Player not found.",
             };
 
+        if (definition.DevOnly && (player.Roles & (PlayerRoles.Developer | PlayerRoles.Admin)) == 0)
+            return new SummonRaidResult
+            {
+                FailureCode   = SummonRaidFailureCode.DeveloperOnly,
+                FailureReason = "Only a developer can summon this raid.",
+            };
+
         // Personal raids use a solo-balanced HP pool; fall back to BaseHp when PersonalBaseHp is unset.
         long baseHp = size == RaidSize.Personal && definition.PersonalBaseHp > 0
             ? definition.PersonalBaseHp

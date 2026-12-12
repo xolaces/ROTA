@@ -44,9 +44,11 @@ public class RaidHealthCurveTests
             r.TryGetProperty("personalBaseHp", out var p) ? p.GetInt64() : 0)).ToList();
     }
 
-    /// <summary>Campaign raids only: World raids are timer-only with baseHp 0 and sit outside the curve.</summary>
+    /// <summary>Campaign raids only: World raids are timer-only with baseHp 0 and sit outside the curve,
+    /// and the "_local" sigil copies of the world bosses are sized to their chapter, not placed in it.</summary>
     private static List<Raid> Campaign()
-        => Raids().Where(r => r.Tier != "World" && !r.Id.StartsWith("raid_lastwatch")).ToList();
+        => Raids().Where(r => r.Tier != "World" && !r.Id.StartsWith("raid_lastwatch")
+                              && !r.Id.EndsWith("_local")).ToList();
 
     [Fact]
     public void TheFirstCampaignRaid_IsAFewThousand_NotAHundredThousand()

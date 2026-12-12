@@ -170,6 +170,7 @@ public sealed class RaidController : ControllerBase
         {
             SummonRaidFailureCode.DefinitionNotFound => NotFound(new { message = result.FailureReason }),
             SummonRaidFailureCode.PlayerNotFound     => NotFound(new { message = result.FailureReason }),
+            SummonRaidFailureCode.DeveloperOnly      => StatusCode(StatusCodes.Status403Forbidden, new { message = result.FailureReason }),
             _                                        => UnprocessableEntity(new { message = result.FailureReason }),
         };
     }
