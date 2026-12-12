@@ -122,7 +122,7 @@ public class StateAuditMoreTests : IAsyncLifetime
             ev.Activate();
             ev.Close();
             db.GauntletEvents.Add(ev);
-            var entry = GauntletEntry.Create(ev.Id, player.Id, GauntletLeague.Whelpling);
+            var entry = GauntletEntry.Create(ev.Id, player.Id, GauntletLeague.Warden);
             entry.AddScore(1000, DateTimeOffset.UtcNow);
             db.GauntletEntries.Add(entry);
             await db.SaveChangesAsync();
@@ -161,7 +161,7 @@ public class StateAuditMoreTests : IAsyncLifetime
             var ev = GauntletEvent.Create("Cycle", DateTimeOffset.UtcNow.AddHours(-1), DateTimeOffset.UtcNow.AddDays(7));
             ev.Activate();
             db.GauntletEvents.Add(ev);
-            db.GauntletEntries.Add(GauntletEntry.Create(ev.Id, player.Id, GauntletLeague.Whelpling));
+            db.GauntletEntries.Add(GauntletEntry.Create(ev.Id, player.Id, GauntletLeague.Warden));
             db.StrikeTransactions.Add(StrikeTransaction.Create(player.Id, 100, StrikeTransactionType.RaidDefeat, referenceId: null));
             var raid = ActiveRaid.Create("gauntlet_stage_1", player.Id, 10_000_000L,
                 ev.EndsAt, RaidDifficulty.Normal, RaidSize.Personal);
