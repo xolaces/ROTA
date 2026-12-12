@@ -39,6 +39,8 @@ public class CraftRecipeResponse
     public string OutputRarity { get; set; } = string.Empty;
     /// <summary>The output's art reference — see <see cref="CraftIngredientResponse.Art"/>.</summary>
     public string? OutputArt { get; set; }
+    /// <summary>The gear slot a Gear output is worn in (Head, Torso, Ring1...); null for other kinds.</summary>
+    public string? OutputSlot { get; set; }
     public int OutputQuantity { get; set; }
 
     public List<CraftIngredientResponse> Ingredients { get; set; } = new();

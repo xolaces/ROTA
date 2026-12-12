@@ -92,7 +92,7 @@ public class CraftingServiceTests
         legionDefs.Setup(d => d.GetById(It.IsAny<string>()))
             .Returns((string id) => new LegionDefinition { Id = id, Name = id, Rarity = ItemRarity.Blue });
         gearDefs.Setup(d => d.GetById(It.IsAny<string>()))
-            .Returns((string id) => new GearDefinition { Id = id, Name = id, Rarity = ItemRarity.Green });
+            .Returns((string id) => new GearDefinition { Id = id, Name = id, Rarity = ItemRarity.Green, Slot = "Torso" });
 
         // Empty-by-default holdings; each test fills in only what it cares about.
         inventory.Setup(r => r.GetAllForPlayerAsync(PlayerId, It.IsAny<CancellationToken>()))
@@ -533,6 +533,26 @@ public class CraftingServiceTests
         row.CanCraft.Should().BeTrue("a worn base piece no longer blocks a reforge");
         row.Ingredients.Single(i => i.Kind == "Gear").BlockedBecauseEquipped.Should().BeNull();
         row.Warning.Should().Contain("reforged where it sits");
+    }
+
+    [Fact]
+    public async Task GetCatalogueAsync_names_the_slot_a_gear_output_is_worn_in()
+    {
+        var b = BuildService(ReforgeRecipe());
+
+        var catalogue = await b.Service.GetCatalogueAsync(PlayerId);
+
+        catalogue.Recipes.Single().OutputSlot.Should().Be("Torso", "the slot comes from the gear's own definition");
+    }
+
+    [Fact]
+    public async Task GetCatalogueAsync_gives_no_slot_for_an_output_that_is_not_gear()
+    {
+        var b = BuildService(LegionRecipe());
+
+        var catalogue = await b.Service.GetCatalogueAsync(PlayerId);
+
+        catalogue.Recipes.Single().OutputSlot.Should().BeNull();
     }
 
     // LEGIONS — dissolving one clears its slot rows so nothing dangles

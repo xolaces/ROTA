@@ -548,6 +548,7 @@ public sealed class CraftingService : ICraftingService
             OutputName     = outName,
             OutputRarity   = outRarity,
             OutputArt      = ArtOf(r.OutputKind, r.OutputId),
+            OutputSlot     = r.OutputKind == CraftOutputKind.Gear ? _gearDefs.GetById(r.OutputId)?.Slot : null,
             OutputQuantity = r.OutputQuantity,
             Ingredients    = ingredients,
             GoldCost       = r.GoldCost,
