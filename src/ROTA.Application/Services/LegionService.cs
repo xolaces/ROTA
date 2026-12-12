@@ -243,7 +243,8 @@ public sealed class LegionService : ILegionService
         }
 
         double bonusFraction = totalLegionBonus / 100.0;
-        // No PowerScaling here — that's a combat-only dial applied in RaidService.
+        // RawPower stays unscaled; PowerPerHit applies the same PowerScaling as RaidService, so the
+        // Legion screen shows what the legion really adds to a hit.
         double rawPower = unitSum * (1.0 + bonusFraction);
 
         return new LegionPowerResult
@@ -251,6 +252,7 @@ public sealed class LegionService : ILegionService
             RawPower            = rawPower,
             LegionBonusFraction = bonusFraction,
             UnitSum             = unitSum,
+            PowerPerHit         = rawPower * _legionConfig.PowerScaling,
         };
     }
 
@@ -386,6 +388,55 @@ public sealed class LegionService : ILegionService
     /// <summary>Idempotent legion grant — re-grant of an already-owned legion is a silent no-op.</summary>
     public async Task GrantLegionAsync(Guid playerId, string legionDefinitionId, CancellationToken ct = default)
         => await _legions.UpsertAsync(playerId, legionDefinitionId, ct);
+
+    /// <summary>
+    /// Gives the starting legion and units (LegionConfig.StarterLegionIds / StarterUnitIds) to a player
+    /// who never had them. A row that exists at all counts as given, even one crafted away, so this can
+    /// never hand the same thing out twice. A starting legion given here becomes the active legion when
+    /// the player has none.
+    /// </summary>
+    public async Task EnsureStarterKitAsync(Guid playerId, CancellationToken ct = default)
+    {
+        // The usual case is a player who already has everything: a few reads, no lock.
+        if (!await IsMissingStarterAsync(playerId, ct)) return;
+
+        await _mutationLock.RunAsync(playerId, async () =>
+        {
+            PlayerLegion? firstGiven = null;
+            foreach (var id in _legionConfig.StarterLegionIds)
+            {
+                if (_legionDefs.GetById(id) is null) continue;
+                if (await _legions.FindAsync(playerId, id, ct) is not null) continue;
+                var given = await _legions.UpsertAsync(playerId, id, ct);
+                firstGiven ??= given;
+            }
+
+            foreach (var id in _legionConfig.StarterUnitIds)
+            {
+                if (_unitDefs.GetById(id) is null) continue;
+                if (await _units.FindAsync(playerId, id, ct) is not null) continue;
+                await _units.UpsertAsync(playerId, id, ct);
+            }
+
+            if (firstGiven is not null && await _legions.GetActiveAsync(playerId, ct) is null)
+            {
+                firstGiven.SetActive(true);
+                await _legions.UpdateAsync(firstGiven, ct);
+            }
+            return true;
+        }, ct);
+    }
+
+    private async Task<bool> IsMissingStarterAsync(Guid playerId, CancellationToken ct)
+    {
+        foreach (var id in _legionConfig.StarterLegionIds)
+            if (_legionDefs.GetById(id) is not null && await _legions.FindAsync(playerId, id, ct) is null)
+                return true;
+        foreach (var id in _legionConfig.StarterUnitIds)
+            if (_unitDefs.GetById(id) is not null && await _units.FindAsync(playerId, id, ct) is null)
+                return true;
+        return false;
+    }
 
     /// <summary>
     /// Buys a unit for gems. The charge and the grant are one transaction; see the note inside.

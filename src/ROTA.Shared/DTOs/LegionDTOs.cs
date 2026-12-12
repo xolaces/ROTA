@@ -68,6 +68,9 @@ public class LegionPowerResult
     public double RawPower           { get; set; }
     public double LegionBonusFraction { get; set; }
     public double UnitSum            { get; set; }
+    // RawPower after LegionConfig.PowerScaling: what the legion adds to a x1 hit, before the
+    // damage roll, trophies and tag bonuses.
+    public double PowerPerHit        { get; set; }
 }
 
 public class SlotAssignmentResponse

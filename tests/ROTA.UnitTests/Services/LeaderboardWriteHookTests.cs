@@ -519,6 +519,9 @@ public class LeaderboardWriteHookTests
         players.SetupMutatePassThrough();   // T59 — reward writes route through MutateWithRetryAsync
         var resources      = new Mock<IPlayerResourceRepository>();
         var energy         = new Mock<IEnergyService>();
+        // 0.5.2.5: an empty Health bar stops hits, so the default player has Health to spend.
+        energy.Setup(e => e.GetCurrentEnergyAsync(It.IsAny<Guid>(), ResourceType.Health, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(100);
         var gems           = new Mock<IGemService>();
         var stats          = new Mock<IStatService>();
         var inventory      = new Mock<IPlayerInventoryRepository>();

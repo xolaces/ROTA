@@ -27,7 +27,7 @@ public class LegionServiceTests
         Mock<IGemService>                        Gems,
         Mock<IPlayerEquipmentRepository>         Equipment);
 
-    private static Bundle Build()
+    private static Bundle Build(LegionConfig? config = null)
     {
         var units         = new Mock<IPlayerUnitRepository>();
         var legions       = new Mock<IPlayerLegionRepository>();
@@ -55,7 +55,7 @@ public class LegionServiceTests
         gearRepo.Setup(r => r.GetAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid pid, string gid, CancellationToken _) => PlayerGear.Create(pid, gid, 1));
 
-        var legionCfg = Options.Create(new LegionConfig());
+        var legionCfg = Options.Create(config ?? new LegionConfig());
         var svc = new LegionService(units.Object, legions.Object, slots.Object,
                                     unitDefs.Object, legionDefs.Object,
                                     commanderGear.Object, gearDefs.Object,
@@ -405,6 +405,99 @@ public class LegionServiceTests
             "(50 + 5) / 100 = 0.55");
         result.RawPower.Should().BeApproximately(285.2, 0.01,
             "184 * (1 + 0.55) = 285.2");
+    }
+
+    [Fact]
+    public async Task ComputePower_PowerPerHit_AppliesPowerScaling()
+    {
+        // The Legion screen shows PowerPerHit, so it must carry the same dial the hit uses.
+        var b        = Build(new LegionConfig { PowerScaling = 0.5 });
+        var playerId = Guid.NewGuid();
+
+        b.LegionDefs.Setup(d => d.GetById("legion_warband")).Returns(MakeLegionDef("legion_warband"));
+        b.UnitDefs.Setup(d => d.GetById("gen_ironward")).Returns(MakeUnitDef("gen_ironward"));
+        var slot = PlayerLegionSlot.Create(playerId, "legion_warband", LegionSlotFamily.General, 0, "gen_ironward");
+        b.Slots.Setup(s => s.GetForLegionAsync(playerId, "legion_warband", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<PlayerLegionSlot> { slot });
+
+        var result = await b.Service.ComputeLegionPowerAsync(playerId, "legion_warband");
+
+        result.RawPower.Should().BeApproximately(285.2, 0.01, "RawPower stays unscaled");
+        result.PowerPerHit.Should().BeApproximately(142.6, 0.01, "285.2 x 0.5");
+    }
+
+    // Starting legion (0.5.2.5)
+
+    private static Bundle BuildWithStarterDefs()
+    {
+        var b = Build();
+        b.LegionDefs.Setup(d => d.GetById("legion_warband")).Returns(MakeLegionDef("legion_warband"));
+        b.UnitDefs.Setup(d => d.GetById("troop_militia")).Returns(MakeUnitDef("troop_militia"));
+        return b;
+    }
+
+    [Fact]
+    public async Task EnsureStarterKit_NewPlayer_GetsTheWarbandAsActiveAndTheMilitia()
+    {
+        var b        = BuildWithStarterDefs();
+        var playerId = Guid.NewGuid();
+        var warband  = MakeLegion(playerId, "legion_warband");
+        b.Legions.Setup(r => r.FindAsync(playerId, "legion_warband", It.IsAny<CancellationToken>()))
+            .ReturnsAsync((PlayerLegion?)null);
+        b.Units.Setup(r => r.FindAsync(playerId, "troop_militia", It.IsAny<CancellationToken>()))
+            .ReturnsAsync((PlayerUnit?)null);
+        b.Legions.Setup(r => r.UpsertAsync(playerId, "legion_warband", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(warband);
+        b.Legions.Setup(r => r.GetActiveAsync(playerId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((PlayerLegion?)null);
+
+        await b.Service.EnsureStarterKitAsync(playerId);
+
+        b.Legions.Verify(r => r.UpsertAsync(playerId, "legion_warband", It.IsAny<CancellationToken>()), Times.Once);
+        b.Units.Verify(r => r.UpsertAsync(playerId, "troop_militia", It.IsAny<CancellationToken>()), Times.Once);
+        warband.IsActive.Should().BeTrue("a player with no active legion fights with the starting one");
+        b.Legions.Verify(r => r.UpdateAsync(warband, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task EnsureStarterKit_HadThemBefore_GivesNothingAgain()
+    {
+        // Rows that exist at all count as given, even ones crafted away, so this can't be farmed.
+        var b        = BuildWithStarterDefs();
+        var playerId = Guid.NewGuid();
+        var gone     = MakeLegion(playerId, "legion_warband");
+        gone.SoftDelete();
+        b.Legions.Setup(r => r.FindAsync(playerId, "legion_warband", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(gone);
+        b.Units.Setup(r => r.FindAsync(playerId, "troop_militia", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(MakeUnit(playerId, "troop_militia"));
+
+        await b.Service.EnsureStarterKitAsync(playerId);
+
+        b.Legions.Verify(r => r.UpsertAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        b.Units.Verify(r => r.UpsertAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task EnsureStarterKit_AlreadyFightingWithAnotherLegion_KeepsIt()
+    {
+        var b        = BuildWithStarterDefs();
+        var playerId = Guid.NewGuid();
+        var warband  = MakeLegion(playerId, "legion_warband");
+        b.Legions.Setup(r => r.FindAsync(playerId, "legion_warband", It.IsAny<CancellationToken>()))
+            .ReturnsAsync((PlayerLegion?)null);
+        b.Units.Setup(r => r.FindAsync(playerId, "troop_militia", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(MakeUnit(playerId, "troop_militia"));
+        b.Legions.Setup(r => r.UpsertAsync(playerId, "legion_warband", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(warband);
+        b.Legions.Setup(r => r.GetActiveAsync(playerId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(MakeLegion(playerId, "legion_vanguard", isActive: true));
+
+        await b.Service.EnsureStarterKitAsync(playerId);
+
+        b.Legions.Verify(r => r.UpsertAsync(playerId, "legion_warband", It.IsAny<CancellationToken>()), Times.Once);
+        warband.IsActive.Should().BeFalse();
+        b.Legions.Verify(r => r.UpdateAsync(It.IsAny<PlayerLegion>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     // Slice 5 — Commander slot

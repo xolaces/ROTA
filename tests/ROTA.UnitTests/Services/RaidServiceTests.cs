@@ -65,6 +65,9 @@ public class RaidServiceTests
         players.SetupMutatePassThrough();   // T59 — reward writes route through MutateWithRetryAsync
         var resources      = new Mock<IPlayerResourceRepository>();
         var energy         = new Mock<IEnergyService>();
+        // 0.5.2.5: an empty Health bar stops hits, so the default player has Health to spend.
+        energy.Setup(e => e.GetCurrentEnergyAsync(It.IsAny<Guid>(), ResourceType.Health, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(100);
         var gems           = new Mock<IGemService>();
         var stats          = new Mock<IStatService>();
         var inventory      = new Mock<IPlayerInventoryRepository>();
@@ -3377,6 +3380,56 @@ public class RaidServiceTests
         // DamageDealt must include legion contribution
         result.Response.DamageDealt.Should().BeGreaterThan(58,
             "legion power pushes damage well above the no-legion ceiling of 58");
+    }
+
+    // Empty Health (0.5.2.5)
+
+    [Fact]
+    public async Task Hit_HealthEmpty_IsRefusedAndSpendsNothing()
+    {
+        var b      = BuildService(new Random(0));
+        var player = MakePlayer();
+        var raid   = MakeRaid();
+        SetupHitScaffolding(b, player, raid);
+        b.Energy.Setup(e => e.GetCurrentEnergyAsync(player.Id, ResourceType.Health, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(0);
+
+        var result = await b.Service.HitRaidAsync(player.Id, raid.Id, 1, Guid.NewGuid().ToString());
+
+        result.Success.Should().BeFalse();
+        result.FailureCode.Should().Be(RaidHitFailureCode.HealthEmpty);
+        result.FailureReason.Should().Be("You're out of Health. Wait for it to refill.");
+        b.Energy.Verify(e => e.SpendEnergyAsync(It.IsAny<Guid>(), It.IsAny<ResourceType>(), It.IsAny<int>(), It.IsAny<CancellationToken>()),
+            Times.Never, "no Stamina is spent on a refused hit");
+        raid.CurrentHp.Should().Be(100000);
+    }
+
+    [Fact]
+    public async Task Hit_HealthEmpty_OnARaidThatCostsNoHealth_StillLands()
+    {
+        var cfg = new CombatConfig
+        {
+            RaidHealthCostByDifficulty = new Dictionary<string, int> { ["Normal"] = 0 },
+            RaidHealthCostDefault      = 0,
+        };
+        var b      = BuildService(new Random(0), combatConfig: cfg);
+        var player = MakePlayer();
+        var raid   = MakeRaid();
+        SetupHitScaffolding(b, player, raid);
+        // The shared test raid is a World raid, and World raids always take Health. Make it a Standard one.
+        var standard = IronColossus();
+        standard.Tier = "Standard";
+        b.Definitions.Setup(d => d.GetById("raid_ironcolossus")).Returns(standard);
+        b.Energy.Setup(e => e.GetCurrentEnergyAsync(player.Id, ResourceType.Health, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(0);
+        b.Participants.Setup(p => p.FindByRaidAndPlayerAsync(raid.Id, player.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((RaidParticipant?)null);
+        b.Participants.Setup(p => p.CreateAsync(It.IsAny<RaidParticipant>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((RaidParticipant p, CancellationToken _) => p);
+
+        var result = await b.Service.HitRaidAsync(player.Id, raid.Id, 1, Guid.NewGuid().ToString());
+
+        result.Success.Should().BeTrue(result.FailureReason);
     }
 
     [Fact]

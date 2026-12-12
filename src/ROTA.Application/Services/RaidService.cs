@@ -848,7 +848,9 @@ public sealed class RaidService : IRaidService
         bool guildStaminaInsufficient = false; // System 21 Slice 3b — guild-raid GuildStamina spend failed
         bool energyInsufficient  = false;   // World raid paid in Energy — spend failed
         bool strikeAlreadyLanded = false;   // this key's strike row exists: the hit already happened
-        long offCapBonus         = 0;       // System 16 Slice 4 — off-cap Wrath/Blessing aura bonus
+        bool healthEmpty         = false;   // Health is at 0 on a raid that costs Health: no hit, nothing spent
+        bool costsHealth         = RaidCostsHealth(isGauntlet, raid, definition);
+        long offCapBonus       = 0;       // System 16 Slice 4 — off-cap Wrath/Blessing aura bonus
         long damageFinal         = 0;
         long finalHp             = 0;
         bool finalDefeated       = false;
@@ -885,6 +887,16 @@ public sealed class RaidService : IRaidService
             if (lockedRaid.IsDefeated || lockedRaid.ExpiresAt <= DateTimeOffset.UtcNow)
             {
                 raceCondition = true;
+                return false;
+            }
+
+            // An empty Health bar stops the hit (0.5.2.5). Checked before anything is spent, on every
+            // raid that takes Health back. The drain below still clamps at 0, so the hit that empties
+            // the bar lands; the next one is refused until Health refills.
+            if (costsHealth
+                && await _energy.GetCurrentEnergyAsync(playerId, ResourceType.Health, ct) <= 0)
+            {
+                healthEmpty = true;
                 return false;
             }
 
@@ -938,8 +950,8 @@ public sealed class RaidService : IRaidService
             var combat = await _equipment.GetEffectiveCombatDataAsync(
                 playerId, player.Stats!.BaseAttack, player.Stats.BaseDefense, ct);
 
-            // What the boss takes back. Best-effort drain inside the hit tx, clamped at 0 — it never blocks
-            // the hit (PHASE-2: optional 0-health gate).
+            // What the boss takes back. Best-effort drain inside the hit tx, clamped at 0. The empty-Health
+            // gate at the top of ApplyHitAsync refuses the next hit once this reaches 0.
             int healthCost = ComputeHealthCost(isGauntlet, lockedRaid, definition, hitSize,
                 player.Stats.BaseMaxHealth, combat.EffectiveDefense);
             if (healthCost > 0)
@@ -1493,6 +1505,9 @@ public sealed class RaidService : IRaidService
         //    also rolls back the spend — no refund is needed.
         if (!applied)
         {
+            if (healthEmpty)
+                return HitFail(RaidHitFailureCode.HealthEmpty, "You're out of Health. Wait for it to refill.");
+
             if (staminaInsufficient)
                 return HitFail(RaidHitFailureCode.InsufficientStamina, "Insufficient stamina.");
 
@@ -1634,6 +1649,17 @@ public sealed class RaidService : IRaidService
             ? (int)Soften(Math.Min(_combatConfig.WorldRaidHealthMax,
                 hitSize * (maxHealth * _combatConfig.WorldRaidHealthPercent + flat)))
             : flat;
+    }
+
+    // Whether a hit on this raid takes any Health. The Gauntlet and World raids always take at least 1
+    // (Soften floors at 1); other raids take their difficulty's flat cost, which config may set to 0.
+    private bool RaidCostsHealth(bool isGauntlet, ActiveRaid raid, RaidDefinition definition)
+    {
+        if (isGauntlet || definition.Tier == "World") return true;
+        int flat = _combatConfig.RaidHealthCostByDifficulty.TryGetValue(raid.Difficulty.ToString(), out var c)
+            ? c
+            : _combatConfig.RaidHealthCostDefault;
+        return flat > 0;
     }
 
     // Parse N from a "gauntlet_stage_N" definition id; 0 when it isn't a Gauntlet stage.

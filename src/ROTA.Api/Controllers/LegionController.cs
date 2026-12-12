@@ -19,12 +19,22 @@ public class LegionController : ControllerBase
     [HttpGet("api/units")]
     [ProducesResponseType(typeof(IReadOnlyList<OwnedUnitResponse>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetUnits()
-        => Ok(await _legions.GetOwnedUnitsAsync(GetPlayerId()));
+    {
+        var playerId = GetPlayerId();
+        await _legions.EnsureStarterKitAsync(playerId);
+        return Ok(await _legions.GetOwnedUnitsAsync(playerId));
+    }
 
+    // Both lists hand out the starting legion and units first, so players from before 0.5.2.5 get
+    // them the first time they open the Legion screen.
     [HttpGet("api/legions")]
     [ProducesResponseType(typeof(IReadOnlyList<OwnedLegionResponse>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetLegions()
-        => Ok(await _legions.GetOwnedLegionsAsync(GetPlayerId()));
+    {
+        var playerId = GetPlayerId();
+        await _legions.EnsureStarterKitAsync(playerId);
+        return Ok(await _legions.GetOwnedLegionsAsync(playerId));
+    }
 
     // assembly
 

@@ -23,6 +23,7 @@ public interface ILegionService
     // economy / acquisition
     Task GrantUnitAsync(Guid playerId, string unitDefinitionId, CancellationToken ct = default);
     Task GrantLegionAsync(Guid playerId, string legionDefinitionId, CancellationToken ct = default);
-    Task<BuyUnitResult>   BuyUnitAsync(Guid playerId, string unitDefinitionId, CancellationToken ct = default);
+    Task EnsureStarterKitAsync(Guid playerId, CancellationToken ct = default);
+    Task<BuyUnitResult>  BuyUnitAsync(Guid playerId, string unitDefinitionId, CancellationToken ct = default);
     Task<BuyLegionResult> BuyLegionAsync(Guid playerId, string legionDefinitionId, CancellationToken ct = default);
 }

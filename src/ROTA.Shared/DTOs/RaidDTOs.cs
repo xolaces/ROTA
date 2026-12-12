@@ -234,6 +234,7 @@ public enum RaidHitFailureCode
     InvalidResource     = 11, // the requested pool is not one this raid takes (→ 400)
     InProgress          = 12, // the same idempotency key is still being resolved (→ 409)
     TooFast             = 13, // under CombatConfig.MinRaidHitIntervalMs since the last hit (→ 429, RetryAfterMs set)
+    HealthEmpty         = 14, // Health is at 0 and this raid costs Health; nothing is spent (→ 422)
 }
 
 public enum ShareRaidFailureCode
