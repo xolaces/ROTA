@@ -324,6 +324,9 @@ builder.Services.AddHostedService<GauntletEventSettlementService>();
 // Returns the goods on market listings whose clock ran out. A listing HOLDS the seller's stack, so
 // an expiry with nothing behind it does not merely go stale — it eats the goods.
 builder.Services.AddHostedService<MarketExpirySettlementService>();
+// Maintenance drops players: while it is on, each player's open chat connection is told and closed
+// (staff stay). The gate only stops new requests, so without this a connected player stayed connected.
+builder.Services.AddHostedService<ROTA.Api.SignalR.MaintenanceDropService>();
 
 // Redis — factory-based so the connection string is resolved from the fully-built
 // IConfiguration (after all sources, including test overrides, have been applied)

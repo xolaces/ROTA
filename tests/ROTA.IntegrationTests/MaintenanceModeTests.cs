@@ -4,7 +4,9 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -186,6 +188,60 @@ public class MaintenanceModeTests : IAsyncLifetime
             (await _dev.GetAsync("/api/players/me")).StatusCode.Should().Be(HttpStatusCode.OK);
             (await _dev.PostAsJsonAsync("/api/maintenance", new { on = false })).StatusCode.Should().Be(HttpStatusCode.OK);
             (await _player.GetAsync("/api/players/me")).StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+        finally
+        {
+            await SetMaintenance(false);
+        }
+    }
+
+    // A chat socket through the real WebSocket path, the way the WebGL client holds one: the socket is
+    // one long request, already past the gate, so only the server closing it ends it.
+    private HubConnection ChatFor(HttpClient signedIn)
+    {
+        var token = signedIn.DefaultRequestHeaders.Authorization!.Parameter;
+        return new HubConnectionBuilder()
+            .WithUrl("http://localhost/hubs/chat?access_token=" + token, o =>
+            {
+                o.Transports = HttpTransportType.WebSockets;
+                o.SkipNegotiation = true;
+                o.WebSocketFactory = async (ctx, ct) =>
+                    await _factory.Server.CreateWebSocketClient().ConnectAsync(ctx.Uri, ct);
+            })
+            .Build();
+    }
+
+    [Fact]
+    public async Task Closing_TellsEachPlayersOpenChat_AndClosesIt_WhileStaffStay()
+    {
+        await using var player = ChatFor(_player);
+        await using var admin  = ChatFor(_admin);
+
+        var told   = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        player.On<string>("Maintenance", line => told.TrySetResult(line));
+        player.Closed += _ => { closed.TrySetResult(); return Task.CompletedTask; };
+        bool adminTold = false;
+        admin.On<string>("Maintenance", _ => adminTold = true);
+
+        await player.StartAsync();
+        await admin.StartAsync();
+
+        await SetMaintenance(true);
+        try
+        {
+            (await told.Task.WaitAsync(TimeSpan.FromSeconds(20))).Should().Be(Line,
+                "a connected player is told the game closed, with the owner's line");
+            await closed.Task.WaitAsync(TimeSpan.FromSeconds(20));
+            player.State.Should().Be(HubConnectionState.Disconnected);
+
+            admin.State.Should().Be(HubConnectionState.Connected, "staff pass maintenance and stay connected");
+            adminTold.Should().BeFalse();
+
+            // Coming back while closed is refused.
+            await using var again = ChatFor(_player);
+            var reconnect = () => again.StartAsync();
+            await reconnect.Should().ThrowAsync<Exception>();
         }
         finally
         {

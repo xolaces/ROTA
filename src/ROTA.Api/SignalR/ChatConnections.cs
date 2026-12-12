@@ -13,6 +13,9 @@ public sealed class ChatConnections : IChatConnections
 
     public void Remove(string connectionId) => _open.TryRemove(connectionId, out _);
 
+    /// <summary>Every open connection right now (a copy, safe to walk while sockets come and go).</summary>
+    public IReadOnlyList<HubCallerContext> Open() => _open.Values.Select(v => v.Context).ToList();
+
     public void CloseAllFor(Guid playerId)
     {
         foreach (var (id, entry) in _open)
