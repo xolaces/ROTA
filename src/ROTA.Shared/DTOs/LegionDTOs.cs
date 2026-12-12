@@ -2,6 +2,21 @@ namespace ROTA.Shared.DTOs;
 
 // ownership list responses
 
+// Every unit or legion in the game, owned or not, with where it comes from (the Bazaar shelves).
+public class UnitCatalogueEntry : OwnedUnitResponse
+{
+    public string Acquisition { get; set; } = string.Empty;
+    public int    GemPrice    { get; set; }
+    public bool   IsOwned     { get; set; }
+}
+
+public class LegionCatalogueEntry : OwnedLegionResponse
+{
+    public string Acquisition { get; set; } = string.Empty;
+    public int    GemPrice    { get; set; }
+    public bool   IsOwned     { get; set; }
+}
+
 public class OwnedUnitResponse
 {
     public string UnitDefinitionId { get; set; } = string.Empty;

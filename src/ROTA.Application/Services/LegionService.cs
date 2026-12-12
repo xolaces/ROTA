@@ -106,6 +106,67 @@ public sealed class LegionService : ILegionService
         return result;
     }
 
+    // Every unit in the game, with the caller's own marked and where each one comes from.
+    public async Task<IReadOnlyList<UnitCatalogueEntry>> GetUnitCatalogueAsync(
+        Guid playerId, CancellationToken ct = default)
+    {
+        var owned = new HashSet<string>();
+        foreach (var row in await _units.GetOwnedAsync(playerId, ct)) owned.Add(row.UnitDefinitionId);
+        var result = new List<UnitCatalogueEntry>();
+        foreach (var def in _unitDefs.GetAll())
+        {
+            result.Add(new UnitCatalogueEntry
+            {
+                UnitDefinitionId = def.Id,
+                Name             = def.Name,
+                Description      = def.Description,
+                UnitType         = def.UnitType.ToString(),
+                Rarity           = def.Rarity.ToString(),
+                BaseAttack       = def.BaseAttack,
+                BaseDefense      = def.BaseDefense,
+                Race             = def.Race.ToString(),
+                Role             = def.Role.ToString(),
+                Attribute        = def.Attribute.ToString(),
+                HasAbility       = def.Ability is not null,
+                LegionBonus      = def.LegionBonus,
+                IconPath         = def.IconPath,
+                Acquisition      = def.Acquisition,
+                GemPrice         = def.GemPrice,
+                IsOwned          = owned.Contains(def.Id),
+            });
+        }
+        return result;
+    }
+
+    // Every legion in the game, with the caller's own marked and where each one comes from.
+    public async Task<IReadOnlyList<LegionCatalogueEntry>> GetLegionCatalogueAsync(
+        Guid playerId, CancellationToken ct = default)
+    {
+        var owned = new Dictionary<string, bool>();
+        foreach (var row in await _legions.GetOwnedAsync(playerId, ct)) owned[row.LegionDefinitionId] = row.IsActive;
+        var result = new List<LegionCatalogueEntry>();
+        foreach (var def in _legionDefs.GetAll())
+        {
+            result.Add(new LegionCatalogueEntry
+            {
+                LegionDefinitionId = def.Id,
+                Name               = def.Name,
+                Description        = def.Description,
+                Rarity             = def.Rarity.ToString(),
+                PowerBonus         = def.PowerBonus,
+                GeneralSlotCount   = def.GeneralSlots.Count,
+                TroopSlotCount     = def.TroopSlots.Count,
+                IsActive           = owned.TryGetValue(def.Id, out var active) && active,
+                IconPath           = def.IconPath,
+                TagAffinities      = new Dictionary<string, double>(def.TagAffinities),
+                Acquisition        = def.Acquisition,
+                GemPrice           = def.GemPrice,
+                IsOwned            = owned.ContainsKey(def.Id),
+            });
+        }
+        return result;
+    }
+
     // Runs under the player lock, so the ownership check and the save cannot be split by a forge,
     // market or shop request that removes the same thing (audit 2026-12-11, F8).
     public Task<SetActiveLegionResult> SetActiveLegionAsync(

@@ -202,6 +202,52 @@ public class LegionServiceTests
         result.Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task GetLegionCatalogue_ListsEveryLegion_MarksOwnedAndActive_WithAcquisition()
+    {
+        var b        = Build();
+        var playerId = Guid.NewGuid();
+        var warband  = MakeLegionDef("legion_warband");
+        var houndsmen = MakeLegionDef("legion_houndsmen");
+        houndsmen.Acquisition = "Chapter 4 boss drops";
+        b.LegionDefs.Setup(d => d.GetAll()).Returns(new List<LegionDefinition> { warband, houndsmen });
+        b.Legions.Setup(r => r.GetOwnedAsync(playerId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<PlayerLegion> { MakeLegion(playerId, "legion_warband", isActive: true) });
+
+        var result = await b.Service.GetLegionCatalogueAsync(playerId);
+
+        result.Should().HaveCount(2);
+        var mine = result.Single(e => e.LegionDefinitionId == "legion_warband");
+        mine.IsOwned.Should().BeTrue();
+        mine.IsActive.Should().BeTrue();
+        var other = result.Single(e => e.LegionDefinitionId == "legion_houndsmen");
+        other.IsOwned.Should().BeFalse();
+        other.IsActive.Should().BeFalse();
+        other.Acquisition.Should().Be("Chapter 4 boss drops");
+    }
+
+    [Fact]
+    public async Task GetUnitCatalogue_ListsEveryUnit_MarksOwned()
+    {
+        var b        = Build();
+        var playerId = Guid.NewGuid();
+        var ironward = MakeUnitDef("gen_ironward");
+        var gorruk   = MakeUnitDef("gen_gorruk");
+        gorruk.Acquisition = "Chapter 3 raid threshold";
+        b.UnitDefs.Setup(d => d.GetAll()).Returns(new List<UnitDefinition> { ironward, gorruk });
+        b.Units.Setup(r => r.GetOwnedAsync(playerId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<PlayerUnit> { MakeUnit(playerId, "gen_ironward") });
+
+        var result = await b.Service.GetUnitCatalogueAsync(playerId);
+
+        result.Should().HaveCount(2);
+        result.Single(e => e.UnitDefinitionId == "gen_ironward").IsOwned.Should().BeTrue();
+        var g = result.Single(e => e.UnitDefinitionId == "gen_gorruk");
+        g.IsOwned.Should().BeFalse();
+        g.Acquisition.Should().Be("Chapter 3 raid threshold");
+        g.BaseAttack.Should().Be(80);
+    }
+
     // Slice 3 — AssignSlotAsync validation
 
     [Fact]

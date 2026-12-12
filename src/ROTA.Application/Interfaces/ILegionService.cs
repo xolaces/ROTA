@@ -7,6 +7,8 @@ public interface ILegionService
     // ownership
     Task<IReadOnlyList<OwnedUnitResponse>>   GetOwnedUnitsAsync(Guid playerId, CancellationToken ct = default);
     Task<IReadOnlyList<OwnedLegionResponse>> GetOwnedLegionsAsync(Guid playerId, CancellationToken ct = default);
+    Task<IReadOnlyList<UnitCatalogueEntry>>   GetUnitCatalogueAsync(Guid playerId, CancellationToken ct = default);
+    Task<IReadOnlyList<LegionCatalogueEntry>> GetLegionCatalogueAsync(Guid playerId, CancellationToken ct = default);
 
     // assembly + power
     Task<SetActiveLegionResult> SetActiveLegionAsync(Guid playerId, string legionDefinitionId, CancellationToken ct = default);

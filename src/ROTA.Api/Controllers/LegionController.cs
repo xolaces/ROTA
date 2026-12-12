@@ -36,6 +36,25 @@ public class LegionController : ControllerBase
         return Ok(await _legions.GetOwnedLegionsAsync(playerId));
     }
 
+    // The Bazaar's Units and Legions shelves: everything in the game, yours marked.
+    [HttpGet("api/units/catalogue")]
+    [ProducesResponseType(typeof(IReadOnlyList<UnitCatalogueEntry>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetUnitCatalogue()
+    {
+        var playerId = GetPlayerId();
+        await _legions.EnsureStarterKitAsync(playerId);
+        return Ok(await _legions.GetUnitCatalogueAsync(playerId));
+    }
+
+    [HttpGet("api/legions/catalogue")]
+    [ProducesResponseType(typeof(IReadOnlyList<LegionCatalogueEntry>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetLegionCatalogue()
+    {
+        var playerId = GetPlayerId();
+        await _legions.EnsureStarterKitAsync(playerId);
+        return Ok(await _legions.GetLegionCatalogueAsync(playerId));
+    }
+
     // assembly
 
     [HttpPut("api/legions/{legionDefinitionId}/active")]
