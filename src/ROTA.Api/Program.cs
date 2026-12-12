@@ -255,6 +255,9 @@ builder.Services.Configure<MagicConfig>(
 builder.Services.Configure<QuestConfig>(
     builder.Configuration.GetSection("QuestConfig"));
 
+builder.Services.Configure<CampaignBossConfig>(
+    builder.Configuration.GetSection("CampaignBossConfig"));
+
 builder.Services.Configure<LegionConfig>(
     builder.Configuration.GetSection("LegionConfig"));
 

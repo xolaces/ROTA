@@ -40,7 +40,20 @@ public interface IAuthService
 
     /// <summary>Ends every session of the logged-in player, this one included. False if no such player.</summary>
     Task<bool> LogoutEverywhereAsync(Guid playerId, string ipAddress);
+
+    /// <summary>
+    /// Admin CLI <c>create-account</c>: an account the owner makes for someone, with a temporary password.
+    /// No beta key. The player must choose their own password at first login and accepts the terms
+    /// themselves. The caller checks the sign-up rules for the email, username and password.
+    /// </summary>
+    Task<AdminAccountResult> CreateAccountByAdminAsync(string email, string username, string temporaryPassword,
+        CancellationToken ct = default);
 }
+
+public enum AdminAccountStatus { Created, Duplicate }
+
+/// <summary>The account create-account made, or Duplicate when the email or username is taken.</summary>
+public sealed record AdminAccountResult(AdminAccountStatus Status, Guid PlayerId, string Username, string Email);
 
 /// <summary>A reset code issued by the owner, and the account it belongs to.</summary>
 public sealed record IssuedResetCode(string Username, string Email, string Code, DateTimeOffset ExpiresAt);

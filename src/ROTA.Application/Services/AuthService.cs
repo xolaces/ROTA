@@ -447,6 +447,27 @@ public sealed class AuthService : IAuthService
         return new ChangePasswordResult(ChangePasswordStatus.Success, tokens);
     }
 
+    public async Task<AdminAccountResult> CreateAccountByAdminAsync(
+        string email, string username, string temporaryPassword, CancellationToken ct = default)
+    {
+        if (await _players.EmailExistsAsync(email, ct) || await _players.UsernameExistsAsync(username, ct))
+            return new AdminAccountResult(AdminAccountStatus.Duplicate, Guid.Empty, username, email);
+
+        var passwordHash = BCrypt.Net.BCrypt.HashPassword(temporaryPassword, BcryptWorkFactor);
+        var player = Player.Create(username, email, passwordHash);
+        // The owner knows this password, so the player picks their own at first login. The terms are
+        // not stamped: the player accepts them at first login too.
+        player.RequirePasswordChange();
+        await _players.CreateAsync(player, ct);
+        await _equipment.GrantStarterKitAsync(player.Id, ct);
+
+        await _auditLog.AppendAsync(AuditLog.Create(
+            player.Id, "AccountCreatedByAdmin", null,
+            "Account created by admin-cli; the player chooses a new password at first login", "admin-cli"));
+
+        return new AdminAccountResult(AdminAccountStatus.Created, player.Id, player.Username, player.Email);
+    }
+
     public async Task<bool> LogoutEverywhereAsync(Guid playerId, string ipAddress)
     {
         var player = await _players.FindByIdAsync(playerId);

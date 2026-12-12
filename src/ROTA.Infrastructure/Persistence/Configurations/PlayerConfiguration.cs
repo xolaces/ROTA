@@ -31,6 +31,11 @@ public class PlayerConfiguration : IEntityTypeConfiguration<Player>
             .HasDefaultValue(false)
             .IsRequired();
 
+        builder.Property(p => p.MustChangePassword)
+            .HasColumnName("must_change_password")
+            .HasDefaultValue(false)
+            .IsRequired();
+
         builder.Property(p => p.PasswordHash)
             .HasColumnName("password_hash")
             .IsRequired();

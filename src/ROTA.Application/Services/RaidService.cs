@@ -962,316 +962,27 @@ public sealed class RaidService : IRaidService
             // gets all-neutral → a byte-for-byte unchanged hit.
             var masteryMods = await _mastery.GetModifiersAsync(playerId, ct);
 
-            var multiplier = 0.85 + _random.NextDouble() * 0.30; // uniform [0.85, 1.15]
-
-            // Gauntlet FULL-REPLACE: the strike-damage base IS battalion power × the
-            // RNG band (owner decision — NO character base, legion, procs, trophy, auras, or PowerScaling).
-            // Crit still applies below; every additive block further down is gated off for the Gauntlet.
-            long battalionPower = isGauntlet
-                ? await _battalion.ComputePowerAsync(playerId, combat.EffectiveAttack, combat.EffectiveDefense, ct)
-                : 0L;
-
-            // Applied magics are read ONCE, here, because a FlatAttackAura has to reach baseValue
-            // below while the damage-proc loop further down needs the same list. Still inside the
-            // advisory lock, so the "we see the current applied-magic list" guarantee is unchanged.
-            var appliedMagics = isGauntlet
-                ? (IReadOnlyList<RaidMagic>)System.Array.Empty<RaidMagic>()
-                : await _raidMagics.GetForRaidAsync(activeRaidId, ct);
-
-            // FlatAttackAura (pinnacle-only) — always-on flat Attack for EVERY hit on this raid, not
-            // just the applier's. It enters through Attack rather than as a damage bonus, so it flows
-            // through (ATK x 4 + DEF) x hitSize exactly like the player's own stats and cannot
-            // interact multiplicatively with anything.
-            long auraFlatAttack = 0;
-            foreach (var rm in appliedMagics)
-            {
-                var def = _magicDefs.GetById(rm.MagicDefinitionId);
-                if (def is not null && def.EffectType == MagicEffectType.FlatAttackAura)
-                    auraFlatAttack += (long)def.ProcAmount;
-            }
-
-            long baseValue = ((combat.EffectiveAttack + auraFlatAttack) * 4L) + combat.EffectiveDefense;
-            long charBase  = isGauntlet
-                ? Math.Max(1L, (long)(battalionPower * multiplier))
-                : Math.Max(1, (long)((double)baseValue * hitSize * multiplier));
-
-            // Legion power — uses the SAME RNG multiplier and hitSize as charBase (no second roll).
-            // Computed inline from the directly-injected repos; does NOT call
-            // LegionService.ComputeLegionPowerAsync (that method returns raw power without
-            // hitSize/multiplier/PowerScaling, so reusing it would give the wrong result).
-            // Gauntlet (D8) skips the legion entirely — battalion power already IS the base, so the
-            // legion block, its trophy/PowerScaling stages, and the unit-proc block below all no-op.
-            var activeLegion = isGauntlet ? null : await _playerLegions.GetActiveAsync(playerId, ct);
-            if (activeLegion is not null)
-            {
-                var legionContentDef = _legionDefs.GetById(activeLegion.LegionDefinitionId);
-                var filledSlots      = await _legionSlots.GetForLegionAsync(
-                    playerId, activeLegion.LegionDefinitionId, ct);
-
-                double unitSum          = 0;
-                double totalLegionBonus = legionContentDef?.PowerBonus ?? 0;  // legion def's own bonus %
-
-                foreach (var slot in filledSlots)
-                {
-                    var unitDef = _unitDefs.GetById(slot.UnitDefinitionId);
-                    if (unitDef is null) continue;
-
-                    var coeffKey = unitDef.UnitType == UnitType.General ? "General" : "Troop";
-                    var coeffs   = _legionConfig.UnitCoefficients.TryGetValue(coeffKey, out var c)
-                        ? c : new UnitCoefficients { Atk = 1.44, Def = 0.36 };
-
-                    unitSum += coeffs.Atk * unitDef.BaseAttack + coeffs.Def * unitDef.BaseDefense;
-
-                    if (unitDef.UnitType == UnitType.General)
-                        totalLegionBonus += unitDef.LegionBonus;
-                }
-
-                // (Wrath, System 22 Phase A) — adds its percent into the legion bonus sum, exactly like a
-                // General's LegionBonus, so it flows once through bonusFraction (additive). LOCKED RULE:
-                // Wrath NEVER applies in the Gauntlet (GetModifiersAsync has no raid context, so the gate
-                // lives here). Applied BEFORE the trophy stage + PowerScaling so it touches legion power once.
-                // (This block never runs on the Gauntlet: activeLegion is null there.)
-                double wrathPercent = masteryMods.Combat.WrathLegionPercent;
-                totalLegionBonus += wrathPercent;
-
-                double bonusFraction  = totalLegionBonus / 100.0;
-                double rawLegionPower = unitSum * (1.0 + bonusFraction);
-
-                // (A) Gauntlet Trophy multiplier (System 16 Slice 4) — highest-only, applies to EVERY
-                // raid (DotD: trophies "boost the power of all your legions"). Loaded here, inside the
-                // active-legion block, so legion-less players never run the query (and get zero change).
-                // Own several → only the best fraction applies (NOT additive); no trophies → ×1.0 → a
-                // byte-for-byte unchanged hit. Inserted BEFORE PowerScaling, per the locked spec.
-                var ownedTrophies = await _trophyRepo.GetForPlayerAsync(playerId, ct);
-                double maxTrophyFraction = 0.0;
-                foreach (var owned in ownedTrophies)
-                {
-                    var trophyDef = _gauntletContent.GetTrophyById(owned.GauntletTrophyId);
-                    if (trophyDef is not null && trophyDef.LegionPowerBonusFraction > maxTrophyFraction)
-                        maxTrophyFraction = trophyDef.LegionPowerBonusFraction;
-                }
-                rawLegionPower *= 1.0 + maxTrophyFraction;
-
-                // (B) Legion tag affinity — a legion built to fight this KIND of thing fights it better.
-                // Resolved HIGHEST-ONLY across the raid's tags, never summed: a raid can carry several
-                // (a Glutbound goblin warband is both Goblin and Shadow) and a legion can answer
-                // several, but summing would let a broad legion beat a specialist at its own specialty.
-                // Same rule, and the same reason, as the trophy stage directly above.
-                //
-                // An untagged raid matches nothing and multiplies by 1.0, so the byte-for-byte
-                // unchanged hit is the DEFAULT rather than a special case.
-                double tagAffinityPercent = 0.0;
-                string? matchedTag = null;
-                if (legionContentDef is not null
-                    && legionContentDef.TagAffinities.Count > 0
-                    && definition.Tags.Count > 0)
-                {
-                    foreach (var tag in definition.Tags)
-                    {
-                        if (legionContentDef.TagAffinities.TryGetValue(tag, out var pct)
-                            && pct > tagAffinityPercent)
-                        {
-                            tagAffinityPercent = pct;
-                            matchedTag = tag;
-                        }
-                    }
-                }
-                legionTagAffinityPercent = tagAffinityPercent;
-                legionTagAffinityMatch   = matchedTag;
-                rawLegionPower *= 1.0 + tagAffinityPercent / 100.0;
-
-                // Apply PowerScaling (combat-only dial); multiply by same hitSize and multiplier.
-                legionPowerTerm = Math.Max(0,
-                    (long)(rawLegionPower * _legionConfig.PowerScaling * hitSize * multiplier));
-
-                // Wrath marginal (display only): rawLegionPower is linear in bonusFraction, so Wrath's
-                // contribution is unitSum × (wrathPercent/100) carried through the same trophy + scaling stages.
-                wrathLegionBonus = Math.Max(0, (long)(unitSum * (wrathPercent / 100.0)
-                    * (1.0 + maxTrophyFraction) * _legionConfig.PowerScaling * hitSize * multiplier));
-            }
-
-            // preProc = charBase + legionPower. Mount proc, magic procs, and unit procs all
-            // scale off this combined base so mounts stay significant (as in DotD).
-            long preProc = charBase + legionPowerTerm;
-            damageFinal  = preProc;
-
-            // Gear procs — the mount's and any other worn piece's, each rolled once per hit, each
-            // adding procPercent × pre-proc base damage. Not on the Gauntlet path (D8).
-            if (!isGauntlet)
-            {
-                foreach (var proc in combat.ProcsToRoll)
-                {
-                    if (_random.NextDouble() >= proc.ProcChance) continue;
-                    var bonus = Math.Max(0, (long)(preProc * proc.ProcPercent));
-                    procBonus   += bonus;
-                    damageFinal += bonus;
-                    procFired    = true;
-                }
-            }
-
-            // Magic DamageProcs — each applied magic with effectType=DamageProc rolls
-            // independently; all bonuses accumulate against preProc then are capped.
-            // Loaded inside the advisory lock so we see the current applied-magic list.
-            // Gauntlet (D8) applies no magics — an empty list zeroes BOTH the magic damage procs here
-            // and the CritChanceFlat magic-crit loop below, so the Gauntlet crit is pure Discernment.
-            long magicBonusRaw = 0;
-            foreach (var raidMagic in appliedMagics)
-            {
-                var magicDef = _magicDefs.GetById(raidMagic.MagicDefinitionId);
-                if (magicDef is null || magicDef.EffectType != MagicEffectType.DamageProc) continue;
-
-                double chance = magicDef.ProcChance;
-                double amount = magicDef.ProcAmount;
-
-                // Ownership-scaling conditions: evaluate only when declared.
-                // Starter magics all have empty conditions — this branch defers inventory load.
-                if (magicDef.Conditions.Count > 0)
-                {
-                    var inventoryItems = await _inventory.GetAllForPlayerAsync(playerId, ct);
-                    var ownedById = inventoryItems.ToDictionary(
-                        i => i.ItemDefinitionId, i => i.Quantity);
-                    var ownedByTag = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-                    foreach (var inv in inventoryItems)
-                    {
-                        var itemDef = _itemDefs.GetById(inv.ItemDefinitionId);
-                        if (itemDef is null) continue;
-                        foreach (var tag in itemDef.Tags)
-                        {
-                            ownedByTag.TryGetValue(tag, out int c);
-                            ownedByTag[tag] = c + inv.Quantity;
-                        }
-                    }
-                    var evaluated = ConditionalBonusEvaluator.Evaluate(
-                        magicDef.Conditions, ownedById, ownedByTag, new HashSet<string>());
-                    chance = Math.Min(1.0, chance + evaluated.ProcChanceFlat);
-                    amount += evaluated.ProcAmountFlat;
-                }
-
-                if (_random.NextDouble() < chance)
-                {
-                    long bonus = Math.Max(0, (long)(amount * preProc));
-                    magicBonusRaw += bonus;
-                    magicProcs.Add(new MagicProcDTO { Name = magicDef.Name, Bonus = bonus });
-                }
-            }
-
-            // Cap aggregate magic proc bonus at MaxAggregateProcBonus × preProc.
-            long magicBonusCap = (long)(_magicConfig.MaxAggregateProcBonus * preProc);
-            magicProcBonus  = Math.Min(magicBonusRaw, magicBonusCap);
-            damageFinal    += magicProcBonus;
-
-            // (B) Off-cap Wrath/Blessing auras — REMOVED from the Gauntlet (System 24 D8 full-replace).
-            // They were Gauntlet-ONLY, so there is no longer any off-cap aura path at all; offCapBonus
-            // stays 0. (Former owners' honor still gates the rank-magic hand-off elsewhere — not here.)
-
-            // Unit-ability procs — for each filled legion slot whose unit has a non-passive
-            // DamageProc-style ability, roll procChance independently. Passive abilities
-            // (IsPassive=true) are already folded into legionPower; rolling them here would
-            // double-count. Uses a separate cap (MaxUnitProcBonus × preProc) distinct from
-            // the magic cap so the two pools don't interfere.
-            if (activeLegion is not null)
-            {
-                var unitFilledSlots = await _legionSlots.GetForLegionAsync(
-                    playerId, activeLegion.LegionDefinitionId, ct);
-                long unitBonusRaw = 0;
-                foreach (var slot in unitFilledSlots)
-                {
-                    var unitDef = _unitDefs.GetById(slot.UnitDefinitionId);
-                    if (unitDef?.Ability is null || unitDef.IsPassive) continue;
-
-                    double chance = unitDef.Ability.ProcChance;
-                    double amount = unitDef.Ability.ProcAmount;
-
-                    if (unitDef.Ability.Conditions.Count > 0)
-                    {
-                        var invItems  = await _inventory.GetAllForPlayerAsync(playerId, ct);
-                        var ownedById = invItems.ToDictionary(i => i.ItemDefinitionId, i => i.Quantity);
-                        var ownedByTag = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-                        foreach (var inv in invItems)
-                        {
-                            var itemDef = _itemDefs.GetById(inv.ItemDefinitionId);
-                            if (itemDef is null) continue;
-                            foreach (var tag in itemDef.Tags)
-                            {
-                                ownedByTag.TryGetValue(tag, out int cnt);
-                                ownedByTag[tag] = cnt + inv.Quantity;
-                            }
-                        }
-                        var evaluated = ConditionalBonusEvaluator.Evaluate(
-                            unitDef.Ability.Conditions, ownedById, ownedByTag, new HashSet<string>());
-                        chance = Math.Min(1.0, chance + evaluated.ProcChanceFlat);
-                        amount += evaluated.ProcAmountFlat;
-                    }
-
-                    if (_random.NextDouble() < chance)
-                    {
-                        long bonus  = Math.Max(0, (long)(amount * preProc));
-                        unitBonusRaw += bonus;
-                        unitProcs.Add(new MagicProcDTO { Name = unitDef.Name, Bonus = bonus });
-                    }
-                }
-                long unitBonusCap = (long)(_legionConfig.MaxUnitProcBonus * preProc);
-                unitProcBonus = Math.Min(unitBonusRaw, unitBonusCap);
-                damageFinal  += unitProcBonus;
-            }
-
-            // Commander gear proc (Slice 5 — procs-only).
-            // The commander's BonusAttack/BonusDefense are NOT added to charBase — they never
-            // reach EffectiveCombatData because the row is in player_commander_gear, not
-            // player_equipment. Only the ProcChance/ProcPercent are read here.
-            // The proc fires off preProc (same as the mount proc) and is added to damageFinal.
-            var commanderRow = isGauntlet ? null : await _commanderGear.FindAsync(playerId, ct);
-            if (commanderRow is not null && !commanderRow.IsDeleted)
-            {
-                var gearDef = _gearDefs.GetById(commanderRow.GearDefinitionId);
-                if (gearDef?.ProcChance is not null && gearDef.ProcPercent is not null
-                    && _random.NextDouble() < gearDef.ProcChance.Value)
-                {
-                    commanderProcBonus  = Math.Max(0, (long)(preProc * gearDef.ProcPercent.Value));
-                    damageFinal        += commanderProcBonus;
-                    commanderProcFired  = true;
-                }
-            }
-
-            // CritChanceFlat magics — always-on (ProcChance is ignored); sum all applied.
-            foreach (var rm in appliedMagics)
-            {
-                var mDef = _magicDefs.GetById(rm.MagicDefinitionId);
-                if (mDef?.EffectType == MagicEffectType.CritChanceFlat)
-                    magicCritBonus += mDef.ProcAmount;
-            }
-
-            // Apply discernment crit — adjusted by magic CritChanceFlat, capped at 1.0.
-            // int32-overflow-audit Unit 2 — DiscernmentInvestment is long; crit math is bounded (clamped
-            // GetCritProfile takes a long, so no narrowing happens here. It used to take an int, and
-            // the (int) cast that fed it was the thinnest numeric margin in the game: endgame Discernment
-            // runs to ~100M against an int32 ceiling of 2.1B, and a wrap would have silently clamped crit
-            // back to base rather than failing loudly.
-            var crit = _stats.GetCritProfile(player.Stats.DiscernmentInvestment);
-            double adjustedCritChance = Math.Min(1.0, crit.Chance + magicCritBonus);
-            isCrit = _random.NextDouble() < adjustedCritChance;
-            if (isCrit)
-            {
-                damageFinal      = Math.Max(1, (long)(damageFinal * crit.Multiplier));
-                appliedCritMult  = crit.Multiplier;
-            }
-            else
-            {
-                appliedCritMult = 1.0;
-            }
-
-            // Conditional flat damage percent — applied last, after crit. (Bulwark, System 22 Phase A)
-            // stacks additively here on GUILD RAIDS ONLY, already hard-capped in GetCombatModifiersAsync.
-            double bulwarkFraction = lockedRaid.GuildId is not null ? masteryMods.Combat.BulwarkGuildDamageFraction : 0.0;
-            // Gauntlet (D8) full-replace: no gear FlatDamagePercent / Bulwark on the Gauntlet path.
-            double flatDamageFraction = isGauntlet ? 0.0 : combat.FlatDamagePercent + bulwarkFraction;
-            if (flatDamageFraction > 0)
-            {
-                long beforeFlat = damageFinal;
-                damageFinal = Math.Max(1, (long)(damageFinal * (1.0 + flatDamageFraction)));
-                // Bulwark marginal (display only): the flat bonuses are additive in the multiplier.
-                bulwarkBonus = bulwarkFraction > 0 ? (long)(beforeFlat * bulwarkFraction) : 0;
-            }
+            var roll = await RollHitDamageAsync(
+                playerId, activeRaidId, isGauntlet, player, combat, masteryMods,
+                definition, hitSize, lockedRaid.GuildId, ct);
+            var appliedMagics        = roll.AppliedMagics;
+            damageFinal              = roll.Damage;
+            isCrit                   = roll.IsCrit;
+            appliedCritMult          = roll.CritMultiplier;
+            procFired                = roll.ProcFired;
+            procBonus                = roll.ProcBonus;
+            magicProcBonus           = roll.MagicProcBonus;
+            magicProcs.AddRange(roll.MagicProcs);
+            magicCritBonus           = roll.MagicCritBonus;
+            legionPowerTerm          = roll.LegionPowerTerm;
+            wrathLegionBonus         = roll.WrathLegionBonus;
+            legionTagAffinityPercent = roll.LegionTagAffinityPercent;
+            legionTagAffinityMatch   = roll.LegionTagAffinityMatch;
+            bulwarkBonus             = roll.BulwarkBonus;
+            unitProcBonus            = roll.UnitProcBonus;
+            unitProcs.AddRange(roll.UnitProcs);
+            commanderProcFired       = roll.CommanderProcFired;
+            commanderProcBonus       = roll.CommanderProcBonus;
 
             lockedRaid.TakeDamage(damageFinal);
 
@@ -1620,6 +1331,409 @@ public sealed class RaidService : IRaidService
         await _hitCache.StoreResultAsync(scopedKey, response, ct);
 
         return new RaidHitResult { Success = true, Response = response };
+    }
+
+    // One hit's damage: the RNG band, character base, legion (trophy, tag affinity, PowerScaling), gear
+    // procs, magic procs, unit procs, the commander proc, crit, then flat damage. Raids call it inside
+    // their advisory lock; campaign boss battles call it through RollCampaignBossDamageAsync with no raid
+    // (no applied magics, no guild). The order of the random draws is the order raids have always used.
+    private async Task<HitDamageRoll> RollHitDamageAsync(
+        Guid playerId, Guid? raidId, bool isGauntlet, Player player, EffectiveCombatData combat,
+        MasteryModifiers masteryMods, RaidDefinition definition, int hitSize, Guid? guildId,
+        CancellationToken ct)
+    {
+        long damageFinal              = 0;
+        bool isCrit                   = false;
+        double appliedCritMult        = 1.0;
+        bool procFired                = false;
+        long procBonus                = 0;
+        long magicProcBonus           = 0;
+        var  magicProcs               = new List<MagicProcDTO>();
+        double magicCritBonus         = 0.0;
+        long legionPowerTerm          = 0;
+        long wrathLegionBonus         = 0;
+        double legionTagAffinityPercent = 0;
+        string? legionTagAffinityMatch  = null;
+        long bulwarkBonus             = 0;
+        long unitProcBonus            = 0;
+        var  unitProcs                = new List<MagicProcDTO>();
+        bool commanderProcFired       = false;
+        long commanderProcBonus       = 0;
+
+        var multiplier = 0.85 + _random.NextDouble() * 0.30; // uniform [0.85, 1.15]
+
+        // Gauntlet FULL-REPLACE: the strike-damage base IS battalion power × the
+        // RNG band (owner decision — NO character base, legion, procs, trophy, auras, or PowerScaling).
+        // Crit still applies below; every additive block further down is gated off for the Gauntlet.
+        long battalionPower = isGauntlet
+            ? await _battalion.ComputePowerAsync(playerId, combat.EffectiveAttack, combat.EffectiveDefense, ct)
+            : 0L;
+
+        // Applied magics are read ONCE, here, because a FlatAttackAura has to reach baseValue
+        // below while the damage-proc loop further down needs the same list. Still inside the
+        // advisory lock, so the "we see the current applied-magic list" guarantee is unchanged.
+        var appliedMagics = isGauntlet || raidId is null
+            ? (IReadOnlyList<RaidMagic>)System.Array.Empty<RaidMagic>()
+            : await _raidMagics.GetForRaidAsync(raidId.Value, ct);
+
+        // FlatAttackAura (pinnacle-only) — always-on flat Attack for EVERY hit on this raid, not
+        // just the applier's. It enters through Attack rather than as a damage bonus, so it flows
+        // through (ATK x 4 + DEF) x hitSize exactly like the player's own stats and cannot
+        // interact multiplicatively with anything.
+        long auraFlatAttack = 0;
+        foreach (var rm in appliedMagics)
+        {
+            var def = _magicDefs.GetById(rm.MagicDefinitionId);
+            if (def is not null && def.EffectType == MagicEffectType.FlatAttackAura)
+                auraFlatAttack += (long)def.ProcAmount;
+        }
+
+        long baseValue = ((combat.EffectiveAttack + auraFlatAttack) * 4L) + combat.EffectiveDefense;
+        long charBase  = isGauntlet
+            ? Math.Max(1L, (long)(battalionPower * multiplier))
+            : Math.Max(1, (long)((double)baseValue * hitSize * multiplier));
+
+        // Legion power — uses the SAME RNG multiplier and hitSize as charBase (no second roll).
+        // Computed inline from the directly-injected repos; does NOT call
+        // LegionService.ComputeLegionPowerAsync (that method returns raw power without
+        // hitSize/multiplier/PowerScaling, so reusing it would give the wrong result).
+        // Gauntlet (D8) skips the legion entirely — battalion power already IS the base, so the
+        // legion block, its trophy/PowerScaling stages, and the unit-proc block below all no-op.
+        var activeLegion = isGauntlet ? null : await _playerLegions.GetActiveAsync(playerId, ct);
+        if (activeLegion is not null)
+        {
+            var legionContentDef = _legionDefs.GetById(activeLegion.LegionDefinitionId);
+            var filledSlots      = await _legionSlots.GetForLegionAsync(
+                playerId, activeLegion.LegionDefinitionId, ct);
+
+            double unitSum          = 0;
+            double totalLegionBonus = legionContentDef?.PowerBonus ?? 0;  // legion def's own bonus %
+
+            foreach (var slot in filledSlots)
+            {
+                var unitDef = _unitDefs.GetById(slot.UnitDefinitionId);
+                if (unitDef is null) continue;
+
+                var coeffKey = unitDef.UnitType == UnitType.General ? "General" : "Troop";
+                var coeffs   = _legionConfig.UnitCoefficients.TryGetValue(coeffKey, out var c)
+                    ? c : new UnitCoefficients { Atk = 1.44, Def = 0.36 };
+
+                unitSum += coeffs.Atk * unitDef.BaseAttack + coeffs.Def * unitDef.BaseDefense;
+
+                if (unitDef.UnitType == UnitType.General)
+                    totalLegionBonus += unitDef.LegionBonus;
+            }
+
+            // (Wrath, System 22 Phase A) — adds its percent into the legion bonus sum, exactly like a
+            // General's LegionBonus, so it flows once through bonusFraction (additive). LOCKED RULE:
+            // Wrath NEVER applies in the Gauntlet (GetModifiersAsync has no raid context, so the gate
+            // lives here). Applied BEFORE the trophy stage + PowerScaling so it touches legion power once.
+            // (This block never runs on the Gauntlet: activeLegion is null there.)
+            double wrathPercent = masteryMods.Combat.WrathLegionPercent;
+            totalLegionBonus += wrathPercent;
+
+            double bonusFraction  = totalLegionBonus / 100.0;
+            double rawLegionPower = unitSum * (1.0 + bonusFraction);
+
+            // (A) Gauntlet Trophy multiplier (System 16 Slice 4) — highest-only, applies to EVERY
+            // raid (DotD: trophies "boost the power of all your legions"). Loaded here, inside the
+            // active-legion block, so legion-less players never run the query (and get zero change).
+            // Own several → only the best fraction applies (NOT additive); no trophies → ×1.0 → a
+            // byte-for-byte unchanged hit. Inserted BEFORE PowerScaling, per the locked spec.
+            var ownedTrophies = await _trophyRepo.GetForPlayerAsync(playerId, ct);
+            double maxTrophyFraction = 0.0;
+            foreach (var owned in ownedTrophies)
+            {
+                var trophyDef = _gauntletContent.GetTrophyById(owned.GauntletTrophyId);
+                if (trophyDef is not null && trophyDef.LegionPowerBonusFraction > maxTrophyFraction)
+                    maxTrophyFraction = trophyDef.LegionPowerBonusFraction;
+            }
+            rawLegionPower *= 1.0 + maxTrophyFraction;
+
+            // (B) Legion tag affinity — a legion built to fight this KIND of thing fights it better.
+            // Resolved HIGHEST-ONLY across the raid's tags, never summed: a raid can carry several
+            // (a Glutbound goblin warband is both Goblin and Shadow) and a legion can answer
+            // several, but summing would let a broad legion beat a specialist at its own specialty.
+            // Same rule, and the same reason, as the trophy stage directly above.
+            //
+            // An untagged raid matches nothing and multiplies by 1.0, so the byte-for-byte
+            // unchanged hit is the DEFAULT rather than a special case.
+            double tagAffinityPercent = 0.0;
+            string? matchedTag = null;
+            if (legionContentDef is not null
+                && legionContentDef.TagAffinities.Count > 0
+                && definition.Tags.Count > 0)
+            {
+                foreach (var tag in definition.Tags)
+                {
+                    if (legionContentDef.TagAffinities.TryGetValue(tag, out var pct)
+                        && pct > tagAffinityPercent)
+                    {
+                        tagAffinityPercent = pct;
+                        matchedTag = tag;
+                    }
+                }
+            }
+            legionTagAffinityPercent = tagAffinityPercent;
+            legionTagAffinityMatch   = matchedTag;
+            rawLegionPower *= 1.0 + tagAffinityPercent / 100.0;
+
+            // Apply PowerScaling (combat-only dial); multiply by same hitSize and multiplier.
+            legionPowerTerm = Math.Max(0,
+                (long)(rawLegionPower * _legionConfig.PowerScaling * hitSize * multiplier));
+
+            // Wrath marginal (display only): rawLegionPower is linear in bonusFraction, so Wrath's
+            // contribution is unitSum × (wrathPercent/100) carried through the same trophy + scaling stages.
+            wrathLegionBonus = Math.Max(0, (long)(unitSum * (wrathPercent / 100.0)
+                * (1.0 + maxTrophyFraction) * _legionConfig.PowerScaling * hitSize * multiplier));
+        }
+
+        // preProc = charBase + legionPower. Mount proc, magic procs, and unit procs all
+        // scale off this combined base so mounts stay significant (as in DotD).
+        long preProc = charBase + legionPowerTerm;
+        damageFinal  = preProc;
+
+        // Gear procs — the mount's and any other worn piece's, each rolled once per hit, each
+        // adding procPercent × pre-proc base damage. Not on the Gauntlet path (D8).
+        if (!isGauntlet)
+        {
+            foreach (var proc in combat.ProcsToRoll)
+            {
+                if (_random.NextDouble() >= proc.ProcChance) continue;
+                var bonus = Math.Max(0, (long)(preProc * proc.ProcPercent));
+                procBonus   += bonus;
+                damageFinal += bonus;
+                procFired    = true;
+            }
+        }
+
+        // Magic DamageProcs — each applied magic with effectType=DamageProc rolls
+        // independently; all bonuses accumulate against preProc then are capped.
+        // Loaded inside the advisory lock so we see the current applied-magic list.
+        // Gauntlet (D8) applies no magics — an empty list zeroes BOTH the magic damage procs here
+        // and the CritChanceFlat magic-crit loop below, so the Gauntlet crit is pure Discernment.
+        long magicBonusRaw = 0;
+        foreach (var raidMagic in appliedMagics)
+        {
+            var magicDef = _magicDefs.GetById(raidMagic.MagicDefinitionId);
+            if (magicDef is null || magicDef.EffectType != MagicEffectType.DamageProc) continue;
+
+            double chance = magicDef.ProcChance;
+            double amount = magicDef.ProcAmount;
+
+            // Ownership-scaling conditions: evaluate only when declared.
+            // Starter magics all have empty conditions — this branch defers inventory load.
+            if (magicDef.Conditions.Count > 0)
+            {
+                var inventoryItems = await _inventory.GetAllForPlayerAsync(playerId, ct);
+                var ownedById = inventoryItems.ToDictionary(
+                    i => i.ItemDefinitionId, i => i.Quantity);
+                var ownedByTag = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                foreach (var inv in inventoryItems)
+                {
+                    var itemDef = _itemDefs.GetById(inv.ItemDefinitionId);
+                    if (itemDef is null) continue;
+                    foreach (var tag in itemDef.Tags)
+                    {
+                        ownedByTag.TryGetValue(tag, out int c);
+                        ownedByTag[tag] = c + inv.Quantity;
+                    }
+                }
+                var evaluated = ConditionalBonusEvaluator.Evaluate(
+                    magicDef.Conditions, ownedById, ownedByTag, new HashSet<string>());
+                chance = Math.Min(1.0, chance + evaluated.ProcChanceFlat);
+                amount += evaluated.ProcAmountFlat;
+            }
+
+            if (_random.NextDouble() < chance)
+            {
+                long bonus = Math.Max(0, (long)(amount * preProc));
+                magicBonusRaw += bonus;
+                magicProcs.Add(new MagicProcDTO { Name = magicDef.Name, Bonus = bonus });
+            }
+        }
+
+        // Cap aggregate magic proc bonus at MaxAggregateProcBonus × preProc.
+        long magicBonusCap = (long)(_magicConfig.MaxAggregateProcBonus * preProc);
+        magicProcBonus  = Math.Min(magicBonusRaw, magicBonusCap);
+        damageFinal    += magicProcBonus;
+
+        // (B) Off-cap Wrath/Blessing auras — REMOVED from the Gauntlet (System 24 D8 full-replace).
+        // They were Gauntlet-ONLY, so there is no longer any off-cap aura path at all; offCapBonus
+        // stays 0. (Former owners' honor still gates the rank-magic hand-off elsewhere — not here.)
+
+        // Unit-ability procs — for each filled legion slot whose unit has a non-passive
+        // DamageProc-style ability, roll procChance independently. Passive abilities
+        // (IsPassive=true) are already folded into legionPower; rolling them here would
+        // double-count. Uses a separate cap (MaxUnitProcBonus × preProc) distinct from
+        // the magic cap so the two pools don't interfere.
+        if (activeLegion is not null)
+        {
+            var unitFilledSlots = await _legionSlots.GetForLegionAsync(
+                playerId, activeLegion.LegionDefinitionId, ct);
+            long unitBonusRaw = 0;
+            foreach (var slot in unitFilledSlots)
+            {
+                var unitDef = _unitDefs.GetById(slot.UnitDefinitionId);
+                if (unitDef?.Ability is null || unitDef.IsPassive) continue;
+
+                double chance = unitDef.Ability.ProcChance;
+                double amount = unitDef.Ability.ProcAmount;
+
+                if (unitDef.Ability.Conditions.Count > 0)
+                {
+                    var invItems  = await _inventory.GetAllForPlayerAsync(playerId, ct);
+                    var ownedById = invItems.ToDictionary(i => i.ItemDefinitionId, i => i.Quantity);
+                    var ownedByTag = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var inv in invItems)
+                    {
+                        var itemDef = _itemDefs.GetById(inv.ItemDefinitionId);
+                        if (itemDef is null) continue;
+                        foreach (var tag in itemDef.Tags)
+                        {
+                            ownedByTag.TryGetValue(tag, out int cnt);
+                            ownedByTag[tag] = cnt + inv.Quantity;
+                        }
+                    }
+                    var evaluated = ConditionalBonusEvaluator.Evaluate(
+                        unitDef.Ability.Conditions, ownedById, ownedByTag, new HashSet<string>());
+                    chance = Math.Min(1.0, chance + evaluated.ProcChanceFlat);
+                    amount += evaluated.ProcAmountFlat;
+                }
+
+                if (_random.NextDouble() < chance)
+                {
+                    long bonus  = Math.Max(0, (long)(amount * preProc));
+                    unitBonusRaw += bonus;
+                    unitProcs.Add(new MagicProcDTO { Name = unitDef.Name, Bonus = bonus });
+                }
+            }
+            long unitBonusCap = (long)(_legionConfig.MaxUnitProcBonus * preProc);
+            unitProcBonus = Math.Min(unitBonusRaw, unitBonusCap);
+            damageFinal  += unitProcBonus;
+        }
+
+        // Commander gear proc (Slice 5 — procs-only).
+        // The commander's BonusAttack/BonusDefense are NOT added to charBase — they never
+        // reach EffectiveCombatData because the row is in player_commander_gear, not
+        // player_equipment. Only the ProcChance/ProcPercent are read here.
+        // The proc fires off preProc (same as the mount proc) and is added to damageFinal.
+        var commanderRow = isGauntlet ? null : await _commanderGear.FindAsync(playerId, ct);
+        if (commanderRow is not null && !commanderRow.IsDeleted)
+        {
+            var gearDef = _gearDefs.GetById(commanderRow.GearDefinitionId);
+            if (gearDef?.ProcChance is not null && gearDef.ProcPercent is not null
+                && _random.NextDouble() < gearDef.ProcChance.Value)
+            {
+                commanderProcBonus  = Math.Max(0, (long)(preProc * gearDef.ProcPercent.Value));
+                damageFinal        += commanderProcBonus;
+                commanderProcFired  = true;
+            }
+        }
+
+        // CritChanceFlat magics — always-on (ProcChance is ignored); sum all applied.
+        foreach (var rm in appliedMagics)
+        {
+            var mDef = _magicDefs.GetById(rm.MagicDefinitionId);
+            if (mDef?.EffectType == MagicEffectType.CritChanceFlat)
+                magicCritBonus += mDef.ProcAmount;
+        }
+
+        // Apply discernment crit — adjusted by magic CritChanceFlat, capped at 1.0.
+        // int32-overflow-audit Unit 2 — DiscernmentInvestment is long; crit math is bounded (clamped
+        // GetCritProfile takes a long, so no narrowing happens here. It used to take an int, and
+        // the (int) cast that fed it was the thinnest numeric margin in the game: endgame Discernment
+        // runs to ~100M against an int32 ceiling of 2.1B, and a wrap would have silently clamped crit
+        // back to base rather than failing loudly.
+        var crit = _stats.GetCritProfile(player.Stats.DiscernmentInvestment);
+        double adjustedCritChance = Math.Min(1.0, crit.Chance + magicCritBonus);
+        isCrit = _random.NextDouble() < adjustedCritChance;
+        if (isCrit)
+        {
+            damageFinal      = Math.Max(1, (long)(damageFinal * crit.Multiplier));
+            appliedCritMult  = crit.Multiplier;
+        }
+        else
+        {
+            appliedCritMult = 1.0;
+        }
+
+        // Conditional flat damage percent — applied last, after crit. (Bulwark, System 22 Phase A)
+        // stacks additively here on GUILD RAIDS ONLY, already hard-capped in GetCombatModifiersAsync.
+        double bulwarkFraction = guildId is not null ? masteryMods.Combat.BulwarkGuildDamageFraction : 0.0;
+        // Gauntlet (D8) full-replace: no gear FlatDamagePercent / Bulwark on the Gauntlet path.
+        double flatDamageFraction = isGauntlet ? 0.0 : combat.FlatDamagePercent + bulwarkFraction;
+        if (flatDamageFraction > 0)
+        {
+            long beforeFlat = damageFinal;
+            damageFinal = Math.Max(1, (long)(damageFinal * (1.0 + flatDamageFraction)));
+            // Bulwark marginal (display only): the flat bonuses are additive in the multiplier.
+            bulwarkBonus = bulwarkFraction > 0 ? (long)(beforeFlat * bulwarkFraction) : 0;
+        }
+
+        return new HitDamageRoll
+        {
+            Damage                   = damageFinal,
+            IsCrit                   = isCrit,
+            CritMultiplier           = appliedCritMult,
+            ProcFired                = procFired,
+            ProcBonus                = procBonus,
+            MagicProcBonus           = magicProcBonus,
+            MagicProcs               = magicProcs,
+            MagicCritBonus           = magicCritBonus,
+            LegionPowerTerm          = legionPowerTerm,
+            WrathLegionBonus         = wrathLegionBonus,
+            LegionTagAffinityPercent = legionTagAffinityPercent,
+            LegionTagAffinityMatch   = legionTagAffinityMatch,
+            BulwarkBonus             = bulwarkBonus,
+            UnitProcBonus            = unitProcBonus,
+            UnitProcs                = unitProcs,
+            CommanderProcFired       = commanderProcFired,
+            CommanderProcBonus       = commanderProcBonus,
+            AppliedMagics            = appliedMagics,
+        };
+    }
+
+    private sealed class HitDamageRoll
+    {
+        public long Damage { get; init; }
+        public bool IsCrit { get; init; }
+        public double CritMultiplier { get; init; }
+        public bool ProcFired { get; init; }
+        public long ProcBonus { get; init; }
+        public long MagicProcBonus { get; init; }
+        public List<MagicProcDTO> MagicProcs { get; init; } = new();
+        public double MagicCritBonus { get; init; }
+        public long LegionPowerTerm { get; init; }
+        public long WrathLegionBonus { get; init; }
+        public double LegionTagAffinityPercent { get; init; }
+        public string? LegionTagAffinityMatch { get; init; }
+        public long BulwarkBonus { get; init; }
+        public long UnitProcBonus { get; init; }
+        public List<MagicProcDTO> UnitProcs { get; init; } = new();
+        public bool CommanderProcFired { get; init; }
+        public long CommanderProcBonus { get; init; }
+        public IReadOnlyList<RaidMagic> AppliedMagics { get; init; } = System.Array.Empty<RaidMagic>();
+    }
+
+    // A campaign boss battle hit's damage, worked out exactly as a raid hit's: the player's stats, gear,
+    // legion, procs and crit. A boss battle is not a raid, so no magics are applied and no guild bonus.
+    public async Task<CampaignBossDamage> RollCampaignBossDamageAsync(
+        Guid playerId, string raidDefinitionId, int hitSize, CancellationToken ct = default)
+    {
+        var definition = _raidDefinitions.GetById(raidDefinitionId)
+            ?? throw new InvalidOperationException($"Raid definition '{raidDefinitionId}' not found.");
+        var player = await _players.FindByIdWithStatsAsync(playerId, ct)
+            ?? throw new InvalidOperationException($"Player {playerId} not found.");
+        var combat = await _equipment.GetEffectiveCombatDataAsync(
+            playerId, player.Stats!.BaseAttack, player.Stats.BaseDefense, ct);
+        var masteryMods = await _mastery.GetModifiersAsync(playerId, ct);
+
+        var roll = await RollHitDamageAsync(
+            playerId, null, false, player, combat, masteryMods, definition, hitSize, null, ct);
+
+        return new CampaignBossDamage(
+            roll.Damage, roll.IsCrit, roll.CritMultiplier, masteryMods.Loot.HoardGoldMultiplier);
     }
 
     // KILL REWARD DISTRIBUTION

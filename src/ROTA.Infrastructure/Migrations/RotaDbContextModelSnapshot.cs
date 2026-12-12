@@ -415,6 +415,75 @@ namespace ROTA.Infrastructure.Migrations
                     b.ToTable("beta_keys", (string)null);
                 });
 
+            modelBuilder.Entity("ROTA.Domain.Entities.CampaignBossBattle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<long>("CurrentHp")
+                        .HasColumnType("bigint")
+                        .HasColumnName("current_hp");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("integer")
+                        .HasColumnName("difficulty");
+
+                    b.Property<int>("HitCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("hit_count");
+
+                    b.Property<long>("MaxHp")
+                        .HasColumnType("bigint")
+                        .HasColumnName("max_hp");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<string>("QuestId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("quest_id");
+
+                    b.Property<string>("RaidDefinitionId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("raid_definition_id");
+
+                    b.Property<string>("SigilItemId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("sigil_item_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId", "QuestId", "Difficulty")
+                        .IsUnique()
+                        .HasDatabaseName("ix_campaign_boss_battles_unique");
+
+                    b.ToTable("campaign_boss_battles", (string)null);
+                });
+
             modelBuilder.Entity("ROTA.Domain.Entities.Friendship", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1732,6 +1801,12 @@ namespace ROTA.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasDefaultValue(1)
                         .HasColumnName("level");
+
+                    b.Property<bool>("MustChangePassword")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("must_change_password");
 
                     b.Property<DateTimeOffset?>("MuteExpiresAt")
                         .HasColumnType("timestamp with time zone")
@@ -3314,6 +3389,15 @@ namespace ROTA.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("SummonedByPlayer");
+                });
+
+            modelBuilder.Entity("ROTA.Domain.Entities.CampaignBossBattle", b =>
+                {
+                    b.HasOne("ROTA.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ROTA.Domain.Entities.Friendship", b =>

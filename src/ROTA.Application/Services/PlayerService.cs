@@ -99,6 +99,7 @@ public sealed class PlayerService : IPlayerService
             Id               = player.Id,
             Username         = player.Username,
             EmailChangeAllowed = player.EmailChangeAllowed,
+            MustChangePassword = player.MustChangePassword,
             DisplayName      = string.IsNullOrWhiteSpace(player.DisplayName) ? player.Username : player.DisplayName,
             Email            = player.Email,
             Level            = player.Level,

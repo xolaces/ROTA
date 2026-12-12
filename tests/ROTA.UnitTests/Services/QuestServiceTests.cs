@@ -33,7 +33,8 @@ public class QuestServiceTests
         Mock<IMasteryService> Mastery,
         Mock<IAchievementService> Achievements);
 
-    private static ServiceBundle BuildService(Random? random = null, QuestConfig? questConfig = null, IActionPacer? pacer = null)
+    private static ServiceBundle BuildService(Random? random = null, QuestConfig? questConfig = null, IActionPacer? pacer = null,
+        ICampaignBossService? bossBattles = null)
     {
         var definitions       = new Mock<IQuestDefinitionProvider>();
         // Default GetAll → empty list so the T45 zone-boss gate (which scans for in-zone siblings)
@@ -101,7 +102,7 @@ public class QuestServiceTests
             stats.Object, lootTables.Object, itemDefs.Object, inventory.Object,
             auditLog.Object, magicService.Object, legionService.Object, equipment.Object,
             mastery.Object, achievements.Object,
-            new ROTA.UnitTests.TestSupport.PassThroughPlayerMutationLock(), questConfigOptions, random, pacer);
+            new ROTA.UnitTests.TestSupport.PassThroughPlayerMutationLock(), questConfigOptions, random, pacer, bossBattles);
 
         return new ServiceBundle(service, definitions, questProgress, difficultyProgress,
             players, energy, gems, stats, lootTables, itemDefs, inventory, auditLog, magicService,
@@ -1974,5 +1975,183 @@ public class QuestServiceTests
         b.Inventory.Verify(i => i.CreateAsync(
             It.Is<PlayerInventoryItem>(x => x.ItemDefinitionId == "mat_relic"),
             It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    // 0.5.7.0 — campaign boss battles. The drop rules are unchanged; where a sigil would drop, the clear
+    // starts a boss battle instead, and beating it gives the sigil.
+
+    private static QuestDefinition SigilBoss() => new()
+    {
+        Id = "q_boss", Name = "Boss Quest", Chapter = 1, ZoneIndex = 0, ZoneName = "Z0", NodeIndex = 2,
+        BaseEnergyCost = 8, NodeType = "Boss", GoldReward = 200, ExperienceReward = 100,
+        Sigils = new Dictionary<string, string> { ["Normal"] = "sigil_ironcolossus_normal" },
+    };
+
+    [Fact]
+    public async Task AttemptQuest_TheFirstBossClear_StartsABossBattle_InsteadOfDroppingTheSigil()
+    {
+        var bossBattles = new Mock<ICampaignBossService>();
+        var battle = new CampaignBossBattleDto { Id = Guid.NewGuid(), QuestId = "q_boss", SigilItemId = "sigil_ironcolossus_normal" };
+        bossBattles.Setup(s => s.StartAsync(It.IsAny<Guid>(), It.IsAny<QuestDefinition>(), QuestDifficulty.Normal,
+                "sigil_ironcolossus_normal", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(battle);
+        var b = BuildService(bossBattles: bossBattles.Object);
+        var player = MakePlayer();
+        b.Definitions.Setup(d => d.GetById("q_boss")).Returns(SigilBoss());
+        SetupPlayerAndEnergy(b, player);
+        SetupBossOnClearingAttempt(b, player.Id, "q_boss");
+
+        var result = await b.Service.AttemptQuestAsync(player.Id, "q_boss", QuestDifficulty.Normal);
+
+        result.Success.Should().BeTrue();
+        result.BossBattle.Should().BeSameAs(battle);
+        result.ItemsGranted.Should().NotContain(i => i.ItemId == "sigil_ironcolossus_normal");
+        b.Inventory.Verify(r => r.CreateAsync(It.IsAny<PlayerInventoryItem>(), It.IsAny<CancellationToken>()), Times.Never);
+        b.DifficultyProgress.Verify(r => r.CreateAsync(
+            It.Is<PlayerQuestDifficultyProgress>(d => d.FirstSigilDropped), It.IsAny<CancellationToken>()), Times.Once,
+            "the battle IS the first-clear guarantee, so it is spent");
+    }
+
+    [Fact]
+    public async Task AttemptQuest_ABossClear_WithNoSigilDue_StartsNoBattle()
+    {
+        var bossBattles = new Mock<ICampaignBossService>();
+        var b = BuildService(questConfig: new QuestConfig { SigilRerunDropChance = 0.0 }, bossBattles: bossBattles.Object);
+        var player = MakePlayer();
+        b.Definitions.Setup(d => d.GetById("q_boss")).Returns(SigilBoss());
+        SetupPlayerAndEnergy(b, player);
+        SetupBossOnClearingAttempt(b, player.Id, "q_boss");
+        var prior = PlayerQuestDifficultyProgress.Create(player.Id, "q_boss", QuestDifficulty.Normal);
+        prior.RecordCompletion();
+        prior.MarkSigilDropped();
+        b.DifficultyProgress.Setup(r => r.GetAsync(player.Id, "q_boss", QuestDifficulty.Normal, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(prior);
+
+        var result = await b.Service.AttemptQuestAsync(player.Id, "q_boss", QuestDifficulty.Normal);
+
+        result.Success.Should().BeTrue();
+        result.BossBattle.Should().BeNull();
+        bossBattles.Verify(s => s.StartAsync(It.IsAny<Guid>(), It.IsAny<QuestDefinition>(), It.IsAny<QuestDifficulty>(),
+            It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task AttemptQuest_ASigilThatSummonsNoBoss_DropsAsBefore()
+    {
+        var bossBattles = new Mock<ICampaignBossService>();
+        bossBattles.Setup(s => s.StartAsync(It.IsAny<Guid>(), It.IsAny<QuestDefinition>(), It.IsAny<QuestDifficulty>(),
+                It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((CampaignBossBattleDto?)null);
+        var b = BuildService(bossBattles: bossBattles.Object);
+        var player = MakePlayer();
+        b.Definitions.Setup(d => d.GetById("q_boss")).Returns(SigilBoss());
+        SetupPlayerAndEnergy(b, player);
+        SetupBossOnClearingAttempt(b, player.Id, "q_boss");
+        b.ItemDefs.Setup(d => d.GetById("sigil_ironcolossus_normal")).Returns(new ItemDefinition
+        {
+            Id = "sigil_ironcolossus_normal", Name = "Iron Sigil (Normal)",
+            Rarity = ItemRarity.Green, Type = ItemType.Sigil, ArtKey = "sigil_ironcolossus",
+        });
+
+        var result = await b.Service.AttemptQuestAsync(player.Id, "q_boss", QuestDifficulty.Normal);
+
+        result.BossBattle.Should().BeNull();
+        result.ItemsGranted.Should().ContainSingle(i => i.ItemId == "sigil_ironcolossus_normal");
+    }
+
+    [Fact]
+    public async Task AttemptQuest_TheBossNode_IsRefused_WhileItsBattleWaits()
+    {
+        var bossBattles = new Mock<ICampaignBossService>();
+        bossBattles.Setup(s => s.HasWaitingAsync(It.IsAny<Guid>(), "q_boss", QuestDifficulty.Normal, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        var b = BuildService(bossBattles: bossBattles.Object);
+        var player = MakePlayer();
+        b.Definitions.Setup(d => d.GetById("q_boss")).Returns(SigilBoss());
+        SetupPlayerAndEnergy(b, player);
+        SetupBossOnClearingAttempt(b, player.Id, "q_boss");
+
+        var result = await b.Service.AttemptQuestAsync(player.Id, "q_boss", QuestDifficulty.Normal);
+
+        result.Success.Should().BeFalse();
+        result.FailureCode.Should().Be(QuestFailureCode.BossBattleWaiting);
+        b.Energy.Verify(e => e.SpendEnergyAsync(It.IsAny<Guid>(), It.IsAny<ResourceType>(), It.IsAny<int>(),
+            It.IsAny<CancellationToken>()), Times.Never, "a refused attempt costs nothing");
+    }
+
+    [Fact]
+    public async Task GetAvailableQuests_ZoneSwept_FollowsTheDifficultyAskedFor()
+    {
+        var b = BuildService();
+        var player = MakePlayer();
+        var defs = new List<QuestDefinition>
+        {
+            new() { Id = "a0", Name = "A0", Chapter = 1, ZoneIndex = 0, NodeIndex = 0, BaseEnergyCost = 5 },
+            new() { Id = "a1", Name = "A1", Chapter = 1, ZoneIndex = 0, NodeIndex = 1, BaseEnergyCost = 5, NodeType = "Boss", PrerequisiteQuestId = "a0" },
+            new() { Id = "b0", Name = "B0", Chapter = 1, ZoneIndex = 1, NodeIndex = 0, BaseEnergyCost = 5, PrerequisiteQuestId = "a1" },
+            new() { Id = "c0", Name = "C0", Chapter = 2, ZoneIndex = 0, NodeIndex = 0, BaseEnergyCost = 5 },
+        };
+        b.Definitions.Setup(d => d.GetAll()).Returns(defs);
+        var progress = new List<PlayerQuestProgress>();
+        foreach (var id in new[] { "a0", "a1" })
+        {
+            var p = PlayerQuestProgress.Create(player.Id, id, QuestDifficulty.Nightmare);
+            p.Deplete(100);
+            progress.Add(p);
+        }
+        b.QuestProgress.Setup(r => r.GetAllForPlayerAsync(player.Id, It.IsAny<CancellationToken>())).ReturnsAsync(progress);
+        var done = new List<PlayerQuestDifficultyProgress>();
+        foreach (var id in new[] { "a0", "a1" })
+        {
+            var d = PlayerQuestDifficultyProgress.Create(player.Id, id, QuestDifficulty.Nightmare);
+            d.RecordCompletion();
+            done.Add(d);
+        }
+        b.DifficultyProgress.Setup(r => r.GetAllForPlayerAsync(player.Id, It.IsAny<CancellationToken>())).ReturnsAsync(done);
+
+        var nightmare = await b.Service.GetAvailableQuestsAsync(player.Id, QuestDifficulty.Nightmare);
+        var normal    = await b.Service.GetAvailableQuestsAsync(player.Id, QuestDifficulty.Normal);
+
+        nightmare.Where(q => q.ZoneIndex == 0 && q.Chapter == 1).Should().OnlyContain(q => q.ZoneSwept,
+            "a Nightmare sweep opens nothing, so it needs its own flag");
+        nightmare.Single(q => q.Id == "b0").ZoneSwept.Should().BeFalse();
+        normal.Should().OnlyContain(q => !q.ZoneSwept);
+        nightmare.Single(q => q.Id == "a0").ChapterZoneCount.Should().Be(2);
+        nightmare.Single(q => q.Id == "c0").ChapterZoneCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task GetAvailableQuests_ZoneSwept_NeedsTheBossBeaten()
+    {
+        var b = BuildService();
+        var player = MakePlayer();
+        var defs = new List<QuestDefinition>
+        {
+            new() { Id = "a0", Name = "A0", Chapter = 1, ZoneIndex = 0, NodeIndex = 0, BaseEnergyCost = 5 },
+            new() { Id = "a1", Name = "A1", Chapter = 1, ZoneIndex = 0, NodeIndex = 1, BaseEnergyCost = 5, NodeType = "Boss", PrerequisiteQuestId = "a0" },
+        };
+        b.Definitions.Setup(d => d.GetAll()).Returns(defs);
+        // Every node attacked at least once (which opens Hard), but the boss still stands.
+        var cleared = PlayerQuestProgress.Create(player.Id, "a0", QuestDifficulty.Normal);
+        cleared.Deplete(100);
+        var boss = PlayerQuestProgress.Create(player.Id, "a1", QuestDifficulty.Normal);
+        boss.Deplete(2.5);
+        b.QuestProgress.Setup(r => r.GetAllForPlayerAsync(player.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<PlayerQuestProgress> { cleared, boss });
+        var done = new List<PlayerQuestDifficultyProgress>();
+        foreach (var id in new[] { "a0", "a1" })
+        {
+            var d = PlayerQuestDifficultyProgress.Create(player.Id, id, QuestDifficulty.Normal);
+            d.RecordCompletion();
+            done.Add(d);
+        }
+        b.DifficultyProgress.Setup(r => r.GetAllForPlayerAsync(player.Id, It.IsAny<CancellationToken>())).ReturnsAsync(done);
+
+        var standing = await b.Service.GetAvailableQuestsAsync(player.Id, QuestDifficulty.Normal);
+        standing.Should().OnlyContain(q => !q.ZoneSwept, "the zone isn't done while its boss stands");
+
+        boss.Deplete(100);
+        var beaten = await b.Service.GetAvailableQuestsAsync(player.Id, QuestDifficulty.Normal);
+        beaten.Should().OnlyContain(q => q.ZoneSwept);
     }
 }

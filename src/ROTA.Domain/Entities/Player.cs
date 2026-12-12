@@ -186,10 +186,26 @@ public class Player
         UpdatedAt = DateTimeOffset.UtcNow;
     }
 
-    /// <summary>Replaces the password hash (T65 password reset). Bumps UpdatedAt.</summary>
+    /// <summary>
+    /// Replaces the password hash (T65 password reset, S8 change). Bumps UpdatedAt. A new password the
+    /// player chose ends any first-login requirement.
+    /// </summary>
     public void SetPasswordHash(string passwordHash)
     {
         PasswordHash = passwordHash;
+        MustChangePassword = false;
+        UpdatedAt = DateTimeOffset.UtcNow;
+    }
+
+    /// <summary>
+    /// The password was set by the owner (admin CLI <c>create-account</c> / <c>require-password-change</c>).
+    /// The game asks the player to choose their own the next time they log in; a new password clears it.
+    /// </summary>
+    public bool MustChangePassword { get; private set; }
+
+    public void RequirePasswordChange()
+    {
+        MustChangePassword = true;
         UpdatedAt = DateTimeOffset.UtcNow;
     }
 

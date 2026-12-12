@@ -28,6 +28,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPlayerMutationLock, PlayerMutationLock>();
         services.AddScoped<IQuestProgressRepository, QuestProgressRepository>();
         services.AddScoped<IQuestDifficultyProgressRepository, QuestDifficultyProgressRepository>();
+        services.AddScoped<ICampaignBossBattleRepository, CampaignBossBattleRepository>();
         services.AddScoped<IActiveRaidRepository, ActiveRaidRepository>();
         services.AddScoped<IRaidParticipantRepository, RaidParticipantRepository>();
         services.AddScoped<IPlayerInventoryRepository, PlayerInventoryRepository>();
@@ -178,6 +179,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IStatService, StatService>();
         services.AddScoped<IQuestService, QuestService>();
         services.AddScoped<IRaidService, RaidService>();
+        services.AddScoped<ICampaignBossService, CampaignBossService>();
         services.AddScoped<IRaidCatalogueService, RaidCatalogueService>();
         services.AddScoped<IItemService, ItemService>();
         services.AddScoped<IConsumableService, ConsumableService>();   // D-008/D-013 gem instant refills

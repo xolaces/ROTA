@@ -78,6 +78,7 @@ public sealed class QuestService : IQuestService
     private readonly IAchievementService _achievements;
     private readonly IPlayerMutationLock _mutationLock;   // exploit audit 2026-06-14 (I)
     private readonly IActionPacer? _pacer;                 // owner 2026-10-12 — 0.8 s between attempts
+    private readonly ICampaignBossService? _bossBattles;   // 0.5.7.0 — the sigil waits behind a boss battle
     private readonly QuestConfig _questConfig;
     private readonly Random _random;
 
@@ -101,9 +102,11 @@ public sealed class QuestService : IQuestService
         IPlayerMutationLock mutationLock,
         IOptions<QuestConfig> questConfig,
         Random? random = null,
-        IActionPacer? pacer = null)
+        IActionPacer? pacer = null,
+        ICampaignBossService? bossBattles = null)
     {
         _pacer = pacer;
+        _bossBattles = bossBattles;
         _definitions       = definitions;
         _questProgress     = questProgress;
         _difficultyProgress = difficultyProgress;
@@ -171,6 +174,10 @@ public sealed class QuestService : IQuestService
         // EVERY node in it (battles AND boss) has ≥1 completion at the prior tier. Computed once
         // per zone; every node in the zone reports the same HighestUnlockedDifficulty.
         var zoneHighest = new Dictionary<(int Chapter, int ZoneIndex), QuestDifficulty>();
+        // 0.5.7.0 — whether each zone's boss has been beaten at the difficulty asked for (Nightmare
+        // included), for the client's zone and chapter ticks. The boss needs every other node cleared
+        // first, so a beaten boss means the whole zone was done on that difficulty.
+        var zoneSweptAtDifficulty = new Dictionary<(int Chapter, int ZoneIndex), bool>();
 
         // A node unlocks the next once the prerequisite has EVER been cleared (permanent latch) — so a
         // chapter-boss reset, which clears IsCleared back to false, never re-locks earned content.
@@ -200,7 +207,12 @@ public sealed class QuestService : IQuestService
                 highest = tier;
             }
             zoneHighest[zone.Key] = highest;
+            zoneSweptAtDifficulty[zone.Key] = zone.Any(n => n.IsBoss) && zone.Where(n => n.IsBoss).All(n =>
+                progressByQuestId.TryGetValue(n.Id, out var bossProgress) && bossProgress.HasEverCleared);
         }
+        var chapterZoneCounts = allDefs
+            .GroupBy(q => q.Chapter)
+            .ToDictionary(g => g.Key, g => g.Select(q => q.ZoneIndex).Distinct().Count());
 
         var result = new List<QuestAvailabilityResponse>();
         foreach (var quest in allDefs)
@@ -257,6 +269,8 @@ public sealed class QuestService : IQuestService
                 HighestUnlockedDifficulty = zoneHighest.TryGetValue((quest.Chapter, quest.ZoneIndex), out var zh)
                     ? zh.ToString()
                     : QuestDifficulty.Normal.ToString(),
+                ZoneSwept          = zoneSweptAtDifficulty.TryGetValue((quest.Chapter, quest.ZoneIndex), out var zs) && zs,
+                ChapterZoneCount   = chapterZoneCounts.TryGetValue(quest.Chapter, out var zc) ? zc : 0,
             });
         }
         return result;
@@ -317,6 +331,13 @@ public sealed class QuestService : IQuestService
                         "Clear every node in this zone before challenging its boss.");
             }
         }
+
+        // 2a'. 0.5.7.0 — while a boss battle waits for this boss at this difficulty, the boss node is
+        //      the battle: the client's Attack becomes "Fight the boss". Refusing here (before any side
+        //      effect) also means two battles can never wait for the same boss.
+        if (quest.IsBoss && _bossBattles is not null
+            && await _bossBattles.HasWaitingAsync(playerId, questId, difficulty, ct))
+            return Fail(QuestFailureCode.BossBattleWaiting, "Your boss battle is waiting. Beat it first.");
 
         // 2b. T26 — a cleared (locked) node can't be attempted until the zone boss resets it. Per
         //     difficulty (triage node-depletion-per-difficulty): a clear at one difficulty never locks
@@ -475,6 +496,7 @@ public sealed class QuestService : IQuestService
         //
         //     This is the same defect the quest-boss gem grant had ("~40 grants per clear", fixed
         //     2026-06-22 immediately above), left behind in the block beside it.
+        CampaignBossBattleDto? bossBattle = null;
         bool isZoneFinalBoss = quest.IsBoss && nodeJustCleared;
         if (isZoneFinalBoss)
         {
@@ -500,8 +522,17 @@ public sealed class QuestService : IQuestService
                 dropSigil = _random.NextDouble() < _questConfig.SigilRerunDropChance;
             }
 
+            // 0.5.7.0 (owner, 2026-12-12): the sigil no longer drops straight into the bag. The clear
+            // starts a boss battle that takes raid damage, and beating it gives the sigil. The drop
+            // rules above are unchanged, so sigils are no easier to get. A sigil that summons no raid
+            // has no boss to fight and drops as before.
             if (dropSigil)
-                await GrantItemAsync(playerId, sigilItemId, 1, itemsGranted, ct);
+            {
+                if (_bossBattles is not null)
+                    bossBattle = await _bossBattles.StartAsync(playerId, quest, difficulty, sigilItemId, ct);
+                if (bossBattle is null)
+                    await GrantItemAsync(playerId, sigilItemId, 1, itemsGranted, ct);
+            }
         }
 
         // 14. Save difficulty progress (after sigil tracking)
@@ -583,6 +614,7 @@ public sealed class QuestService : IQuestService
             NodeCleared       = progress.IsCleared,
             NodeJustCleared   = nodeJustCleared,
             ZoneReset         = zoneReset,
+            BossBattle        = bossBattle,
         };
     }
 

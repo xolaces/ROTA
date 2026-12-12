@@ -697,6 +697,59 @@ public class AuthServiceTests
         tokens.Verify(r => r.RevokeAsync(It.IsAny<RefreshToken>(), It.IsAny<RefreshTokenRevokeReason>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    // ── Accounts the owner makes, with a new password at first login (2026-12-12) ──
+
+    [Fact]
+    public async Task CreateAccountByAdmin_MakesTheAccount_WithANewPasswordRequired()
+    {
+        var key = GenerateTestRsaPrivateKey();
+        var (service, players, _, _, auditLog) = BuildService(key);
+        Player? created = null;
+        players.Setup(r => r.CreateAsync(It.IsAny<Player>(), It.IsAny<CancellationToken>()))
+               .Callback((Player p, CancellationToken _) => created = p)
+               .ReturnsAsync((Player p, CancellationToken _) => p);
+
+        var result = await service.CreateAccountByAdminAsync("dad@example.com", "Dad", "Temppass1234");
+
+        result.Status.Should().Be(AdminAccountStatus.Created);
+        created.Should().NotBeNull();
+        created!.MustChangePassword.Should().BeTrue();
+        created.AcceptedTermsVersion.Should().Be(0, "the player accepts the terms themselves");
+        BCrypt.Net.BCrypt.Verify("Temppass1234", created.PasswordHash).Should().BeTrue();
+        auditLog.Verify(a => a.AppendAsync(It.Is<AuditLog>(l => l.Action == "AccountCreatedByAdmin"), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateAccountByAdmin_TakenEmail_CreatesNothing()
+    {
+        var key = GenerateTestRsaPrivateKey();
+        var (service, players, _, _, _) = BuildService(key);
+        players.Setup(r => r.EmailExistsAsync("dad@example.com", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        var result = await service.CreateAccountByAdminAsync("dad@example.com", "Dad", "Temppass1234");
+
+        result.Status.Should().Be(AdminAccountStatus.Duplicate);
+        players.Verify(r => r.CreateAsync(It.IsAny<Player>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task ChangePassword_ClearsTheFirstLoginRequirement()
+    {
+        var key = GenerateTestRsaPrivateKey();
+        var (service, players, tokens, _, _) = BuildService(key);
+        var player = MakePlayer();
+        player.RequirePasswordChange();
+        players.Setup(r => r.FindByIdAsync(player.Id, It.IsAny<CancellationToken>())).ReturnsAsync(player);
+        tokens.Setup(r => r.CreateAsync(It.IsAny<RefreshToken>(), It.IsAny<CancellationToken>()))
+              .ReturnsAsync((RefreshToken t, CancellationToken _) => t);
+
+        var result = await service.ChangePasswordAsync(player.Id,
+            new ChangePasswordRequest { CurrentPassword = "Correct1", NewPassword = "Brandnew2" }, "127.0.0.1");
+
+        result.Status.Should().Be(ChangePasswordStatus.Success);
+        player.MustChangePassword.Should().BeFalse();
+    }
+
     // ── S8: change password while logged in, log out everywhere (2026-11-12) ──
 
     [Fact]

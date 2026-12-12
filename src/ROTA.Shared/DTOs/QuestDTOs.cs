@@ -48,6 +48,18 @@ public class QuestAvailabilityResponse
     /// and unselectable; the server still enforces the gate authoritatively on attempt.
     /// </summary>
     public string HighestUnlockedDifficulty { get; set; } = "Normal";
+
+    /// <summary>
+    /// True when this node's zone boss has been beaten at the difficulty this list was asked for. The
+    /// boss opens only once every other node is cleared, so the whole zone was done. The client ticks
+    /// these zones, and a chapter whose zones are all ticked is complete.
+    /// </summary>
+    public bool ZoneSwept { get; set; }
+
+    /// <summary>
+    /// How many zones this node's chapter has, counting ones still locked, for "2 of 4 zones".
+    /// </summary>
+    public int ChapterZoneCount { get; set; }
 }
 
 public class QuestAttemptRequest
@@ -95,6 +107,9 @@ public class QuestResultResponse
     public int NewEnergyMax { get; set; }
     // TooFast only: how long until the next attempt is accepted.
     public int RetryAfterMs { get; set; }
+    // 0.5.7.0: set when this clear would have dropped the boss's sigil. The sigil now waits behind
+    // this boss battle instead of going straight into the bag.
+    public CampaignBossBattleDto? BossBattle { get; set; }
 }
 
 public enum QuestFailureCode
@@ -113,4 +128,6 @@ public enum QuestFailureCode
     ZoneBossLocked     = 8,
     // the previous attempt was under QuestConfig.MinAttemptIntervalMs ago (→ HTTP 429, RetryAfterMs set).
     TooFast            = 9,
+    // 0.5.7.0: a boss battle already waits for this boss at this difficulty; beat it first (→ 409).
+    BossBattleWaiting  = 10,
 }

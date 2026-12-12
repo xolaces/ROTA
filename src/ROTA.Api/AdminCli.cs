@@ -31,6 +31,8 @@ namespace ROTA.Api;
 ///   dotnet run --project src/ROTA.Api -- gauntlet-settle {eventId}
 ///   dotnet run --project src/ROTA.Api -- issue-reset-code {email|user} [minutes]
 ///   dotnet run --project src/ROTA.Api -- allow-email-change {user|guid}
+///   dotnet run --project src/ROTA.Api -- create-account {email} {username} {temporaryPassword}
+///   dotnet run --project src/ROTA.Api -- require-password-change {user|guid|email}
 ///   dotnet run --project src/ROTA.Api -- maintenance {on [message]|off|status}
 ///   dotnet run --project src/ROTA.Api -- motd {set <text>|clear}
 ///   dotnet run --project src/ROTA.Api -- nonstop [hours]
@@ -58,6 +60,8 @@ public static class AdminCli
             "beta-reset",
             "issue-reset-code",
             "allow-email-change",
+            "create-account",
+            "require-password-change",
             "maintenance",
             "client-errors",
             "motd",
@@ -105,6 +109,8 @@ public static class AdminCli
                 "beta-reset"               => await RunBetaReset(app.Services, args),
                 "issue-reset-code"         => await RunIssueResetCode(app.Services, args),
                 "allow-email-change"       => await RunAllowEmailChange(app.Services, args),
+                "create-account"           => await RunCreateAccount(app.Services, args),
+                "require-password-change"  => await RunRequirePasswordChange(app.Services, args),
                 "maintenance"              => await RunMaintenance(app.Services, args),
                 "client-errors"            => await RunClientErrors(app.Services, args),
                 "motd"                     => await RunMotd(app.Services, args),
@@ -249,6 +255,87 @@ public static class AdminCli
 
     // Email changes are owner-gated by design (2026-11-10): the player makes the change themselves, in
     // game, but only after the owner allows one here. The game prompts them while it is allowed.
+    // An account the owner makes for someone (family, a tester): a temporary password, no beta key. The
+    // game asks them to choose their own password the first time they log in, and to accept the terms.
+    // The password is never printed.
+    private static async Task<int> RunCreateAccount(IServiceProvider services, string[] args)
+    {
+        if (args.Length < 4)
+        {
+            Console.Error.WriteLine("Usage: create-account {email} {username} {temporaryPassword}");
+            Console.Error.WriteLine("  The player chooses their own password the first time they log in.");
+            return 1;
+        }
+        var email = args[1].Trim().ToLowerInvariant();
+        var username = args[2].Trim();
+        var password = args[3];
+
+        using var scope = services.CreateScope();
+
+        // The sign-up rules for the email, username and password. The beta key and terms are not asked here.
+        var validator = scope.ServiceProvider.GetRequiredService<FluentValidation.IValidator<ROTA.Shared.DTOs.RegisterRequest>>();
+        var check = await validator.ValidateAsync(new ROTA.Shared.DTOs.RegisterRequest
+        {
+            Email = email, Username = username, Password = password, BetaKey = "admin-cli",
+        });
+        var problems = check.Errors
+            .Where(f => f.PropertyName is nameof(ROTA.Shared.DTOs.RegisterRequest.Email)
+                                       or nameof(ROTA.Shared.DTOs.RegisterRequest.Username)
+                                       or nameof(ROTA.Shared.DTOs.RegisterRequest.Password))
+            .Select(f => f.ErrorMessage)
+            .Distinct()
+            .ToList();
+        if (problems.Count > 0)
+        {
+            Console.Error.WriteLine("create-account: not created.");
+            foreach (var p in problems) Console.Error.WriteLine("  " + p);
+            return 1;
+        }
+
+        var auth = scope.ServiceProvider.GetRequiredService<IAuthService>();
+        var result = await auth.CreateAccountByAdminAsync(email, username, password);
+        if (result.Status == AdminAccountStatus.Duplicate)
+        {
+            Console.Error.WriteLine($"create-account: the email '{email}' or the username '{username}' is already taken.");
+            return 1;
+        }
+
+        Console.WriteLine($"create-account: '{result.Username}' ({result.Email}) created.");
+        Console.WriteLine("  At first login the game asks them to choose their own password and to accept the terms.");
+        return 0;
+    }
+
+    // Makes an existing account choose a new password at its next login (a password the owner set or shared).
+    private static async Task<int> RunRequirePasswordChange(IServiceProvider services, string[] args)
+    {
+        if (args.Length < 2)
+        {
+            Console.Error.WriteLine("Usage: require-password-change {user|guid|email}");
+            return 1;
+        }
+
+        using var scope = services.CreateScope();
+        var playerRepo = scope.ServiceProvider.GetRequiredService<IPlayerRepository>();
+        var audit      = scope.ServiceProvider.GetRequiredService<IAuditLogRepository>();
+
+        Player? player = Guid.TryParse(args[1], out var id) ? await playerRepo.FindByIdAsync(id)
+                       : args[1].Contains('@')              ? await playerRepo.FindByEmailAsync(args[1].Trim().ToLowerInvariant())
+                       :                                      await playerRepo.FindByUsernameAsync(args[1]);
+        if (player is null)
+        {
+            Console.Error.WriteLine($"require-password-change: player '{args[1]}' not found.");
+            return 1;
+        }
+
+        player.RequirePasswordChange();
+        await playerRepo.UpdateAsync(player);
+        await audit.AppendAsync(AuditLog.Create(
+            player.Id, "PasswordChangeRequired", null, "New password required at next login, by admin-cli", "admin-cli"));
+
+        Console.WriteLine($"require-password-change: '{player.Username}' ({player.Email}) chooses a new password at their next login.");
+        return 0;
+    }
+
     private static async Task<int> RunAllowEmailChange(IServiceProvider services, string[] args)
     {
         if (args.Length < 2)

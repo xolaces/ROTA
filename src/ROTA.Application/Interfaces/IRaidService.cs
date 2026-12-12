@@ -1,3 +1,4 @@
+using ROTA.Application.Models;
 using ROTA.Domain.Enums;
 using ROTA.Shared.DTOs;
 
@@ -62,4 +63,10 @@ public interface IRaidService
     Task<int> PurgeSpentRaidsAsync(int maxRaids = 50, CancellationToken ct = default);
 
     Task<IReadOnlyList<RaidParticipantRankDto>> GetParticipantsAsync(Guid activeRaidId, int top, CancellationToken ct = default);
+
+    // A campaign boss battle hit's damage (0.5.7.0), worked out by the same code as a raid hit: stats,
+    // gear, legion, procs and crit. No magics and no guild bonus, since a boss battle is not a raid.
+    // Spends and changes nothing; CampaignBossService does the rest.
+    Task<CampaignBossDamage> RollCampaignBossDamageAsync(
+        Guid playerId, string raidDefinitionId, int hitSize, CancellationToken ct = default);
 }

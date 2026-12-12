@@ -24,6 +24,7 @@ public class RotaDbContext : DbContext
 
     // ----- Phase 1 Extensions -----
     public DbSet<PlayerQuestDifficultyProgress> PlayerQuestDifficultyProgress => Set<PlayerQuestDifficultyProgress>();
+    public DbSet<CampaignBossBattle> CampaignBossBattles => Set<CampaignBossBattle>();
     public DbSet<PlayerInventoryItem> PlayerInventoryItems => Set<PlayerInventoryItem>();
 
     // ----- System 12 — Beta Access Control -----

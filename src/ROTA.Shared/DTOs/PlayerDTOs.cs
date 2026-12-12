@@ -31,6 +31,8 @@ public class PlayerProfileResponse
     public int TotalAchievementPoints { get; set; }
     // The owner allowed one email change (admin CLI allow-email-change); the client prompts for it.
     public bool EmailChangeAllowed { get; set; }
+    // The owner set this account's password; the game asks the player to choose their own.
+    public bool MustChangePassword { get; set; }
 }
 
 public class ChangeEmailRequest
