@@ -139,7 +139,8 @@ public sealed class CampaignBossService : ICampaignBossService
             return Fail(CampaignBossHitFailureCode.NotFound, "That boss battle is over.");
 
         int staminaCost = hitSize * StaminaPerHit(battle);
-        int healthCost  = HealthPerHit(battle.Difficulty);
+        int level       = (await _players.FindByIdAsync(playerId, ct))?.Level ?? 1;
+        int healthCost  = _combat.CapEarlyHealthCost(HealthPerHit(battle.Difficulty), level);
 
         // An empty Health bar stops the hit before anything is spent, as in raids.
         if (healthCost > 0 && await _energy.GetCurrentEnergyAsync(playerId, ResourceType.Health, ct) <= 0)

@@ -53,6 +53,16 @@ public class CombatConfig
     public double WorldRaidHealthPercent { get; set; } = 0.02;
     public int    WorldRaidHealthMax { get; set; } = 25_000;
 
+    // Early players (owner, 2026-12-12): below this level no hit takes more than this much Health:
+    // world, guild and ordinary raids, the Gauntlet and campaign boss battles alike, whatever the hit
+    // size. Defense still softens a cost first where it applies.
+    public int EarlyHealthCapBelowLevel { get; set; } = 250;
+    public int EarlyHealthCapPerHit { get; set; } = 5;
+
+    /// <summary>A hit's Health cost after the early-player cap.</summary>
+    public int CapEarlyHealthCost(int cost, int level)
+        => level < EarlyHealthCapBelowLevel ? Math.Min(cost, EarlyHealthCapPerHit) : cost;
+
     /// <summary>
     /// The least time between two raid hits by one player, in milliseconds (0 = no limit). One hit
     /// is one request whatever its size, so x20 is unaffected. Quests have had the same 0.8 s since

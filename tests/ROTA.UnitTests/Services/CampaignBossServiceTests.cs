@@ -105,6 +105,19 @@ public class CampaignBossServiceTests
         return battle;
     }
 
+    [Fact]
+    public async Task Hit_BelowLevel250_TakesAtMostFiveHealth()
+    {
+        var b = Build(damage: 100);
+        var battle = Waiting(b, hp: 1000, difficulty: QuestDifficulty.Hard);   // Hard costs 10
+
+        var r = await b.Service.HitAsync(b.Player.Id, battle.Id, 5);
+
+        r.Success.Should().BeTrue();
+        r.HealthLost.Should().Be(5);
+        b.Energy.Verify(e => e.DrainAsync(b.Player.Id, ResourceType.Health, 5, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     // ── Starting ────────────────────────────────────────────────────────────────────────────────
 
     [Fact]

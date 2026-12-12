@@ -33,6 +33,7 @@ namespace ROTA.Api;
 ///   dotnet run --project src/ROTA.Api -- allow-email-change {user|guid}
 ///   dotnet run --project src/ROTA.Api -- create-account {email} {username} {temporaryPassword}
 ///   dotnet run --project src/ROTA.Api -- require-password-change {user|guid|email}
+///   dotnet run --project src/ROTA.Api -- refill-all {Energy|Stamina|Honor|Health}
 ///   dotnet run --project src/ROTA.Api -- maintenance {on [message]|off|status}
 ///   dotnet run --project src/ROTA.Api -- motd {set <text>|clear}
 ///   dotnet run --project src/ROTA.Api -- nonstop [hours]
@@ -62,6 +63,7 @@ public static class AdminCli
             "allow-email-change",
             "create-account",
             "require-password-change",
+            "refill-all",
             "maintenance",
             "client-errors",
             "motd",
@@ -111,6 +113,7 @@ public static class AdminCli
                 "allow-email-change"       => await RunAllowEmailChange(app.Services, args),
                 "create-account"           => await RunCreateAccount(app.Services, args),
                 "require-password-change"  => await RunRequirePasswordChange(app.Services, args),
+                "refill-all"               => await RunRefillAll(app.Services, args),
                 "maintenance"              => await RunMaintenance(app.Services, args),
                 "client-errors"            => await RunClientErrors(app.Services, args),
                 "motd"                     => await RunMotd(app.Services, args),
@@ -333,6 +336,31 @@ public static class AdminCli
             player.Id, "PasswordChangeRequired", null, "New password required at next login, by admin-cli", "admin-cli"));
 
         Console.WriteLine($"require-password-change: '{player.Username}' ({player.Email}) chooses a new password at their next login.");
+        return 0;
+    }
+
+    // Fills one bar to its max for every player, e.g. after a balance change. Each player's bar is
+    // refilled through the energy service, so its regen clock restarts the same way a gem refill does.
+    private static async Task<int> RunRefillAll(IServiceProvider services, string[] args)
+    {
+        // Honor is stored as GuildStamina.
+        var name = args.Length < 2 ? "" : args[1].Equals("honor", StringComparison.OrdinalIgnoreCase) ? "GuildStamina" : args[1];
+        if (!Enum.TryParse<ResourceType>(name, ignoreCase: true, out var type) || !Enum.IsDefined(type)
+            || int.TryParse(name, out _))
+        {
+            Console.Error.WriteLine("Usage: refill-all {Energy|Stamina|Honor|Health}");
+            return 1;
+        }
+
+        using var scope = services.CreateScope();
+        var db     = scope.ServiceProvider.GetRequiredService<RotaDbContext>();
+        var energy = scope.ServiceProvider.GetRequiredService<IEnergyService>();
+
+        var ids = await db.Players.AsNoTracking().Where(p => !p.IsDeleted).Select(p => p.Id).ToListAsync();
+        foreach (var pid in ids)
+            await energy.RefillToMaxAsync(pid, type);
+
+        Console.WriteLine($"refill-all: {type} filled to max for {ids.Count} player(s).");
         return 0;
     }
 

@@ -3066,6 +3066,7 @@ public class RaidServiceTests
     }
 
     // (2% of max Health + 5) for each base hit, at most 25,000 a press, then Defense takes its share.
+    // Level 250, the first level past the early-player cap.
     [Theory]
     [InlineData(100,        1,     0,      7)]
     [InlineData(100,       20,     0,    140)]
@@ -3076,7 +3077,8 @@ public class RaidServiceTests
     public async Task WorldRaid_HitsBack(int maxHealth, int hitSize, long defense, int expected)
     {
         var b      = BuildService(new Random(0));
-        var player = MakePlayer();
+        var player = MakePlayer(xp: 249_000);
+        player.Level.Should().Be(250);
         player.Stats!.AllocateToHealth(maxHealth - player.Stats.BaseMaxHealth, 0);
         var raid   = ActiveRaid.Create("raid_ironcolossus", Guid.NewGuid(), 0,
             DateTimeOffset.UtcNow.AddHours(48), RaidDifficulty.Normal);
@@ -3092,6 +3094,41 @@ public class RaidServiceTests
         result.Success.Should().BeTrue();
         result.Response!.HealthLost.Should().Be(expected);
     }
+
+    // Below level 250 no hit takes more than 5 Health, whatever its size; Defense still helps.
+    [Theory]
+    [InlineData(0,       100,     1,   0, 5)]   // 7 before the cap
+    [InlineData(0,       100,    20,   0, 5)]   // 140 before the cap
+    [InlineData(248_000, 10_000, 20,   0, 5)]   // level 249
+    [InlineData(0,       100,     1, 800, 1)]   // Defense takes it under the cap
+    public async Task WorldRaid_HitsBack_AtMostFiveBelowLevel250(long xp, int maxHealth, int hitSize, long defense, int expected)
+    {
+        var b      = BuildService(new Random(0));
+        var player = MakePlayer(xp);
+        player.Level.Should().BeLessThan(250);
+        player.Stats!.AllocateToHealth(maxHealth - player.Stats.BaseMaxHealth, 0);
+        var raid   = ActiveRaid.Create("raid_ironcolossus", Guid.NewGuid(), 0,
+            DateTimeOffset.UtcNow.AddHours(48), RaidDifficulty.Normal);
+        SetupHitScaffolding(b, player, raid);
+        b.Equipment.Setup(e => e.GetEffectiveCombatDataAsync(
+                player.Id, It.IsAny<long>(), It.IsAny<long>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new EffectiveCombatData(10, defense, null, 0.0));
+        b.Energy.Setup(e => e.DrainAsync(player.Id, ResourceType.Health, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid _, ResourceType _, int amount, CancellationToken _) => amount);
+
+        var result = await b.Service.HitRaidAsync(player.Id, raid.Id, hitSize, Guid.NewGuid().ToString());
+
+        result.Success.Should().BeTrue();
+        result.Response!.HealthLost.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(1,   40, 5)]    // Nightmare's flat 40, capped
+    [InlineData(249, 40, 5)]
+    [InlineData(250, 40, 40)]   // the cap ends at 250
+    [InlineData(1,    3, 3)]    // a cost under the cap is left alone
+    public void CapEarlyHealthCost_AtMostFiveBelowLevel250(int level, int cost, int expected)
+        => new CombatConfig().CapEarlyHealthCost(cost, level).Should().Be(expected);
 
     [Theory]
     [InlineData(1)]

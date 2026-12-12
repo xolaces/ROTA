@@ -952,8 +952,10 @@ public sealed class RaidService : IRaidService
 
             // What the boss takes back. Best-effort drain inside the hit tx, clamped at 0. The empty-Health
             // gate at the top of ApplyHitAsync refuses the next hit once this reaches 0.
-            int healthCost = ComputeHealthCost(isGauntlet, lockedRaid, definition, hitSize,
-                player.Stats.BaseMaxHealth, combat.EffectiveDefense);
+            int healthCost = _combatConfig.CapEarlyHealthCost(
+                ComputeHealthCost(isGauntlet, lockedRaid, definition, hitSize,
+                    player.Stats.BaseMaxHealth, combat.EffectiveDefense),
+                player.Level);
             if (healthCost > 0)
                 healthLost = await _energy.DrainAsync(playerId, ResourceType.Health, healthCost, ct);
 
