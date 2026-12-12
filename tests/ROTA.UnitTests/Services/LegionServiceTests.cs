@@ -173,6 +173,24 @@ public class LegionServiceTests
     }
 
     [Fact]
+    public async Task GetOwnedLegions_CarriesTagAffinities()
+    {
+        var b        = Build();
+        var playerId = Guid.NewGuid();
+        var def      = MakeLegionDef("legion_warband");
+        def.TagAffinities = new Dictionary<string, double> { ["Goblin"] = 10.0, ["Legion"] = 15.0 };
+
+        b.Legions.Setup(r => r.GetOwnedAsync(playerId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<PlayerLegion> { MakeLegion(playerId, "legion_warband", isActive: true) });
+        b.LegionDefs.Setup(d => d.GetById("legion_warband")).Returns(def);
+
+        var result = await b.Service.GetOwnedLegionsAsync(playerId);
+
+        result[0].TagAffinities.Should().BeEquivalentTo(new Dictionary<string, double> { ["Goblin"] = 10.0, ["Legion"] = 15.0 });
+        result[0].TagAffinities.Should().NotBeSameAs(def.TagAffinities, "the response must not hand out the shared definition");
+    }
+
+    [Fact]
     public async Task GetOwnedLegions_ZeroOwned_ReturnsEmpty()
     {
         var b = Build();

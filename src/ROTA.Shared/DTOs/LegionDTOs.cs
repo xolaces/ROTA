@@ -30,6 +30,8 @@ public class OwnedLegionResponse
     public int    TroopSlotCount     { get; set; }
     public bool   IsActive           { get; set; }
     public string IconPath           { get; set; } = string.Empty;
+    /// <summary>What this legion is built to fight: raid tag to percent bonus, best match only (0.5.3.0).</summary>
+    public Dictionary<string, double> TagAffinities { get; set; } = new();
 }
 
 // assembly endpoints + power computation

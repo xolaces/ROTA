@@ -100,6 +100,7 @@ public sealed class LegionService : ILegionService
                 TroopSlotCount     = def.TroopSlots.Count,
                 IsActive           = row.IsActive,
                 IconPath           = def.IconPath,
+                TagAffinities      = new Dictionary<string, double>(def.TagAffinities),
             });
         }
         return result;
